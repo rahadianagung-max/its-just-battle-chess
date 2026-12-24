@@ -1,6 +1,8 @@
 {
   "redirects": [
     { "source": "/chess", "destination": "/", "permanent": false },
+    { "source": "/en", "destination": "/?lang=en", "permanent": false },
+    { "source": "/id", "destination": "/?lang=id", "permanent": false },
     { "source": "/pasang", "destination": "/?pasang=1", "permanent": false }
   ],
   "headers": [{ "source": "/(.*)", "headers": [{ "key": "X-Content-Type-Options", "value": "nosniff" }] }]

@@ -139,7 +139,7 @@ const PIECES = {
 };
 const pieceSVG = (color, type) => `<svg viewBox="0 0 45 45" aria-hidden="true">${PIECES[color + type]}</svg>`;
 
-const LABEL = { b: "🎯 HEADSHOT!", q: "✨ LENYAP!", p: "⚔️ SLASH!", n: "💥 SMASH!", r: "🔥 KO!", k: "⚡ THUNDER!" };
+const LABEL = { b: T("🎯 HEADSHOT!"), q: T("✨ LENYAP!"), p: T("⚔️ SLASH!"), n: T("💥 SMASH!"), r: T("🔥 KO!"), k: T("⚡ THUNDER!") };
 const SPARK = {
   b: ["#EF4444", "#FDE047", "#FFFFFF"], q: ["#E879F9", "#60A5FA", "#FDE047", "#FFFFFF"], p: ["#FFFFFF", "#7DD3FC", "#CBD5E1"],
   n: ["#FFFFFF", "#D6A06A", "#FBBF24"], r: ["#EF4444", "#F97316", "#FDE047"], k: ["#FEF08A", "#FACC15", "#60A5FA", "#FFFFFF"],
