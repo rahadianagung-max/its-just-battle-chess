@@ -5,6 +5,7 @@ HTML/CSS/JS statis, tanpa proses build. Framework Preset di Vercel: **Other**.
 
 - `index.html` halaman dan gaya · `game.js` alur game · `engine.js` aturan catur · `ai.js` lawan AI
 - `online.js` room online · `rank.js` akun, leaderboard, histori · `art.js` bidak, suara, animasi
+- Bermain wajib punya akun: Google (Supabase Auth) atau nama + email. Alamat situs harus ada di Supabase → Authentication → URL Configuration → Redirect URLs.
 - `supabase/migrations/` tabel dan fungsi database (sudah terpasang di Supabase)
 
 Uji: `node tests/chess-engine.test.js`

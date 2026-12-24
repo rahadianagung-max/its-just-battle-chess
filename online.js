@@ -1,6 +1,6 @@
 /* ==========================================================================
    chess/online.js — sambungan room online (Supabase, tanpa library).
-   - Semua data lewat fungsi SQL chess_* (supabase/migrations/23_… dan 24_…).
+   - Semua data lewat fungsi SQL chess_* (supabase/migrations/23_… sampai 25_…).
    - Realtime Broadcast hanya dipakai sebagai "colekan": isinya tidak dipercaya,
      penerima selalu mengambil keadaan resmi dari server. Kalau Realtime mati,
      permainan tetap jalan lewat polling.
@@ -14,18 +14,19 @@
   const wait = ms => new Promise(r => setTimeout(r, ms));
 
   /* Error punya .server = true bila server menjawab "tidak" (jangan dicoba ulang). */
-  async function rpc(fn, args) {
+  async function rpc(fn, args, jwt) { return call("/rest/v1/rpc/" + fn, args, jwt); }
+  async function call(path, args, jwt) {
     const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 9000);
     let res, data;
     try {
-      res = await fetch(URL_ + "/rest/v1/rpc/" + fn, { method: "POST", signal: ctl.signal, headers: { apikey: KEY, Authorization: "Bearer " + KEY, "Content-Type": "application/json" }, body: JSON.stringify(args) });
-      data = await res.json();
+      res = await fetch(URL_ + path, { method: "POST", signal: ctl.signal, headers: { apikey: KEY, Authorization: "Bearer " + (jwt || KEY), "Content-Type": "application/json" }, body: JSON.stringify(args) });
+      data = await res.json().catch(e => { if (res.ok && res.status !== 204) throw e; });
     } catch (e) { throw new Error("Tidak bisa terhubung ke server. Cek internetmu, lalu coba lagi."); }
     finally { clearTimeout(timer); }
     if (res.ok) return data;
     const known = data && data.code === "P0001";
     const err = new Error(known ? data.message : "Server online sedang bermasalah. Coba lagi sebentar lagi.");
-    err.server = res.status < 500 && res.status !== 429;
+    err.status = res.status; err.server = res.status < 500 && res.status !== 429;
     throw err;
   }
 
@@ -106,7 +107,7 @@
 
   w.ChessNet = {
     Room, rpc,
-    // player = token akun (rank.js); kosong untuk tamu
+    // player = token akun (rank.js), wajib
     create: (name, base, inc, side, invited, player) => rpc("chess_create", { p_name: name, p_base: base, p_inc: inc, p_side: side, p_invited: invited || null, p_player: player || null }),
     join: (code, name, player) => rpc("chess_join", { p_code: code, p_name: name, p_player: player || null }),
     // Dipakai saat membuka tautan undangan: sinyal HP yang putus sesaat dicoba sekali lagi.
@@ -114,6 +115,10 @@
       const get = () => rpc("chess_state", { p_code: code, p_token: token || null });
       return get().catch(e => { if (e.server) throw e; return wait(1200).then(get); });
     },
+    // Masuk dengan Google lewat Supabase Auth (PKCE: yang lewat di URL hanya kode sekali pakai).
+    googleUrl: challenge => URL_ + "/auth/v1/authorize?" + new URLSearchParams({ provider: "google", redirect_to: location.origin + "/", code_challenge: challenge, code_challenge_method: "s256", prompt: "select_account" }),
+    googleSession: (code, verifier) => call("/auth/v1/token?grant_type=pkce", { auth_code: code, code_verifier: verifier }),
+    googleEnd: jwt => call("/auth/v1/logout?scope=local", {}, jwt).catch(() => {}),
     invites: id => rpc("chess_invites", { p_id: id }),
   };
 })(window);
