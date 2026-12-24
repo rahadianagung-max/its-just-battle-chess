@@ -6,7 +6,7 @@
    ========================================================================== */
 (function () {
 "use strict";
-const E = window.ChessEngine, { pieceSVG, SoundFX, battle } = window.ChessArt, Net = window.ChessNet, Rank = window.ChessRank, Learn = window.ChessLearn;
+const E = window.ChessEngine, { pieceSVG, SoundFX, battle } = window.ChessArt, Net = window.ChessNet, Rank = window.ChessRank, Learn = window.ChessLearn, Duel = window.ChessDuel;
 const $ = id => document.getElementById(id);
 const LS = {
   get(k, d) { try { const v = JSON.parse(localStorage.getItem("chibi_chess_" + k)); return v == null ? d : v; } catch (e) { return d; } },
@@ -53,8 +53,8 @@ function toast(text, ms) {
 function shout(text) { const s = $("shout"); s.hidden = true; s.textContent = text; void s.offsetWidth; s.hidden = false; clearTimeout(shoutT); shoutT = setTimeout(() => s.hidden = true, 1100); }
 const open = id => { if (!$(id).open) $(id).showModal(); }, close = id => { if ($(id).open) $(id).close(); };
 let askDone = null;
-function ask(title, text, yes) {
-  $("aT").textContent = title; $("aP").textContent = text; $("aYes").textContent = yes; open("dAsk");
+function ask(title, text, yes, no) {
+  $("aT").textContent = title; $("aP").textContent = text; $("aYes").textContent = yes; $("aNo").textContent = no || T("Batal"); $("aYes").className = "btn " + (no ? "go" : "badf"); open("dAsk");
   return new Promise(r => { askDone = r; });
 }
 $("aYes").onclick = () => { const f = askDone; askDone = null; close("dAsk"); if (f) f(true); };
@@ -170,7 +170,7 @@ function drawStatus() {
     if (net.link === false) text = T("📡 Menyambung ulang…");
     else if (st.draw_offer && S.me && st.draw_offer !== cc(S.me)) { text = T`🤝 ${foe} menawarkan remis`; btns = [[T("Terima"), () => act("draw_accept"), "go"], [T("Tolak"), () => act("draw_decline"), ""]]; }
     else if (!S.me) text = T`👀 Kamu menonton. Giliran ${nameOf(S.game.turn)}`;
-    else if (S.game.turn === S.me) text = S.hist.length ? T("Giliranmu!") : T("Lawan sudah siap. Kamu jalan duluan!");
+    else if (S.game.turn === S.me) text = S.hist.length ? T("Giliranmu!") : away > 40 ? T`💤 ${foe} belum di sini. Kamu boleh jalan duluan.` : T("Lawan sudah siap. Kamu jalan duluan!");
     else text = away > 40 ? T`💤 ${foe} sedang tidak di halaman ini` : st.draw_offer ? T`Tawaran remis terkirim. Giliran ${foe}` : T`Giliran ${foe}…`;
   } else if (S.mode === "ai") text = S.game.turn === S.me ? T("Giliranmu!") : T("AI sedang berpikir…");
   else text = T`Giliran ${warna(S.game.turn)}`;
@@ -452,6 +452,10 @@ $("wCancel").onclick = async () => { const n = net; $("wCancel").disabled = true
 /* Boleh meninggalkan partai sekarang? (online = menyerah) */
 async function mayLeave() {
   if (S.mode !== "online" || !net) return true;
+  const st = net.st;
+  if (st.status === "playing" && S.me && st.moves.length < 2 && st[cc(-S.me) + "_away"] > 90 && Duel.park(net.code)) {
+    dropRoom(); setUrl(null); reset({ mode: "ai", me: 1, base: 0, inc: 0, flip: false, started: false }); return true;
+  }
   if (net.st.status === "waiting") await act("cancel");
   else if (net.st.status === "playing" && S.me && !S.over) {
     if (!await ask(T("Tinggalkan partai?"), T("Partai online masih berjalan. Kalau keluar, kamu dianggap menyerah."), T("Ya, keluar"))) return false;
@@ -488,27 +492,27 @@ async function working(btn, err, fn) {
 }
 
 // ── Menu ───────────────────────────────────────────────────────────────────
-let setup = "ai", inviting = null, view = "home";
+let setup = "ai", inviting = null, rival = null, view = "home";   // rival = nama pemain yang mau ditantang
 function openMenu(v) {
-  if ((v === "ai" || v === "local" || v === "online") && !Rank.need(v)) return;
-  view = v;
+  if ((v === "ai" || v === "local" || v === "online" || v === "players") && !Rank.need(v)) return;
+  view = v; if (v !== "online") rival = null;
   if (v === "home") {
     inviting = null; const code = LS.get("last_room", "");
     $("bResume").hidden = !(code && seats[code] && !net); $("bResume").textContent = T`▶️ Lanjutkan room ${code}`; $("bResume").dataset.code = code;
   }
   if (v === "ai" || v === "local" || v === "online") {
     setup = v; $("sErr").hidden = true;
-    $("sTitle").textContent = { ai: T("Lawan AI"), local: T("Berdua di satu layar"), online: T("Main online") }[v];
-    $("sGo").textContent = v === "online" ? T("⚔️ Buat room & undang teman") : T("✨ Mulai main");
+    $("sTitle").textContent = { ai: T("Lawan AI"), local: T("Berdua di satu layar"), online: rival ? T`Tantang ${rival}` : T("Main online") }[v];
+    $("sGo").textContent = rival ? T("⚔️ Kirim tantangan") : v === "online" ? T("⚔️ Buat room & undang teman") : T("✨ Mulai main");
     document.querySelectorAll("[data-for]").forEach(x => { x.hidden = !x.dataset.for.split(" ").includes(v); });
-    $("sInvite").hidden = !inviting; if (inviting) $("sInvite").textContent = T`Mengajak ${inviting.name}. Ajakan muncul di layarnya kalau dia sedang membuka game ini.`;
-    $("sJoin").hidden = v !== "online" || !!inviting;
+    $("sInvite").hidden = !inviting && !rival; if (rival) $("sInvite").textContent = T`${rival} melihat tantanganmu begitu membuka game ini. Kamu boleh main yang lain sambil menunggu.`; else if (inviting) $("sInvite").textContent = T`Mengajak ${inviting.name}. Ajakan muncul di layarnya kalau dia sedang membuka game ini.`;
+    $("sJoin").hidden = v !== "online" || !!inviting || !!rival;
     drawAccount();
     v = "setup";
   }
   if (v === "openings") Learn.showList();
   document.querySelectorAll("#dMenu [data-v]").forEach(x => { x.hidden = x.dataset.v !== v; });
-  open("dMenu"); $("dMenu").scrollTop = 0;
+  open("dMenu"); if (v === "players") Duel.show(); $("dMenu").scrollTop = 0;
   document.querySelector(`#dMenu [data-v="${v}"] h2`).focus({ preventScroll: true });
 }
 $("dMenu").addEventListener("cancel", e => { if (view === "wait") e.preventDefault(); else if (view === "join") setUrl(net ? net.code : null); });
@@ -521,16 +525,17 @@ document.querySelectorAll("[data-lang]").forEach(b => {
     const u = new URL(location.href); u.searchParams.set("lang", b.dataset.lang); location.replace(u);
   };
 });
-document.querySelectorAll("[data-go]").forEach(b => { b.onclick = () => openMenu(b.dataset.go); });
+document.querySelectorAll("[data-go]").forEach(b => { b.onclick = () => openMenu(rival && b.closest('[data-v="setup"]') ? "players" : b.dataset.go); });
 document.querySelectorAll("[data-close]").forEach(b => { b.onclick = () => b.closest("dialog").close(); });
 document.querySelector("[data-leave]").onclick = () => { setUrl(net ? net.code : null); openMenu("home"); };
 document.querySelector('[data-v="setup"]').onsubmit = async e => {
   e.preventDefault();
   const side = document.querySelector('[name="side"]:checked').value;
   if (document.activeElement === $("iCode") && setup === "online") return $("bCode").click();
+  const [b, i] = $("iTime").value.split("|").map(Number), foe = rival;
+  if (foe) return working($("sGo"), $("sErr"), async () => { await Duel.send(foe, b, i, side); openMenu("players"); toast(T`Tantangan terkirim ke ${foe}! ⚔️`, 3000); });
   if (!Rank.need(setup) || !await mayLeave()) return;
   if (setup !== "online") return startLocal(setup, side);
-  const [b, i] = $("iTime").value.split("|").map(Number);
   await working($("sGo"), $("sErr"), async () => { const st = await Net.create(Rank.me.name, b, i, side, inviting && inviting.id, Rank.token); enter(st, st.token); });
 };
 $("bCode").onclick = () => {
@@ -655,7 +660,14 @@ async function onReady(go) {   // baru punya akun: lanjutkan yang tadi mau dilak
   if (go !== "join") return openMenu(go);
   await opening; if (view === "join" && $("dMenu").open && !jFull) document.querySelector('[data-v="join"]').requestSubmit();
 }
-Rank.init({ toast, ask, copy, onAccount: drawAccount, onReady });
+const challenge = name => { if (!Rank.need("players")) return; inviting = null; rival = name; openMenu("online"); };
+let who = Rank.token;
+Rank.init({ toast, ask, copy, onAccount: () => { drawAccount(); if (who !== Rank.token) { who = Rank.token; Duel.account(); } }, onReady, rival: challenge });
+Duel.init({
+  toast, ask, enter, leave: mayLeave, menu: openMenu, rival: challenge, time: timeName, sound: () => SoundFX.check(),
+  room: () => net && net.code, quiet: () => net && !S.over, busy: () => S.started && !S.over || view === "join" && $("dMenu").open,
+  open: (code, token) => { saveSeat(code, token); ["dRank", "dFriends", "dOver"].forEach(close); return openRoom(code); },
+});
 const q = new URLSearchParams(location.search).get("room");
 if (q && /^[a-z0-9]{6}$/i.test(q)) {
   const busy = T`Membuka room ${q.toUpperCase()}…`; toast(busy, 9000);
