@@ -650,5 +650,5 @@ const q = new URLSearchParams(location.search).get("room");
 if (q && /^[a-z0-9]{6}$/i.test(q)) {
   toast("Membuka room " + q.toUpperCase() + "…", 9000);
   opening = openRoom(q).then(() => { if ($("toast").textContent.startsWith("Membuka")) try { $("toast").hidePopover(); } catch (e) {} }, e => { toast(e.message, 5000); if (e.server) setUrl(null); openMenu("home"); });
-} else { openMenu("home"); checkInvites(); }
+} else { openMenu("home"); window.ChessApp.start(); checkInvites(); }
 })();

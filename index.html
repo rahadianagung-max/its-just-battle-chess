@@ -26,9 +26,13 @@ u.hash='';gtag('config','G-6PGLZP7EPD',{page_location:u.toString()});})();
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='88'>⚔️</text></svg>">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#000000">
-<link rel="preload" as="script" href="/engine.js"><link rel="preload" as="script" href="/art.js"><link rel="preload" as="script" href="/online.js"><link rel="preload" as="script" href="/rank.js"><link rel="preload" as="script" href="/openings.js"><link rel="preload" as="script" href="/learn.js"><link rel="preload" as="script" href="/game.js">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Battle Chess"><meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="preload" as="script" href="/engine.js"><link rel="preload" as="script" href="/art.js"><link rel="preload" as="script" href="/online.js"><link rel="preload" as="script" href="/rank.js"><link rel="preload" as="script" href="/openings.js"><link rel="preload" as="script" href="/learn.js"><link rel="preload" as="script" href="/pwa.js"><link rel="preload" as="script" href="/game.js">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet" crossorigin>
 <style>
 :root{color-scheme:light;--ink:#432818;--mut:#7d5a44;--line:#f3dfc4;--card:#fffdf9;--light:#F7EAD8;--dark:#D5A888;--ind:#4f46e5;--ind-d:#312e81;--ind-l:#eef2ff;--ind-b:#c7d2fe;--rose:#be123c;--grn:#047857;--r:18px}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -131,6 +135,10 @@ dialog h2{font-size:22px;font-weight:700;line-height:1.2;color:var(--ind-d)}
 .back{width:44px;height:44px;margin:-8px 0 -8px -10px;font-size:22px;border-radius:50%;flex:none}.back:hover{background:#f6eadb}
 .col{display:flex;flex-direction:column;gap:12px}
 .mode{display:grid;grid-template-columns:54px 1fr;gap:12px;align-items:center;text-align:left;padding:10px 14px;border-radius:18px;border:2px solid #f0d3ab;background:#fff;box-shadow:0 4px 0 rgba(67,40,24,.13);transition:transform .15s}
+.inst{display:grid;grid-template-columns:38px 1fr auto;gap:10px;align-items:center;text-align:left;width:100%;padding:7px 10px;border:2px solid #f9a8d4;border-radius:16px;background:#fdf2f8;color:var(--ink)}.inst[hidden]{display:none}
+.inst b{display:block;font-weight:600;font-size:16px;line-height:1.2}.inst small{font-size:14px;line-height:1.2;color:var(--mut)}.inst i{font-style:normal;font-weight:600;font-size:14px;background:#be185d;color:#fff;border-radius:99px;padding:5px 12px}
+.appx{display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:center}.appx p{margin:0}.steps{margin:0;padding-left:24px;display:grid;gap:8px;line-height:1.45}.steps[hidden]{display:none}.steps svg{vertical-align:-4px}
+@media(display-mode:standalone){.inst{display:none}html{overscroll-behavior-y:contain}}
 .mode:hover{transform:translateY(-2px)}.mode .pick{width:54px;height:54px}
 .mode b{display:block;font-weight:600;font-size:17px;line-height:1.25}.mode small{font-size:14px;color:var(--mut)}
 .mode.hot{background:linear-gradient(90deg,#4338ca,#7e22ce);color:#fff;border-color:transparent}.mode.hot small{color:#e0e7ff}
@@ -259,6 +267,7 @@ input[type=range]{width:100%;accent-color:var(--ind);height:30px;margin:0}
 <dialog id="dMenu" aria-label="Menu permainan">
   <div data-v="home" class="col">
     <div class="top"><h2 tabindex="-1">Mau main apa?</h2><button class="x" data-close aria-label="Tutup">✕</button></div>
+    <button type="button" class="inst" id="bApp"><img src="/icon-192.png" alt="" width="38" height="38"><span><b>Pasang aplikasi</b><small>Gratis, layar penuh</small></span><i aria-hidden="true">Pasang</i></button>
     <div class="hero" id="hero" aria-hidden="true"></div>
     <p class="as" id="hAs"></p>
     <button class="btn go wide" id="bResume" hidden></button>
@@ -370,6 +379,13 @@ input[type=range]{width:100%;accent-color:var(--ind);height:30px;margin:0}
 <dialog id="dOver" aria-label="Partai selesai"><div class="col mid"><div class="emo" id="oE" aria-hidden="true"></div><h2 id="oT"></h2><p id="oP"></p><div class="box" id="oElo2" hidden></div>
   <button class="btn go wide" id="oReg" hidden>🏆 Daftar & masuk leaderboard</button>
   <button class="btn pri wide" id="oAgain"></button><div class="row"><button class="btn" id="oView" style="flex:1">Lihat papan</button><button class="btn" id="oMenu" style="flex:1">Menu</button></div></div></dialog>
+<dialog id="dApp" aria-label="Pasang aplikasi"><div class="col">
+  <div class="top"><h2 tabindex="-1">Pasang aplikasi</h2><button type="button" class="x" data-close aria-label="Tutup">✕</button></div>
+  <div class="appx"><img src="/icon-192.png" alt="" width="64" height="64"><p><b>Battle Chess</b><br>Gratis, tanpa Play Store atau App Store. Layar penuh dan cepat dibuka.</p></div>
+  <button type="button" class="btn pri wide" id="paNow" hidden>📲 Pasang sekarang</button>
+  <ol class="steps" id="paSteps"></ol>
+  <button type="button" class="lnk" id="paCopy">🔗 Salin tautan pasang</button>
+</div></dialog>
 <dialog id="dFriends" aria-label="Daftar teman"><div class="col">
   <div class="top"><h2 tabindex="-1">👥 Daftar teman</h2><button class="x" data-close aria-label="Tutup">✕</button></div>
   <div class="box row" style="align-items:center"><div><small>Player ID kamu</small><br><b id="myId"></b></div><button class="btn sm" id="bCopyId">Salin ID</button></div>
@@ -381,6 +397,8 @@ input[type=range]{width:100%;accent-color:var(--ind);height:30px;margin:0}
 <div id="toast" popover="manual" role="status"></div>
 
 <script>
+/* Tawaran pasang dari browser bisa datang sebelum pwa.js siap, jadi disimpan dulu. */
+addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); window.installEvent = e; dispatchEvent(new Event("installready")); });
 /* Muat skrip berurutan. Kalau satu berkas gagal (sinyal putus, dicegat pemeriksaan bot),
    coba lagi sendiri; kalau tetap gagal tampilkan pesan, jangan halaman mati tanpa kabar. */
 (function load(files, n) {
@@ -396,6 +414,6 @@ input[type=range]{width:100%;accent-color:var(--ind);height:30px;margin:0}
     b.className = "btn"; b.textContent = "Muat ulang"; b.onclick = function () { location.reload(); }; el.appendChild(b);
   };
   document.body.appendChild(s);
-})(["engine", "art", "online", "rank", "openings", "learn", "game"], 0);
+})(["engine", "art", "online", "rank", "openings", "learn", "pwa", "game"], 0);
 </script>
 </body></html>
