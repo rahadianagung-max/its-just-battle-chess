@@ -1,0 +1,4 @@
+{
+  "redirects": [{ "source": "/chess", "destination": "/", "permanent": false }],
+  "headers": [{ "source": "/(.*)", "headers": [{ "key": "X-Content-Type-Options", "value": "nosniff" }] }]
+}

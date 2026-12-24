@@ -1,1 +1,12 @@
-# its-just-battle-chess
+# It's Just Battle Chess
+
+Game catur dengan animasi pertarungan: lawan AI, berdua di satu layar, atau online lewat tautan undangan.
+HTML/CSS/JS statis, tanpa proses build. Framework Preset di Vercel: **Other**.
+
+- `index.html` halaman dan gaya · `game.js` alur game · `engine.js` aturan catur · `ai.js` lawan AI
+- `online.js` room online · `rank.js` akun, leaderboard, histori · `art.js` bidak, suara, animasi
+- `supabase/migrations/` tabel dan fungsi database (sudah terpasang di Supabase)
+
+Uji: `node tests/chess-engine.test.js`
+
+Bidak: set Cburnett karya Colin M.L. Burnett (lisensi di `art.js`).
