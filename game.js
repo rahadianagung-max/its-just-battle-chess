@@ -40,6 +40,7 @@ const S = {
   sel: -1, hints: [], pre: null, flip: false, base: 0, inc: 0, ms: { 1: 0, "-1": 0 }, at: 0, started: false,
 };
 let net = null;       // {room, code, token, st, gameNo, pending, link}
+let stopFx = () => {};   // menghentikan animasi makan bidak yang sedang jalan
 let gen = 0;          // naik setiap papan diganti; animasi lama yang selesai belakangan diabaikan
 
 // ── Pesan ──────────────────────────────────────────────────────────────────
@@ -93,7 +94,7 @@ function drawBoard() {
   const b = S.game.b, chk = S.game.check() ? S.game.king[S.game.turn] : -1, last = S.hist[S.hist.length - 1];
   for (const k in cells) {
     const s = +k, c = cells[s], p = b[s], hint = S.hints.find(m => E.to(m) === s);
-    if (c.piece !== p || c.pc && c.pc.classList.contains("ko")) {
+    if (c.piece !== p || c.pc && !S.busy && c.pc.classList.contains("ko")) {
       if (c.pc) { c.pc.remove(); c.pc = null; }
       if (p) { c.pc = document.createElement("div"); c.pc.className = "pc"; c.pc.innerHTML = pieceSVG(p > 0 ? "w" : "b", E.LET[Math.abs(p)]); c.el.appendChild(c.pc); }
       c.piece = p;
@@ -188,7 +189,7 @@ function draw() { drawBoard(); drawBars(); drawClocks(); drawHist(); drawStatus(
 function reset(o) {
   gen++; Object.assign(S, { game: new E.Game(), hist: [], over: null, busy: false, usedUndo: false, rec: null, sel: -1, hints: [], pre: null, started: true }, o);
   S.ms = { 1: S.base * 1000, "-1": S.base * 1000 }; S.at = performance.now();
-  $("fx").getContext("2d").clearRect(0, 0, 9999, 9999); $("frame").classList.remove("shake"); close("dOver"); close("dPromo");
+  stopFx(); $("frame").classList.remove("shake"); close("dOver"); close("dPromo");
   if (S.mode === "ai" && S.started) S.rec = Rank.aiStart(S.elo, cc(S.me), S.base, S.inc);
   buildGrid(); draw();
 }
@@ -241,11 +242,12 @@ function play(m, o) {
   if (S.base && !o.remote) S.ms[c] = left(c) + S.inc * 1000;
   deselect(); if (controls(c)) S.pre = null;
 
+  let fought = false;
   const commit = () => {
     g.move(m); S.hist.push({ from, to, cap, c, uci, san, ms: Object.assign({}, S.ms) });
     S.busy = false; S.at = performance.now();
     if (o.quick) return;
-    draw(); slide(from, to);
+    draw(); if (!fought) slide(from, to);   // sesudah bertarung bidaknya sudah di petak tujuan
     if (fl & E.OO) slide(to + 1, to - 1); else if (fl & E.OOO) slide(to - 2, to + 1);
     const end = g.status();
     if (end) finish(end.result, end.reason);
@@ -267,8 +269,14 @@ function play(m, o) {
   if (!cap || o.quick || document.hidden || calm.matches) { if (!o.quick) cap ? SoundFX.battle(E.LET[type]) : SoundFX.move(); return commit(); }
   S.busy = true; drawBoard(); drawClocks();
   const id = gen, fr = $("frame").getBoundingClientRect(), at = s => { const r = cells[s].el.getBoundingClientRect(); return { x: r.left - fr.left + r.width / 2, y: r.top - fr.top + r.height / 2, size: r.width }; };
-  $("frame").classList.remove("shake");
-  battle($("fx"), E.LET[type], at(from), at(vs), () => { if (id !== gen) return; $("frame").classList.add("shake"); if (cells[vs].pc) cells[vs].pc.classList.add("ko"); }, () => { if (id === gen) { $("frame").classList.remove("shake"); commit(); } });
+  const key = p => (p > 0 ? "w" : "b") + E.LET[Math.abs(p)];
+  $("frame").classList.remove("shake"); fought = true;
+  stopFx = battle($("fx"), {
+    type: E.LET[type], me: key(g.b[from]), foe: key(g.b[vs]), from: at(from), to: at(vs), land: at(to),
+    onHit() { $("frame").classList.add("shake"); },
+    done() { $("frame").classList.remove("shake"); if (id === gen) commit(); },
+  });
+  for (const s of [from, vs]) if (cells[s].pc) cells[s].pc.classList.add("ko");   // digantikan tiruannya di canvas
 }
 
 // ── Akhir partai ───────────────────────────────────────────────────────────
@@ -279,6 +287,7 @@ const WHY = {
 };
 function finish(result, reason) {
   if (S.over) return;
+  stopFx(); $("frame").classList.remove("shake");
   const win = sideOf(result), w = WHY[reason] || WHY.agreement, iWon = S.me && win === S.me;
   S.over = { result, reason, title: w[0] }; S.busy = false; S.pre = null; deselect();
   const who = c => S.mode === "local" || !S.me ? nameOf(c) : c === S.me ? "Kamu" : S.mode === "ai" ? "AI" : nameOf(c);
