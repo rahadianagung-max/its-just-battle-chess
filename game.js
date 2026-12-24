@@ -12,8 +12,8 @@ const LS = {
   get(k, d) { try { const v = JSON.parse(localStorage.getItem("chibi_chess_" + k)); return v == null ? d : v; } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem("chibi_chess_" + k, JSON.stringify(v)); } catch (e) {} },
 };
-const cc = c => c === 1 ? "w" : "b", sideOf = s => s === "w" ? 1 : s === "b" ? -1 : 0, warna = c => c === 1 ? "Putih" : "Hitam";
-const PNAME = ["", "pion", "kuda", "gajah", "benteng", "ratu", "raja"], PVAL = [0, 1, 3, 3, 5, 9, 0], GLYPH = ["", "♟", "♞", "♝", "♜", "♛", "♚"];
+const cc = c => c === 1 ? "w" : "b", sideOf = s => s === "w" ? 1 : s === "b" ? -1 : 0, warna = c => c === 1 ? T("Putih") : T("Hitam");
+const PNAME = ["", T("pion"), T("kuda"), T("gajah"), T("benteng"), T("ratu"), T("raja")], PVAL = [0, 1, 3, 3, 5, 9, 0], GLYPH = ["", "♟", "♞", "♝", "♜", "♛", "♚"];
 const timeName = (b, i) => { const v = b + "|" + i, o = [...$("iTime").options].find(x => x.value === v); return o ? o.textContent : b / 60 + "+" + i; };
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -65,7 +65,7 @@ async function copy(text, ok) {
   catch (e) {
     const t = document.createElement("textarea"), host = document.querySelector("dialog[open]") || document.body;
     t.value = text; host.appendChild(t); t.select(); const done = document.execCommand("copy"); t.remove();
-    if (!done) return toast("Gagal menyalin. Tekan lama tautannya untuk menyalin.");
+    if (!done) return toast(T("Gagal menyalin. Tekan lama tautannya untuk menyalin."));
   }
   toast(ok);
 }
@@ -101,7 +101,7 @@ function drawBoard() {
     }
     c.el.className = "sq" + (c.dark ? " d" : "") + (last && (last.from === s || last.to === s) ? " last" : "") + (chk === s ? " chk" : "") +
       (S.pre && (S.pre.from === s || S.pre.to === s) ? " pre" : "") + (S.sel === s ? " sel" : "") + (hint !== undefined ? E.flag(hint) & E.CAP ? " cap" : " dot" : "");
-    c.el.setAttribute("aria-label", E.name(s) + (p ? ", " + PNAME[Math.abs(p)] + " " + warna(Math.sign(p)).toLowerCase() : "") + (hint !== undefined ? ", bisa ke sini" : ""));
+    c.el.setAttribute("aria-label", E.name(s) + (p ? ", " + T`${PNAME[Math.abs(p)]} ${warna(Math.sign(p)).toLowerCase()}` : "") + (hint !== undefined ? T(", bisa ke sini") : ""));
   }
 }
 function slide(a, b) {
@@ -114,9 +114,9 @@ function slide(a, b) {
 // ── Bilah pemain, jam, riwayat, status ─────────────────────────────────────
 function nameOf(c) {
   if (S.mode === "local") return warna(c);
-  if (S.mode === "ai") return c === S.me ? "Kamu" : `AI (${S.elo})`;
+  if (S.mode === "ai") return c === S.me ? T("Kamu") : `AI (${S.elo})`;
   const st = net && net.st, n = st && st[cc(c)];
-  return (n || "Menunggu lawan…") + (c === S.me ? " (kamu)" : "");
+  return (n || T("Menunggu lawan…")) + (c === S.me ? T(" (kamu)") : "");
 }
 function left(c) {
   const run = S.started && !S.over && !S.busy && S.base && S.hist.length >= 2 && S.game.turn === c;
@@ -150,7 +150,7 @@ function drawBars() {
 }
 function drawHist() {
   const h = $("hist"); h.textContent = "";
-  if (!S.hist.length) { const p = document.createElement("p"); p.className = "mut"; p.textContent = "Belum ada langkah."; h.appendChild(p); return; }
+  if (!S.hist.length) { const p = document.createElement("p"); p.className = "mut"; p.textContent = T("Belum ada langkah."); h.appendChild(p); return; }
   const ol = document.createElement("ol");
   for (let i = 0; i < S.hist.length; i += 2) {
     const li = document.createElement("li");
@@ -162,18 +162,18 @@ function drawHist() {
 let statKey = "";
 function drawStatus() {
   const st = net && net.st, el = $("stat"); let text, btns = [];
-  const foe = st && S.me ? st[cc(-S.me)] || "Lawan" : "";
-  if (!S.started) text = net ? "Menunggu lawan bergabung…" : "Pilih mode permainan di Menu.";
+  const foe = st && S.me ? st[cc(-S.me)] || T("Lawan") : "";
+  if (!S.started) text = net ? T("Menunggu lawan bergabung…") : T("Pilih mode permainan di Menu.");
   else if (S.over) text = S.over.title;
   else if (S.mode === "online") {
     const away = S.me && st[cc(-S.me) + "_away"];
-    if (net.link === false) text = "📡 Menyambung ulang…";
-    else if (st.draw_offer && S.me && st.draw_offer !== cc(S.me)) { text = `🤝 ${foe} menawarkan remis`; btns = [["Terima", () => act("draw_accept"), "go"], ["Tolak", () => act("draw_decline"), ""]]; }
-    else if (!S.me) text = `👀 Kamu menonton. Giliran ${nameOf(S.game.turn)}`;
-    else if (S.game.turn === S.me) text = S.hist.length ? "Giliranmu!" : "Lawan sudah siap. Kamu jalan duluan!";
-    else text = away > 40 ? `💤 ${foe} sedang tidak di halaman ini` : st.draw_offer ? `Tawaran remis terkirim. Giliran ${foe}` : `Giliran ${foe}…`;
-  } else if (S.mode === "ai") text = S.game.turn === S.me ? "Giliranmu!" : "AI sedang berpikir…";
-  else text = "Giliran " + warna(S.game.turn);
+    if (net.link === false) text = T("📡 Menyambung ulang…");
+    else if (st.draw_offer && S.me && st.draw_offer !== cc(S.me)) { text = T`🤝 ${foe} menawarkan remis`; btns = [[T("Terima"), () => act("draw_accept"), "go"], [T("Tolak"), () => act("draw_decline"), ""]]; }
+    else if (!S.me) text = T`👀 Kamu menonton. Giliran ${nameOf(S.game.turn)}`;
+    else if (S.game.turn === S.me) text = S.hist.length ? T("Giliranmu!") : T("Lawan sudah siap. Kamu jalan duluan!");
+    else text = away > 40 ? T`💤 ${foe} sedang tidak di halaman ini` : st.draw_offer ? T`Tawaran remis terkirim. Giliran ${foe}` : T`Giliran ${foe}…`;
+  } else if (S.mode === "ai") text = S.game.turn === S.me ? T("Giliranmu!") : T("AI sedang berpikir…");
+  else text = T`Giliran ${warna(S.game.turn)}`;
   if (S.started && !S.over && S.game.check()) text = "SKAK! " + text;
   if (statKey !== text) {
     statKey = text; el.textContent = ""; const s = document.createElement("span"); s.textContent = text; el.appendChild(s);
@@ -181,7 +181,7 @@ function drawStatus() {
   }
   const play = S.started && !S.over, mine = play && (S.mode !== "online" || S.me);
   $("bUndo").hidden = S.mode === "online"; $("bUndo").disabled = !play || !S.hist.length; $("bDraw").disabled = !mine || S.hist.length < 2; $("bResign").disabled = !mine;
-  document.title = (document.hidden && S.mode === "online" && play && S.me === S.game.turn ? "● Giliranmu! " : "") + "It's Just Battle Chess | Trekkr";
+  document.title = (document.hidden && S.mode === "online" && play && S.me === S.game.turn ? T("● Giliranmu! ") : "") + "It's Just Battle Chess | Trekkr";
 }
 function draw() { drawBoard(); drawBars(); drawClocks(); drawHist(); drawStatus(); }
 
@@ -229,7 +229,7 @@ let promoDone = null;
 function askPromo(c) {
   const box = $("promo"); box.textContent = "";
   for (const t of [E.Q, E.R, E.B, E.N]) {
-    const b = document.createElement("button"); b.innerHTML = pieceSVG(cc(c), E.LET[t]) + ["", "", "Kuda", "Gajah", "Benteng", "Ratu"][t];
+    const b = document.createElement("button"); b.innerHTML = pieceSVG(cc(c), E.LET[t]) + ["", "", T("Kuda"), T("Gajah"), T("Benteng"), T("Ratu")][t];
     b.onclick = () => { const f = promoDone; promoDone = null; close("dPromo"); f(t); }; box.appendChild(b);
   }
   open("dPromo"); return new Promise(r => { promoDone = r; });
@@ -253,7 +253,7 @@ function play(m, o) {
     if (fl & E.OO) slide(to + 1, to - 1); else if (fl & E.OOO) slide(to - 2, to + 1);
     const end = g.status();
     if (end) finish(end.result, end.reason);
-    else if (g.check()) { SoundFX.check(); shout("SKAK!"); }
+    else if (g.check()) { SoundFX.check(); shout(T("SKAK!")); }
     if (S.mode === "learn") return Learn.moved();
     if (S.mode === "online") { sync(); }
     if (S.over) return;
@@ -284,29 +284,29 @@ function play(m, o) {
 
 // ── Akhir partai ───────────────────────────────────────────────────────────
 const WHY = {
-  checkmate: ["Skakmat! 👑"], stalemate: ["Stalemate! 🤝", "Tidak ada langkah legal tersisa."], material: ["Remis 🤝", "Bidak yang tersisa tidak cukup untuk skakmat."],
-  repetition: ["Remis 🤝", "Posisi yang sama terjadi tiga kali."], fifty: ["Remis 🤝", "50 langkah tanpa makan bidak atau gerak pion."], agreement: ["Remis 🤝", "Kedua pemain sepakat seri."],
-  timeout: ["Waktu habis! ⏰"], resign: ["Menyerah 🏳️"], foul: ["Partai dihentikan ⚠️", "Langkah atau hasil dari lawan tidak sesuai aturan."],
+  checkmate: [T("Skakmat! 👑")], stalemate: [T("Stalemate! 🤝"), T("Tidak ada langkah legal tersisa.")], material: [T("Remis 🤝"), T("Bidak yang tersisa tidak cukup untuk skakmat.")],
+  repetition: [T("Remis 🤝"), T("Posisi yang sama terjadi tiga kali.")], fifty: [T("Remis 🤝"), T("50 langkah tanpa makan bidak atau gerak pion.")], agreement: [T("Remis 🤝"), T("Kedua pemain sepakat seri.")],
+  timeout: [T("Waktu habis! ⏰")], resign: [T("Menyerah 🏳️")], foul: [T("Partai dihentikan ⚠️"), T("Langkah atau hasil dari lawan tidak sesuai aturan.")],
 };
 function finish(result, reason) {
   if (S.over) return;
   stopFx(); $("frame").classList.remove("shake");
   const win = sideOf(result), w = WHY[reason] || WHY.agreement, iWon = S.me && win === S.me;
   S.over = { result, reason, title: w[0] }; S.busy = false; S.pre = null; deselect();
-  const who = c => S.mode === "local" || !S.me ? nameOf(c) : c === S.me ? "Kamu" : S.mode === "ai" ? "AI" : nameOf(c);
+  const who = c => S.mode === "local" || !S.me ? nameOf(c) : c === S.me ? T("Kamu") : S.mode === "ai" ? "AI" : nameOf(c);
   $("oE").textContent = reason === "foul" ? "⚠️" : !win ? "🤝" : !S.me || iWon ? "🏆" : "💪";
   $("oT").textContent = w[0];
-  $("oP").textContent = w[1] || (reason === "resign" ? `${who(-win)} menyerah. ` : reason === "timeout" ? `${who(-win)} kehabisan waktu. ` : "") + `${who(win)} menang!`;
+  $("oP").textContent = w[1] || (reason === "resign" ? T`${who(-win)} menyerah. ` : reason === "timeout" ? T`${who(-win)} kehabisan waktu. ` : "") + T`${who(win)} menang!`;
   $("oElo2").hidden = S.mode !== "ai"; $("oReg").hidden = S.mode !== "ai" || !!Rank.me;
   if (S.mode === "ai") {
-    if (S.practice) $("oElo2").textContent = "Latihan dari opening, jadi ELO tidak berubah.";
+    if (S.practice) $("oElo2").textContent = T("Latihan dari opening, jadi ELO tidak berubah.");
     else if (S.rec) saveAI(result, reason);
-    else if (S.usedUndo) $("oElo2").textContent = "Kamu memakai Undo, jadi ELO tidak berubah.";
+    else if (S.usedUndo) $("oElo2").textContent = T("Kamu memakai Undo, jadi ELO tidak berubah.");
     else {
       const sc = !win ? 0.5 : iWon ? 1 : 0, old = stats.elo;
       stats.elo = Math.max(100, old + Math.round(32 * (sc - 1 / (1 + 10 ** ((S.elo - old) / 400)))));
       stats[sc === 1 ? "wins" : sc ? "draws" : "losses"]++; LS.set("stats", stats); drawStats();
-      showElo("ELO di perangkat ini", old, stats.elo - old);
+      showElo(T("ELO di perangkat ini"), old, stats.elo - old);
     }
   }
   drawAgain(); draw();
@@ -316,34 +316,34 @@ function showElo(label, old, d) { $("oElo2").innerHTML = `${label}<br><b>${old} 
 async function saveAI(result, reason) {   // pemain terdaftar: server yang menghitung ELO
   const id = gen, box = $("oElo2");
   if (!S.hist.length) { box.hidden = true; return; }
-  box.textContent = "Menyimpan hasil…";
+  box.textContent = T("Menyimpan hasil…");
   let show;
   try {
     const r = await Rank.aiFinish(S.rec, S.hist.map(h => h.uci), result, reason, S.usedUndo);
-    show = () => r.diff != null ? showElo("ELO lawan AI", r.elo, r.diff) : box.textContent = S.usedUndo ? "Tercatat di histori. Kamu memakai Undo, jadi ELO tidak berubah." : "Tercatat di histori. Partai terlalu singkat untuk mengubah ELO.";
-  } catch (e) { show = () => { box.textContent = "Partai ini tidak tercatat. " + e.message; }; }
+    show = () => r.diff != null ? showElo(T("ELO lawan AI"), r.elo, r.diff) : box.textContent = S.usedUndo ? T("Tercatat di histori. Kamu memakai Undo, jadi ELO tidak berubah.") : T("Tercatat di histori. Partai terlalu singkat untuk mengubah ELO.");
+  } catch (e) { show = () => { box.textContent = T("Partai ini tidak tercatat. ") + e.message; }; }
   if (id === gen) show();
 }
 const SKIP = {
-  guest: "Partai ini tidak masuk peringkat karena salah satu pemain belum terdaftar.", self: "Kamu melawan akunmu sendiri, jadi ELO tidak berubah.",
-  short: "Partai terlalu singkat untuk mengubah ELO.", limit: "Kalian sudah 10 partai berperingkat dalam 24 jam, jadi ELO tidak berubah.",
+  guest: T("Partai ini tidak masuk peringkat karena salah satu pemain belum terdaftar."), self: T("Kamu melawan akunmu sendiri, jadi ELO tidak berubah."),
+  short: T("Partai terlalu singkat untuk mengubah ELO."), limit: T("Kalian sudah 10 partai berperingkat dalam 24 jam, jadi ELO tidak berubah."),
 };
 function drawRating() {   // akhir partai online
   const st = net && net.st, r = st && st.status === "ended" && S.me && S.over.reason !== "foul" ? st.rating || { skip: "guest" } : null;
   $("oElo2").hidden = !r; $("oReg").hidden = !r || !!Rank.me; if (!r) return;
   if (r.skip) { $("oElo2").textContent = SKIP[r.skip] || ""; return; }
-  showElo("ELO online", ...r[cc(S.me)]);
+  showElo(T("ELO online"), ...r[cc(S.me)]);
   if (net.rated !== st.game) { net.rated = st.game; Rank.refresh(); }
 }
 function drawAgain() {
-  const b = $("oAgain"); b.hidden = false; b.disabled = false; b.textContent = "Main lagi! ✨";
+  const b = $("oAgain"); b.hidden = false; b.disabled = false; b.textContent = T("Main lagi! ✨");
   if (S.mode !== "online") return;
   drawRating();
   const st = net && net.st;
   if (!S.me || !st || S.over.reason === "foul") { b.hidden = true; return; }
-  if (st.rematch === cc(S.me)) { b.disabled = true; b.textContent = "Menunggu jawaban lawan…"; }
-  else if (st.rematch) b.textContent = `${st[cc(-S.me)]} mengajak lagi. Gas! 🔥`;
-  else b.textContent = "Tanding ulang (tukar warna) ✨";
+  if (st.rematch === cc(S.me)) { b.disabled = true; b.textContent = T("Menunggu jawaban lawan…"); }
+  else if (st.rematch) b.textContent = T`${st[cc(-S.me)]} mengajak lagi. Gas! 🔥`;
+  else b.textContent = T("Tanding ulang (tukar warna) ✨");
 }
 $("oAgain").onclick = () => { if (S.mode === "online") return act("rematch"); if (!Rank.need(S.mode)) return; const me = S.me; reset({ flip: S.flip, me }); aiTurn(); };
 $("oReg").onclick = () => Rank.openReg("reg");
@@ -359,7 +359,7 @@ function aiTurn() {
     worker.onmessage = e => { aiFail = 0; if (worker.cb) worker.cb(e.data); };
     worker.onerror = () => {   // berkas AI gagal diambil (sinyal putus): coba lagi sendiri
       worker.terminate(); worker = null;
-      if (++aiFail <= 4) setTimeout(aiTurn, 700 * aiFail); else { aiFail = 0; toast("AI gagal dimuat. Periksa koneksi, lalu muat ulang halaman ini.", 5000); }
+      if (++aiFail <= 4) setTimeout(aiTurn, 700 * aiFail); else { aiFail = 0; toast(T("AI gagal dimuat. Periksa koneksi, lalu muat ulang halaman ini."), 5000); }
     };
   }
   const id = ++aiId, g = gen, t0 = performance.now(), n = S.hist.length;
@@ -372,6 +372,7 @@ function aiTurn() {
 
 // ── Online ─────────────────────────────────────────────────────────────────
 const link = code => location.origin + location.pathname.replace(/index\.html$/, "") + "?room=" + code;
+const share = code => link(code) + (LANG === "en" ? "&hl=en" : ""); // teman melihat bahasa yang sama, kecuali sudah punya pilihan sendiri
 function setUrl(code) { history.replaceState(null, "", code ? link(code) : location.pathname); }
 
 function enter(st, token) {
@@ -405,7 +406,7 @@ function sync() {
     const again = net.gameNo > 0; net.gameNo = st.game; net.pending = false;
     reset({ mode: "online", me, base: st.base, inc: st.inc, flip: me === -1 });
     close("dMenu");
-    if (!st.moves.length && me) { SoundFX.check(); toast(again ? `Partai baru! Sekarang kamu ${warna(me)}.` : `${st[cc(-me)]} siap bertanding. Kamu ${warna(me)}!` + (st.rated ? " Partai ini masuk peringkat 🏆" : ""), 3500); }
+    if (!st.moves.length && me) { SoundFX.check(); toast(again ? T`Partai baru! Sekarang kamu ${warna(me)}.` : T`${st[cc(-me)]} siap bertanding. Kamu ${warna(me)}!` + (st.rated ? T(" Partai ini masuk peringkat 🏆") : ""), 3500); }
   }
   if (S.busy) return drawStatus();   // dipanggil lagi begitu animasi selesai
   const mine = S.hist.map(h => h.uci), srv = st.moves, same = mine.every((u, i) => i >= srv.length || u === srv[i]);
@@ -439,13 +440,13 @@ async function sendMove(ply, uci, end, isBattle) {
 }
 async function act(a) { if (!net) return; try { await net.room.act(a); } catch (e) { toast(e.message); } }
 
-function invText() { const s = net.st, me = s[s.you]; return `${me} mengajakmu tanding It's Just Battle Chess ⚔️ (${timeName(s.base, s.inc)}). Buka tautan ini untuk langsung main:`; }
+function invText() { const s = net.st, me = s[s.you]; return T`${me} mengajakmu tanding It's Just Battle Chess ⚔️ (${timeName(s.base, s.inc)}). Buka tautan ini untuk langsung main:`; }
 function showWait() {
-  $("wCode").textContent = net.code; $("wWa").href = "https://wa.me/?text=" + encodeURIComponent(invText() + "\n" + link(net.code));
+  $("wCode").textContent = net.code; $("wWa").href = "https://wa.me/?text=" + encodeURIComponent(invText() + "\n" + share(net.code));
   $("wShare").hidden = !navigator.share; openMenu("wait");
 }
-$("wCopy").onclick = () => copy(link(net.code), "Tautan disalin. Kirim ke temanmu!");
-$("wShare").onclick = () => navigator.share({ title: "It's Just Battle Chess", text: invText(), url: link(net.code) }).catch(() => {});
+$("wCopy").onclick = () => copy(share(net.code), T("Tautan disalin. Kirim ke temanmu!"));
+$("wShare").onclick = () => navigator.share({ title: "It's Just Battle Chess", text: invText(), url: share(net.code) }).catch(() => {});
 $("wCancel").onclick = async () => { const n = net; $("wCancel").disabled = true; await act("cancel"); $("wCancel").disabled = false; if (net === n && n && n.st.status !== "playing") { forget(); openMenu("home"); } };
 
 /* Boleh meninggalkan partai sekarang? (online = menyerah) */
@@ -453,7 +454,7 @@ async function mayLeave() {
   if (S.mode !== "online" || !net) return true;
   if (net.st.status === "waiting") await act("cancel");
   else if (net.st.status === "playing" && S.me && !S.over) {
-    if (!await ask("Tinggalkan partai?", "Partai online masih berjalan. Kalau keluar, kamu dianggap menyerah.", "Ya, keluar")) return false;
+    if (!await ask(T("Tinggalkan partai?"), T("Partai online masih berjalan. Kalau keluar, kamu dianggap menyerah."), T("Ya, keluar"))) return false;
     await act("resign");
   }
   forget(); return true;
@@ -469,9 +470,9 @@ async function openRoom(code) {
   if (st.you) return enter(st, token);
   joining = code; setUrl(code);
   const host = st.w || st.b, full = st.status !== "waiting";
-  $("jTitle").textContent = full ? "Room sudah penuh" : `${host} menantangmu! ⚔️`;
-  $("jInfo").textContent = full ? `${st.w} lawan ${st.b}. Kamu tetap bisa menonton.` : `${timeName(st.base, st.inc)} · kamu main sebagai ${st.w ? "Hitam ♚" : "Putih ♔"}`;
-  jFull = full; drawAccount(); $("jGo").textContent = full ? "👀 Tonton" : "⚔️ Terima tantangan"; joining = { code, full, st };
+  $("jTitle").textContent = full ? T("Room sudah penuh") : T`${host} menantangmu! ⚔️`;
+  $("jInfo").textContent = full ? T`${st.w} lawan ${st.b}. Kamu tetap bisa menonton.` : T`${timeName(st.base, st.inc)} · kamu main sebagai ${st.w ? T("Hitam ♚") : T("Putih ♔")}`;
+  jFull = full; drawAccount(); $("jGo").textContent = full ? T("👀 Tonton") : T("⚔️ Terima tantangan"); joining = { code, full, st };
   $("jErr").hidden = true; openMenu("join");
 }
 document.querySelector('[data-v="join"]').onsubmit = async e => {
@@ -493,14 +494,14 @@ function openMenu(v) {
   view = v;
   if (v === "home") {
     inviting = null; const code = LS.get("last_room", "");
-    $("bResume").hidden = !(code && seats[code] && !net); $("bResume").textContent = "▶️ Lanjutkan room " + code; $("bResume").dataset.code = code;
+    $("bResume").hidden = !(code && seats[code] && !net); $("bResume").textContent = T`▶️ Lanjutkan room ${code}`; $("bResume").dataset.code = code;
   }
   if (v === "ai" || v === "local" || v === "online") {
     setup = v; $("sErr").hidden = true;
-    $("sTitle").textContent = { ai: "Lawan AI", local: "Berdua di satu layar", online: "Main online" }[v];
-    $("sGo").textContent = v === "online" ? "⚔️ Buat room & undang teman" : "✨ Mulai main";
+    $("sTitle").textContent = { ai: T("Lawan AI"), local: T("Berdua di satu layar"), online: T("Main online") }[v];
+    $("sGo").textContent = v === "online" ? T("⚔️ Buat room & undang teman") : T("✨ Mulai main");
     document.querySelectorAll("[data-for]").forEach(x => { x.hidden = !x.dataset.for.split(" ").includes(v); });
-    $("sInvite").hidden = !inviting; if (inviting) $("sInvite").textContent = `Mengajak ${inviting.name}. Ajakan muncul di layarnya kalau dia sedang membuka game ini.`;
+    $("sInvite").hidden = !inviting; if (inviting) $("sInvite").textContent = T`Mengajak ${inviting.name}. Ajakan muncul di layarnya kalau dia sedang membuka game ini.`;
     $("sJoin").hidden = v !== "online" || !!inviting;
     drawAccount();
     v = "setup";
@@ -511,6 +512,15 @@ function openMenu(v) {
   document.querySelector(`#dMenu [data-v="${v}"] h2`).focus({ preventScroll: true });
 }
 $("dMenu").addEventListener("cancel", e => { if (view === "wait") e.preventDefault(); else if (view === "join") setUrl(net ? net.code : null); });
+// Ganti bahasa memuat ulang halaman; room online tersambung lagi sendiri lewat alamatnya
+document.querySelectorAll("[data-lang]").forEach(b => {
+  b.setAttribute("aria-pressed", b.dataset.lang === LANG);
+  b.onclick = async () => {
+    if (b.dataset.lang === LANG) return;
+    if (S.started && !S.over && S.hist.length && (S.mode === "ai" || S.mode === "local") && !await ask(T("Ganti bahasa?"), T("Halaman dimuat ulang, jadi partai yang sedang berjalan berakhir."), T("Ya, ganti"))) return;
+    const u = new URL(location.href); u.searchParams.set("lang", b.dataset.lang); location.replace(u);
+  };
+});
 document.querySelectorAll("[data-go]").forEach(b => { b.onclick = () => openMenu(b.dataset.go); });
 document.querySelectorAll("[data-close]").forEach(b => { b.onclick = () => b.closest("dialog").close(); });
 document.querySelector("[data-leave]").onclick = () => { setUrl(net ? net.code : null); openMenu("home"); };
@@ -525,7 +535,7 @@ document.querySelector('[data-v="setup"]').onsubmit = async e => {
 };
 $("bCode").onclick = () => {
   const c = $("iCode").value.trim();
-  if (!/^[a-z0-9]{6}$/i.test(c)) { $("sErr").textContent = "Kode room terdiri dari 6 huruf atau angka."; $("sErr").hidden = false; return; }
+  if (!/^[a-z0-9]{6}$/i.test(c)) { $("sErr").textContent = T("Kode room terdiri dari 6 huruf atau angka."); $("sErr").hidden = false; return; }
   working($("bCode"), $("sErr"), () => openRoom(c));
 };
 $("bResume").onclick = async () => { try { await openRoom($("bResume").dataset.code); } catch (e) { toast(e.message, 4000); if (e.server) { saveSeat($("bResume").dataset.code, null); openMenu("home"); } } };
@@ -537,25 +547,25 @@ $("bFlip").onclick = () => { if (S.busy) return; S.flip = !S.flip; buildGrid(); 
 $("bUndo").onclick = () => {
   if (S.over || S.busy || S.mode === "online" || !S.hist.length) return;
   let n = 1;
-  if (S.mode === "ai") { n = S.game.turn === S.me ? 2 : 1; if (S.hist.length < n) return toast("Belum ada langkahmu yang bisa diulang."); S.usedUndo = true; }
+  if (S.mode === "ai") { n = S.game.turn === S.me ? 2 : 1; if (S.hist.length < n) return toast(T("Belum ada langkahmu yang bisa diulang.")); S.usedUndo = true; }
   gen++; aiId++; while (n--) { S.game.undo(); S.hist.pop(); }
   const h = S.hist[S.hist.length - 1]; S.ms = h ? Object.assign({}, h.ms) : { 1: S.base * 1000, "-1": S.base * 1000 };
   S.at = performance.now(); S.pre = null; deselect(); draw(); aiTurn();
 };
 $("bDraw").onclick = async () => {
   if (S.over) return;
-  if (S.mode === "online") { if (net.st.draw_offer === cc(S.me)) return toast("Tawaran remismu masih menunggu jawaban."); await act("draw_offer"); return; }
+  if (S.mode === "online") { if (net.st.draw_offer === cc(S.me)) return toast(T("Tawaran remismu masih menunggu jawaban.")); await act("draw_offer"); return; }
   const g = gen;
-  if (S.mode === "local") { if (await ask("Remis?", "Kedua pemain setuju mengakhiri partai dengan seri?", "Ya, remis") && g === gen) finish("draw", "agreement"); return; }
+  if (S.mode === "local") { if (await ask(T("Remis?"), T("Kedua pemain setuju mengakhiri partai dengan seri?"), T("Ya, remis")) && g === gen) finish("draw", "agreement"); return; }
   // AI menerima bila tidak unggul materi dan partai sudah berjalan cukup jauh
   let mat = 0; for (let s = 0; s < 120; s++) if (!(s & 0x88)) mat += Math.sign(S.game.b[s]) * PVAL[Math.abs(S.game.b[s])];
   mat *= -S.me;
-  if (mat <= -3 || (mat <= 0 && S.hist.length >= 60)) finish("draw", "agreement"); else toast("AI menolak remis. Lanjut bertarung!");
+  if (mat <= -3 || (mat <= 0 && S.hist.length >= 60)) finish("draw", "agreement"); else toast(T("AI menolak remis. Lanjut bertarung!"));
 };
 $("bResign").onclick = async () => {
   if (S.over) return;
   const g = gen, c = S.mode === "local" ? S.game.turn : S.me;
-  if (!await ask("Yakin menyerah?", S.mode === "local" ? `${warna(c)} menyerah dan lawannya menang.` : "Lawanmu akan dinyatakan menang.", "Ya, menyerah") || g !== gen || S.over) return;
+  if (!await ask(T("Yakin menyerah?"), S.mode === "local" ? T`${warna(c)} menyerah dan lawannya menang.` : T("Lawanmu akan dinyatakan menang."), T("Ya, menyerah")) || g !== gen || S.over) return;
   if (S.mode === "online") return act("resign");
   gen++; finish(cc(-c), "resign");
 };
@@ -574,15 +584,15 @@ document.addEventListener("visibilitychange", drawStatus);
 function drawSound() { $("bSound").textContent = SoundFX.enabled ? "🔊" : "🔇"; $("bSound").setAttribute("aria-pressed", SoundFX.enabled); }
 SoundFX.enabled = LS.get("sound", true); drawSound();
 $("bSound").onclick = () => { SoundFX.enabled = !SoundFX.enabled; LS.set("sound", SoundFX.enabled); drawSound(); };
-function drawStats() { const a = Rank.me || stats; $("elo").textContent = a.elo; $("wdl").textContent = `${Rank.me ? "Online: " : ""}${a.wins} menang · ${a.draws} seri · ${a.losses} kalah`; }
+function drawStats() { const a = Rank.me || stats; $("elo").textContent = a.elo; $("wdl").textContent = T`${Rank.me ? "Online: " : ""}${a.wins} menang · ${a.draws} seri · ${a.losses} kalah`; }
 /* Semua bagian yang berbeda antara tamu dan pemain terdaftar */
 function drawAccount() {
   const a = Rank.me;
   $("iAs").hidden = setup !== "online"; $("jAs").hidden = jFull;
   for (const id of ["iAs", "jAs", "hAs"]) {
     const p = $(id); p.textContent = "";
-    if (a) { const b = document.createElement("b"); b.textContent = a.name; p.append("Main sebagai ", b, ` · ELO ${a.elo}`); }
-    else { const b = document.createElement("button"); b.type = "button"; b.className = "lnk"; b.textContent = "Daftar atau masuk"; b.onclick = () => Rank.openReg("reg"); p.append(b, " dulu untuk bermain. Gratis, cukup sekali."); }
+    if (a) { const b = document.createElement("b"); b.textContent = a.name; p.append(T("Main sebagai "), b, T` · ELO ${a.elo}`); }
+    else { const b = document.createElement("button"); b.type = "button"; b.className = "lnk"; b.textContent = T("Daftar atau masuk"); b.onclick = () => Rank.openReg("reg"); p.append(b, T(" dulu untuk bermain. Gratis, cukup sekali.")); }
   }
   $("mRank").textContent = a ? `${a.name}, ELO ${a.elo}` : "";
   if (a) $("oReg").hidden = true;
@@ -593,23 +603,23 @@ function drawFriends() {
   const box = $("friends"); box.textContent = "";
   friends.forEach((f, i) => {
     const row = document.createElement("div"); row.className = "fr";
-    row.innerHTML = '<div><b></b><small></small></div><button class="btn sm pri">⚔️ Ajak</button><button class="btn sm bad" aria-label="Hapus">🗑️</button>';
+    row.innerHTML = `<div><b></b><small></small></div><button class="btn sm pri">${T("⚔️ Ajak")}</button><button class="btn sm bad" aria-label="${T("Hapus")}">🗑️</button>`;
     row.querySelector("b").textContent = f.name; row.querySelector("small").textContent = f.id;
     const [go, del] = row.querySelectorAll("button");
     go.onclick = () => { close("dFriends"); inviting = f; openMenu("online"); };
-    del.onclick = async () => { if (!await ask("Hapus teman?", `${f.name} dihapus dari daftar.`, "Hapus")) return; friends.splice(i, 1); LS.set("friends", friends); drawFriends(); };
+    del.onclick = async () => { if (!await ask(T("Hapus teman?"), T`${f.name} dihapus dari daftar.`, T("Hapus"))) return; friends.splice(i, 1); LS.set("friends", friends); drawFriends(); };
     box.appendChild(row);
   });
 }
 $("bRank").onclick = $("bRank2").onclick = () => Rank.openRank();
 $("bFriends").onclick = () => { LS.set("id_shared", true); drawFriends(); open("dFriends"); };
-$("bCopyId").onclick = () => copy(myId, "Player ID disalin.");
+$("bCopyId").onclick = () => copy(myId, T("Player ID disalin."));
 $("fAdd").onsubmit = e => {
   e.preventDefault(); const name = $("fName").value.trim(), id = $("fId").value.trim().toUpperCase();
-  if (!name || !/^CHIBI-[A-Z0-9]{4,8}$/.test(id)) return toast("Isi nama dan ID teman, contoh CHIBI-A1B2C3.");
-  if (id === myId) return toast("Itu ID kamu sendiri 😅");
-  if (friends.some(f => f.id === id)) return toast("Teman ini sudah ada di daftar.");
-  friends.push({ name, id }); LS.set("friends", friends); e.target.reset(); drawFriends(); toast(`${name} ditambahkan 🎉`);
+  if (!name || !/^CHIBI-[A-Z0-9]{4,8}$/.test(id)) return toast(T("Isi nama dan ID teman, contoh CHIBI-A1B2C3."));
+  if (id === myId) return toast(T("Itu ID kamu sendiri 😅"));
+  if (friends.some(f => f.id === id)) return toast(T("Teman ini sudah ada di daftar."));
+  friends.push({ name, id }); LS.set("friends", friends); e.target.reset(); drawFriends(); toast(T`${name} ditambahkan 🎉`);
 };
 // Ajakan masuk: hanya diperiksa kalau daftar teman pernah dibuka (ID-nya mungkin sudah dibagikan)
 const seen = new Set();
@@ -618,7 +628,7 @@ async function checkInvites() {
   let list; try { list = await Net.invites(myId); } catch (e) { return; }
   const v = list.find(x => !seen.has(x.code)); if (!v || net) return;
   seen.add(v.code); SoundFX.check();
-  if (await ask("Ada tantangan! ⚔️", `${v.from} mengajakmu main ${timeName(v.base, v.inc)}.`, "Lihat")) openRoom(v.code).catch(e => toast(e.message, 4000));
+  if (await ask(T("Ada tantangan! ⚔️"), T`${v.from} mengajakmu main ${timeName(v.base, v.inc)}.`, T("Lihat"))) openRoom(v.code).catch(e => toast(e.message, 4000));
 }
 setInterval(checkInvites, 15000);
 
@@ -636,7 +646,7 @@ Learn.init({
   versus(me, moves, name) {   // lanjutkan posisi akhir pelajaran melawan AI, tanpa waktu dan tanpa ELO
     reset({ mode: "ai", me, base: 0, inc: 0, elo: +$("iElo").value, flip: me === -1, practice: true });
     for (const u of moves) play(S.game.parse(u), { remote: true, quick: true });
-    draw(); toast(`Lanjutkan ${name} lawan AI level ${S.elo}!`, 3000); aiTurn();
+    draw(); toast(T`Lanjutkan ${name} lawan AI level ${S.elo}!`, 3000); aiTurn();
   },
 });
 let opening = null;   // room dari tautan yang sedang dibuka
@@ -648,7 +658,7 @@ async function onReady(go) {   // baru punya akun: lanjutkan yang tadi mau dilak
 Rank.init({ toast, ask, copy, onAccount: drawAccount, onReady });
 const q = new URLSearchParams(location.search).get("room");
 if (q && /^[a-z0-9]{6}$/i.test(q)) {
-  toast("Membuka room " + q.toUpperCase() + "…", 9000);
-  opening = openRoom(q).then(() => { if ($("toast").textContent.startsWith("Membuka")) try { $("toast").hidePopover(); } catch (e) {} }, e => { toast(e.message, 5000); if (e.server) setUrl(null); openMenu("home"); });
+  const busy = T`Membuka room ${q.toUpperCase()}…`; toast(busy, 9000);
+  opening = openRoom(q).then(() => { if ($("toast").textContent === busy) try { $("toast").hidePopover(); } catch (e) {} }, e => { toast(e.message, 5000); if (e.server) setUrl(null); openMenu("home"); });
 } else { openMenu("home"); window.ChessApp.start(); checkInvites(); }
 })();

@@ -21,11 +21,11 @@
     try {
       res = await fetch(URL_ + path, { method: "POST", signal: ctl.signal, headers: { apikey: KEY, Authorization: "Bearer " + (jwt || KEY), "Content-Type": "application/json" }, body: JSON.stringify(args) });
       data = await res.json().catch(e => { if (res.ok && res.status !== 204) throw e; });
-    } catch (e) { throw new Error("Tidak bisa terhubung ke server. Cek internetmu, lalu coba lagi."); }
+    } catch (e) { throw new Error(T("Tidak bisa terhubung ke server. Cek internetmu, lalu coba lagi.")); }
     finally { clearTimeout(timer); }
     if (res.ok) return data;
     const known = data && data.code === "P0001";
-    const err = new Error(known ? data.message : "Server online sedang bermasalah. Coba lagi sebentar lagi.");
+    const err = new Error(known ? T(data.message) : T("Server online sedang bermasalah. Coba lagi sebentar lagi."));
     err.status = res.status; err.server = res.status < 500 && res.status !== 429;
     throw err;
   }

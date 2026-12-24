@@ -6,7 +6,7 @@
 (function (w) {
 "use strict";
 const LIST = w.ChessOpenings, E = w.ChessEngine, $ = id => document.getElementById(id);
-const NAME = ["", "Pion", "Kuda", "Gajah", "Benteng", "Ratu", "Raja"];
+const NAME = ["", T("Pion"), T("Kuda"), T("Gajah"), T("Benteng"), T("Ratu"), T("Raja")];
 let ui = null, op = null, S = null, timer = 0;
 let quiz = false, miss = 0, helped = 0, tip = false;   // miss = salah di langkah ini; helped = langkah yang perlu bantuan
 let done = {};                                          // id → 1 dipelajari, 2 dikuasai
@@ -17,8 +17,8 @@ const mine = () => S.game.turn === S.me, at = () => S.hist.length, over = () => 
 const sanOf = m => S.game.san(m).replace(/[+#]/, "");
 const wanted = () => S.game.moves().find(m => sanOf(m) === op.san[at()]);
 function words(m) {   // "Gajah ke c4"
-  const f = E.flag(m); if (f & (E.OO | E.OOO)) return f & E.OO ? "Rokade pendek" : "Rokade panjang";
-  return NAME[Math.abs(S.game.b[E.from(m)])] + (f & E.CAP ? " makan " : " ke ") + E.name(E.to(m));
+  const f = E.flag(m); if (f & (E.OO | E.OOO)) return f & E.OO ? T("Rokade pendek") : T("Rokade panjang");
+  const p = NAME[Math.abs(S.game.b[E.from(m)])], to = E.name(E.to(m)); return f & E.CAP ? T`${p} makan ${to}` : T`${p} ke ${to}`;
 }
 function mark(level) { if ((done[op.id] || 0) < level) { done[op.id] = level; ui.save(done); } }
 
@@ -32,7 +32,7 @@ const L = w.ChessLearn = {
     if (over() || !mine()) return false;
     if (m === wanted()) return true;
     miss++; if (quiz && miss === 2) { helped++; tip = true; }
-    ui.sound(); paint(miss === 1 ? "Bukan langkah itu. Coba lagi." : "Belum tepat. Ikuti panahnya.");
+    ui.sound(); paint(miss === 1 ? T("Bukan langkah itu. Coba lagi.") : T("Belum tepat. Ikuti panahnya."));
     return false;
   },
   moved() { miss = 0; tip = false; paint(); reply(); },
@@ -70,24 +70,24 @@ function paint(warn) {
   if (!L.active) return;
   const box = $("learn"), n = at(), own = op.san.map((_, i) => i).filter(i => (i % 2 === 0) === (S.me === 1)), k = own.filter(i => i < n).length;
   const top = el("div", "top"), h = el("h2", "", op.name), say = el("div", "say"), row = el("div", "row"); h.tabIndex = -1;
-  const x = el("button", "x", "✕"); x.setAttribute("aria-label", "Keluar dari pelajaran"); x.onclick = () => ui.menu("openings");
-  top.append(h, el("span", "badge", over() ? "Selesai" : `${quiz ? "Latihan" : "Langkah"} ${Math.min(k + 1, own.length)}/${own.length}`), x);
+  const x = el("button", "x", "✕"); x.setAttribute("aria-label", T("Keluar dari pelajaran")); x.onclick = () => ui.menu("openings");
+  top.append(h, el("span", "badge", over() ? T("Selesai") : `${quiz ? T("Latihan") : T("Langkah")} ${Math.min(k + 1, own.length)}/${own.length}`), x);
   const bar = el("div", "bar"), fill = el("i"); fill.style.width = 100 * k / own.length + "%"; bar.append(fill);
 
   if (over()) {
     const top2 = quiz && !helped; mark(top2 ? 2 : 1); arrow(null);
-    say.append(el("b", "", quiz ? helped ? `Hampir! ${helped} langkah masih perlu bantuan.` : "Sempurna, kamu sudah hafal! ⭐" : "Bagus, kamu sudah tahu jalurnya! 🎉"), el("p", "", "Rencana selanjutnya: " + op.plan));
-    row.append(quiz ? helped ? btn("🎯 Ulangi latihan", "pri", () => begin(op, true)) : btn("⚔️ Lanjut lawan AI", "pri", versus) : btn("🎯 Latihan", "pri", () => begin(op, true)),
-      quiz && !helped ? btn("Opening lain", "", () => ui.menu("openings")) : btn("⚔️ Lawan AI", "", versus));
+    say.append(el("b", "", quiz ? helped ? T`Hampir! ${helped} langkah masih perlu bantuan.` : T("Sempurna, kamu sudah hafal! ⭐") : T("Bagus, kamu sudah tahu jalurnya! 🎉")), el("p", "", T("Rencana selanjutnya: ") + T(op.plan)));
+    row.append(quiz ? helped ? btn(T("🎯 Ulangi latihan"), "pri", () => begin(op, true)) : btn(T("⚔️ Lanjut lawan AI"), "pri", versus) : btn(T("🎯 Latihan"), "pri", () => begin(op, true)),
+      quiz && !helped ? btn(T("Opening lain"), "", () => ui.menu("openings")) : btn(T("⚔️ Lawan AI"), "", versus));
   } else {
-    if (n && !quiz) say.append(el("p", "mut", `${S.me === 1 ? "Hitam" : "Putih"} ${op.san[mine() ? n - 1 : n - 2] || ""}: ${op.why[mine() ? n - 1 : n - 2] || ""}`));
-    if (!mine()) { if (!quiz && n) { say.textContent = ""; say.append(el("b", "", "Tepat! ✓"), el("p", "", op.why[n - 1])); } else say.append(el("b", "", n ? "Tepat! ✓" : "Putih jalan duluan…")); arrow(null); }
+    if (n && !quiz) say.append(el("p", "mut", `${S.me === 1 ? T("Hitam") : T("Putih")} ${op.san[mine() ? n - 1 : n - 2] || ""}: ${T(op.why[mine() ? n - 1 : n - 2] || "")}`));
+    if (!mine()) { if (!quiz && n) { say.textContent = ""; say.append(el("b", "", T("Tepat! ✓")), el("p", "", T(op.why[n - 1]))); } else say.append(el("b", "", n ? T("Tepat! ✓") : T("Putih jalan duluan…"))); arrow(null); }
     else {
       const m = wanted(), show = !quiz || tip;
-      say.append(el("b", "", show ? `${words(m)} (${op.san[n]})` : "Apa langkahmu sekarang?"), el("p", warn ? "err" : "", warn || (show ? op.why[n] : "Mainkan dari ingatan.")));
+      say.append(el("b", "", show ? `${words(m)} (${op.san[n]})` : T("Apa langkahmu sekarang?")), el("p", warn ? "err" : "", warn || (show ? T(op.why[n]) : T("Mainkan dari ingatan."))));
       arrow(show ? m : null);
     }
-    const bk = btn("◀ Mundur", "", back), help = quiz ? btn("💡 Petunjuk", "pri", () => { if (!tip) { helped++; tip = true; paint(); } }) : btn("Mainkan ▶", "pri", () => { if (mine() && !S.busy) ui.play(wanted()); });
+    const bk = btn(T("◀ Mundur"), "", back), help = quiz ? btn(T("💡 Petunjuk"), "pri", () => { if (!tip) { helped++; tip = true; paint(); } }) : btn(T("Mainkan ▶"), "pri", () => { if (mine() && !S.busy) ui.play(wanted()); });
     bk.disabled = n <= (S.me === 1 ? 0 : 1); help.disabled = !mine() || quiz && tip; row.append(bk, help);
   }
   say.setAttribute("aria-live", "polite"); box.replaceChildren(top, bar, say, row);
@@ -101,20 +101,20 @@ function list(t) {   // t: o = opening Putih, g = gambit dua warna, d = defense 
   const show = LIST.filter(o => tab(o) === t).sort((a, b) => (a.side < b.side) - (a.side > b.side) || LVL.indexOf(a.lvl) - LVL.indexOf(b.lvl));
   let side = "", now = null;
   $("oList").replaceChildren(...show.flatMap(o => {
-    const head = o.side === side ? [] : [el("h3", "", o.side === "w" ? "♔ Kamu main Putih" : "♚ Kamu main Hitam")]; side = o.side;
+    const head = o.side === side ? [] : [el("h3", "", o.side === "w" ? T("♔ Kamu main Putih") : T("♚ Kamu main Hitam"))]; side = o.side;
     const b = el("button", "rr op"), t = el("div"); b.type = "button"; b.onclick = () => detail(o);
     t.append(el("b", "", o.name), el("small", "", o.san.slice(0, 6).map((s, i) => i % 2 ? s : i / 2 + 1 + "." + s).join(" ")));
-    b.append(el("span", "no", ["♙", "✓", "⭐"][done[o.id] || 0]), t, el("span", "badge", o.lvl)); if (o === op) now = b; return [...head, b];
+    b.append(el("span", "no", ["♙", "✓", "⭐"][done[o.id] || 0]), t, el("span", "badge", T(o.lvl))); if (o === op) now = b; return [...head, b];
   }));
   const n = LIST.filter(o => done[o.id] === 2).length;
-  $("oNote").textContent = `✓ sudah dipelajari · ⭐ hafal tanpa bantuan (${n} dari ${LIST.length}). Kemajuan tersimpan di perangkat ini.`;
+  $("oNote").textContent = T`✓ sudah dipelajari · ⭐ hafal tanpa bantuan (${n} dari ${LIST.length}). Kemajuan tersimpan di perangkat ini.`;
   $("oList").scrollTop = 0; if (now) requestAnimationFrame(() => now.scrollIntoView({ block: "nearest" }));   // kembali ke tempat semula
 }
 document.querySelectorAll('[name="os"]').forEach(x => { x.onchange = () => { op = L.active ? op : null; list(x.value); }; });
 function detail(o) {
-  op = o; $("odName").textContent = o.name; $("odIdea").textContent = o.idea;
-  $("odRisk").textContent = o.risk ? "⚠️ " + o.risk : "";
-  $("odFor").textContent = `${o.lvl} · kamu main ${o.side === "w" ? "Putih ♔" : "Hitam ♚"} · ${Math.ceil(o.san.length / 2)} langkah`;
+  op = o; $("odName").textContent = o.name; $("odIdea").textContent = T(o.idea);
+  $("odRisk").textContent = o.risk ? "⚠️ " + T(o.risk) : "";
+  $("odFor").textContent = T`${T(o.lvl)} · kamu main ${o.side === "w" ? T("Putih ♔") : T("Hitam ♚")} · ${Math.ceil(o.san.length / 2)} langkah`;
   $("odLearn").onclick = () => ui.leave().then(ok => { if (ok) begin(o, false); });
   $("odQuiz").onclick = () => ui.leave().then(ok => { if (ok) begin(o, true); });
   ui.menu("opening");

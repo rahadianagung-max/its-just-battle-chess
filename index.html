@@ -30,7 +30,7 @@ u.hash='';gtag('config','G-6PGLZP7EPD',{page_location:u.toString()});})();
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Battle Chess"><meta name="apple-mobile-web-app-status-bar-style" content="black">
-<link rel="preload" as="script" href="/engine.js"><link rel="preload" as="script" href="/art.js"><link rel="preload" as="script" href="/online.js"><link rel="preload" as="script" href="/rank.js"><link rel="preload" as="script" href="/openings.js"><link rel="preload" as="script" href="/learn.js"><link rel="preload" as="script" href="/pwa.js"><link rel="preload" as="script" href="/game.js">
+<link rel="preload" as="script" href="/engine.js"><link rel="preload" as="script" href="/art.js"><link rel="preload" as="script" href="/online.js"><link rel="preload" as="script" href="/rank.js"><link rel="preload" as="script" href="/lang.js"><link rel="preload" as="script" href="/openings.js"><link rel="preload" as="script" href="/learn.js"><link rel="preload" as="script" href="/pwa.js"><link rel="preload" as="script" href="/game.js">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet" crossorigin>
 <style>
@@ -137,6 +137,7 @@ dialog h2{font-size:22px;font-weight:700;line-height:1.2;color:var(--ind-d)}
 .mode{display:grid;grid-template-columns:54px 1fr;gap:12px;align-items:center;text-align:left;padding:10px 14px;border-radius:18px;border:2px solid #f0d3ab;background:#fff;box-shadow:0 4px 0 rgba(67,40,24,.13);transition:transform .15s}
 .inst{display:grid;grid-template-columns:38px 1fr auto;gap:10px;align-items:center;text-align:left;width:100%;padding:7px 10px;border:2px solid #f9a8d4;border-radius:16px;background:#fdf2f8;color:var(--ink)}.inst[hidden]{display:none}
 .inst b{display:block;font-weight:600;font-size:16px;line-height:1.2}.inst small{font-size:14px;line-height:1.2;color:var(--mut)}.inst i{font-style:normal;font-weight:600;font-size:14px;background:#be185d;color:#fff;border-radius:99px;padding:5px 12px}
+.lang{display:flex;flex:none;margin:-6px 0 -6px auto;border:2px solid var(--line);border-radius:99px;overflow:hidden;background:#fff}.lang button{border:0;background:none;font:600 14px Fredoka,system-ui,sans-serif;color:var(--mut);padding:0 11px;min-height:36px;cursor:pointer}.lang [aria-pressed=true]{background:var(--ind);color:#fff}
 .appx{display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:center}.appx p{margin:0}.steps{margin:0;padding-left:24px;display:grid;gap:8px;line-height:1.45}.steps[hidden]{display:none}.steps svg{vertical-align:-4px}
 @media(display-mode:standalone){.inst{display:none}html{overscroll-behavior-y:contain}}
 .mode:hover{transform:translateY(-2px)}.mode .pick{width:54px;height:54px}
@@ -266,7 +267,7 @@ input[type=range]{width:100%;accent-color:var(--ind);height:30px;margin:0}
 
 <dialog id="dMenu" aria-label="Menu permainan">
   <div data-v="home" class="col">
-    <div class="top"><h2 tabindex="-1">Mau main apa?</h2><button class="x" data-close aria-label="Tutup">✕</button></div>
+    <div class="top"><h2 tabindex="-1">Mau main apa?</h2><div class="lang" role="group" aria-label="Bahasa / Language"><button type="button" data-lang="id" lang="id" title="Bahasa Indonesia">ID</button><button type="button" data-lang="en" lang="en" title="English">EN</button></div><button class="x" data-close aria-label="Tutup">✕</button></div>
     <button type="button" class="inst" id="bApp"><img src="/icon-192.png" alt="" width="38" height="38"><span><b>Pasang aplikasi</b><small>Gratis, layar penuh</small></span><i aria-hidden="true">Pasang</i></button>
     <div class="hero" id="hero" aria-hidden="true"></div>
     <p class="as" id="hAs"></p>
@@ -312,7 +313,7 @@ input[type=range]{width:100%;accent-color:var(--ind);height:30px;margin:0}
   </form>
 
   <form data-v="join" class="col" hidden>
-    <div class="top"><h2 tabindex="-1" id="jTitle"></h2><button type="button" class="x" data-leave aria-label="Tutup">✕</button></div>
+    <div class="top"><h2 tabindex="-1" id="jTitle"></h2><div class="lang" role="group" aria-label="Bahasa / Language"><button type="button" data-lang="id" lang="id" title="Bahasa Indonesia">ID</button><button type="button" data-lang="en" lang="en" title="English">EN</button></div><button type="button" class="x" data-leave aria-label="Tutup">✕</button></div>
     <p class="box" id="jInfo"></p>
     <p class="as" id="jAs"></p>
     <button class="btn pri wide" id="jGo">⚔️ Terima tantangan</button>
@@ -399,6 +400,17 @@ input[type=range]{width:100%;accent-color:var(--ind);height:30px;margin:0}
 <script>
 /* Tawaran pasang dari browser bisa datang sebelum pwa.js siap, jadi disimpan dulu. */
 addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); window.installEvent = e; dispatchEvent(new Event("installready")); });
+/* Bahasa: Indonesia kecuali pemain memilih Inggris (?lang=en atau tombol EN). Pilihan diingat di perangkat.
+   hl = bahasa pengirim undangan, hanya dipakai kalau pemain ini belum pernah memilih. */
+var LANG = (function () {
+  var q = new URLSearchParams(location.search), ok = function (v) { return v === "id" || v === "en" ? v : null; }, K = "chibi_chess_lang", pick = ok(q.get("lang")), old = null;
+  try { old = ok(localStorage.getItem(K)); } catch (e) {}
+  pick = pick || old || ok(q.get("hl"));
+  try { if (pick && pick !== old) localStorage.setItem(K, pick); } catch (e) {}
+  if (q.has("lang") || q.has("hl")) { q.delete("lang"); q.delete("hl"); history.replaceState(null, "", location.pathname + (String(q) ? "?" + q : "") + location.hash); }
+  return pick || "id";
+})();
+document.documentElement.lang = LANG;
 /* Muat skrip berurutan. Kalau satu berkas gagal (sinyal putus, dicegat pemeriksaan bot),
    coba lagi sendiri; kalau tetap gagal tampilkan pesan, jangan halaman mati tanpa kabar. */
 (function load(files, n) {
@@ -410,10 +422,10 @@ addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); windo
     s.remove();
     if (n < 4) return setTimeout(load, 500 * Math.pow(2, n), files, n + 1);
     var el = document.getElementById("stat"), b = document.createElement("button");
-    el.innerHTML = "<span>Game gagal dimuat. Periksa koneksi internetmu.</span>";
-    b.className = "btn"; b.textContent = "Muat ulang"; b.onclick = function () { location.reload(); }; el.appendChild(b);
+    el.innerHTML = "<span>" + (LANG === "en" ? "The game failed to load. Check your internet connection." : "Game gagal dimuat. Periksa koneksi internetmu.") + "</span>";
+    b.className = "btn"; b.textContent = LANG === "en" ? "Reload" : "Muat ulang"; b.onclick = function () { location.reload(); }; el.appendChild(b);
   };
   document.body.appendChild(s);
-})(["engine", "art", "online", "rank", "openings", "learn", "pwa", "game"], 0);
+})((LANG === "en" ? ["en"] : []).concat(["lang", "engine", "art", "online", "rank", "openings", "learn", "pwa", "game"]), 0);
 </script>
 </body></html>
