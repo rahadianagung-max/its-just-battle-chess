@@ -6,7 +6,7 @@
    ========================================================================== */
 (function () {
 "use strict";
-const E = window.ChessEngine, { pieceSVG, SoundFX, battle } = window.ChessArt, Net = window.ChessNet, Rank = window.ChessRank, Learn = window.ChessLearn, Duel = window.ChessDuel;
+const E = window.ChessEngine, { pieceSVG, SoundFX, battle } = window.ChessArt, Net = window.ChessNet, Rank = window.ChessRank, Learn = window.ChessLearn, Duel = window.ChessDuel, Tour = window.ChessTour;
 const $ = id => document.getElementById(id);
 const LS = {
   get(k, d) { try { const v = JSON.parse(localStorage.getItem("chibi_chess_" + k)); return v == null ? d : v; } catch (e) { return d; } },
@@ -340,12 +340,17 @@ function drawAgain() {
   if (S.mode !== "online") return;
   drawRating();
   const st = net && net.st;
+  if (net && S.me && Tour.of(net.code)) { b.textContent = T("Kembali ke turnamen 🏆"); return; }
   if (!S.me || !st || S.over.reason === "foul") { b.hidden = true; return; }
   if (st.rematch === cc(S.me)) { b.disabled = true; b.textContent = T("Menunggu jawaban lawan…"); }
   else if (st.rematch) b.textContent = T`${st[cc(-S.me)]} mengajak lagi. Gas! 🔥`;
   else b.textContent = T("Tanding ulang (tukar warna) ✨");
 }
-$("oAgain").onclick = () => { if (S.mode === "online") return act("rematch"); if (!Rank.need(S.mode)) return; const me = S.me; reset({ flip: S.flip, me }); aiTurn(); };
+$("oAgain").onclick = () => {
+  const tour = S.mode === "online" && net && Tour.of(net.code);
+  if (tour) { close("dOver"); forget(); return Tour.open(tour); }
+  if (S.mode === "online") return act("rematch"); if (!Rank.need(S.mode)) return; const me = S.me; reset({ flip: S.flip, me }); aiTurn();
+};
 $("oReg").onclick = () => Rank.openReg("reg");
 $("oView").onclick = () => close("dOver");
 $("oMenu").onclick = () => { close("dOver"); openMenu("home"); };
@@ -494,7 +499,7 @@ async function working(btn, err, fn) {
 // ── Menu ───────────────────────────────────────────────────────────────────
 let setup = "ai", inviting = null, rival = null, view = "home";   // rival = nama pemain yang mau ditantang
 function openMenu(v) {
-  if ((v === "ai" || v === "local" || v === "online" || v === "players") && !Rank.need(v)) return;
+  if ((v === "ai" || v === "local" || v === "online" || v === "players" || v[0] === "t") && !Rank.need(v)) return;   // t… = layar turnamen
   view = v; if (v !== "online") rival = null;
   if (v === "home") {
     inviting = null; const code = LS.get("last_room", "");
@@ -512,7 +517,7 @@ function openMenu(v) {
   }
   if (v === "openings") Learn.showList();
   document.querySelectorAll("#dMenu [data-v]").forEach(x => { x.hidden = x.dataset.v !== v; });
-  open("dMenu"); if (v === "players") Duel.show(); $("dMenu").scrollTop = 0;
+  open("dMenu"); if (v === "players") Duel.show(); if (v === "tours") Tour.list(); if (v === "tour") Tour.show(); $("dMenu").scrollTop = 0;
   document.querySelector(`#dMenu [data-v="${v}"] h2`).focus({ preventScroll: true });
 }
 $("dMenu").addEventListener("cancel", e => { if (view === "wait") e.preventDefault(); else if (view === "join") setUrl(net ? net.code : null); });
@@ -663,14 +668,16 @@ async function onReady(go) {   // baru punya akun: lanjutkan yang tadi mau dilak
 const challenge = name => { if (!Rank.need("players")) return; inviting = null; rival = name; openMenu("online"); };
 let who = Rank.token;
 Rank.init({ toast, ask, copy, onAccount: () => { drawAccount(); if (who !== Rank.token) { who = Rank.token; Duel.account(); } }, onReady, rival: challenge });
+const openSeat = (code, token) => { saveSeat(code, token); ["dRank", "dFriends", "dOver"].forEach(close); return openRoom(code); };
+const busy = () => S.started && !S.over || view === "join" && $("dMenu").open;
+Tour.init({ toast, ask, copy, menu: openMenu, time: timeName, sound: () => SoundFX.check(), busy, playing: () => net && !S.over, open: openSeat });
 Duel.init({
   toast, ask, enter, leave: mayLeave, menu: openMenu, rival: challenge, time: timeName, sound: () => SoundFX.check(),
-  room: () => net && net.code, quiet: () => net && !S.over, busy: () => S.started && !S.over || view === "join" && $("dMenu").open,
-  open: (code, token) => { saveSeat(code, token); ["dRank", "dFriends", "dOver"].forEach(close); return openRoom(code); },
+  room: () => net && net.code, quiet: () => net && !S.over, busy, open: openSeat,
 });
-const q = new URLSearchParams(location.search).get("room");
+const q = new URLSearchParams(location.search).get("room"), qt = new URLSearchParams(location.search).get("tour");
 if (q && /^[a-z0-9]{6}$/i.test(q)) {
   const busy = T`Membuka room ${q.toUpperCase()}…`; toast(busy, 9000);
   opening = openRoom(q).then(() => { if ($("toast").textContent === busy) try { $("toast").hidePopover(); } catch (e) {} }, e => { toast(e.message, 5000); if (e.server) setUrl(null); openMenu("home"); });
-} else { openMenu("home"); window.ChessApp.start(); checkInvites(); }
+} else { openMenu("home"); if (qt && /^[a-z0-9]{6}$/i.test(qt)) Tour.open(qt.toUpperCase()); else window.ChessApp.start(); checkInvites(); }
 })();

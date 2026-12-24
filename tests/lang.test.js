@@ -3,7 +3,7 @@
 "use strict";
 const fs = require("fs"), path = require("path"), root = path.join(__dirname, ".."), read = f => fs.readFileSync(path.join(root, f), "utf8");
 global.window = {}; require("../en.js"); const EN = window.EN, need = new Map(), add = (k, from) => need.has(k) || need.set(k, from);
-for (const f of ["game", "online", "rank", "duel", "learn", "pwa", "art"]) {
+for (const f of ["game", "online", "rank", "duel", "tour", "learn", "pwa", "art"]) {
   const s = read(f + ".js");
   for (const m of s.matchAll(/\bT\("((?:[^"\\]|\\.)*)"\)/g)) add(JSON.parse(`"${m[1]}"`), f);
   // T`...${...}...`: isian boleh memuat kurung dan tanda kutip
