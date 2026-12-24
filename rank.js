@@ -14,6 +14,7 @@ let jwt = null;    // sesi Google sementara, hanya sampai akun catur didapat
 const R = w.ChessRank = {
   me: null,        // {name, email, code, elo, wins, …, ai_elo, …}; null = tamu
   token: null,
+  get returning() { return !!(back && back.code); },   // baru kembali dari Google, akun masih diambil
   init(o) { ui = o; paint(); R.refresh(); if (back) googleBack(); },
   openRank, openReg,
 
@@ -131,17 +132,17 @@ document.querySelectorAll(".gbox").forEach(x => {
 });
 const b64 = u8 => btoa(String.fromCharCode(...u8)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=/g, "");
 async function googleGo() {
-  const v = b64(crypto.getRandomValues(new Uint8Array(32))), room = new URLSearchParams(location.search).get("room");
+  const v = b64(crypto.getRandomValues(new Uint8Array(32))), q = new URLSearchParams(location.search), room = q.get("room"), tour = q.get("tour");
   const c = b64(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(v))));
-  try { localStorage.setItem(GKEY, JSON.stringify({ v, room, next })); }
+  try { localStorage.setItem(GKEY, JSON.stringify({ v, room, tour, next })); }
   catch (e) { return ui.toast(T("Browser ini memblokir penyimpanan, jadi tidak bisa memakai Google. Coba daftar dengan email."), 5000); }
   location.href = Net.googleUrl(c);
 }
-/* Baru kembali dari Google? Rapikan URL (kembalikan ?room=) sebelum game.js membacanya. */
+/* Baru kembali dari Google? Rapikan URL (kembalikan ?room= atau ?tour=) sebelum game.js membacanya. */
 const back = (() => {
   const q = new URLSearchParams(location.search), code = q.get("code"), error = q.get("error"); if (!code && !error) return null;
   let s = null; try { s = JSON.parse(localStorage.getItem(GKEY)); localStorage.removeItem(GKEY); } catch (e) {}
-  s = s || {}; history.replaceState(null, "", "/" + (/^[a-z0-9]{6}$/i.test(s.room || "") ? "?room=" + s.room : ""));
+  s = s || {}; history.replaceState(null, "", "/" + (/^[a-z0-9]{6}$/i.test(s.room || "") ? "?room=" + s.room : /^[a-z0-9]{6}$/i.test(s.tour || "") ? "?tour=" + s.tour : ""));
   return { code, error, v: s.v, next: s.next };
 })();
 async function googleBack() {

@@ -27,8 +27,9 @@ const shown = () => $("dMenu").open && !$("dMenu").querySelector('[data-v="playe
 const mySide = c => c.side === "w" ? T("Putih ♔") : c.side === "b" ? T("Hitam ♚") : T("warna acak 🎲");
 
 const D = w.ChessDuel = {
+  el, btn, isNew, tell,   // dipakai juga oleh tour.js
   init(o) { ui = o; document.addEventListener("visibilitychange", () => { if (!document.hidden) tick(); }); tick(); },
-  account() { if (ui) { box = EMPTY; draw(); tick(); } },                 // ganti akun / keluar
+  account() { if (ui) { box = EMPTY; draw(); w.ChessTour.count(); w.ChessTour.account(); tick(); } },                 // ganti akun / keluar
   show() { $("cQ").value = ""; draw(); find(); tick(); },
   async send(name, base, inc, side) { take(await call("chess_challenge", { p_to: name, p_base: base, p_inc: inc, p_side: side })); },
   // Partai tantangan yang lawannya belum datang boleh ditinggal dulu tanpa menyerah
@@ -36,7 +37,7 @@ const D = w.ChessDuel = {
 };
 const call = (fn, a) => Net.rpc(fn, Object.assign({ p_player: Rank.token }, a));
 
-function take(d) { askNo++; if (d && d.in) { box = d; draw(); } }
+function take(d) { askNo++; if (d && d.in) { box = d; draw(); w.ChessTour.count(d.tour); } }
 async function tick() {
   clearTimeout(timer); timer = setTimeout(tick, shown() ? 4000 : ui.room() ? 30000 : 15000);
   if (!Rank.token || document.hidden) return;
@@ -51,7 +52,7 @@ async function news() {
   if (ui.quiet() || $("dAsk").open) return;
   const no = box.out.find(c => c.status === "declined" && isNew(c)), go = box.play.find(c => isNew(c) && (c.mine || c.online)), inn = box.in.find(isNew);
   if (no) { tell(no.id); if (!go && !inn) ui.toast(T`${no.name} menolak tantanganmu.`, 3500); }
-  const c = go || inn; if (!c) return;
+  const c = go || inn; if (!c) return w.ChessTour.news(box.tour);
   tell(c.id); ui.sound();
   if (ui.busy()) return ui.toast(go ? T`${c.name} siap main! Buka Menu, lalu Tantang pemain.` : T`${c.name} menantangmu! Buka Menu, lalu Tantang pemain.`, 5000);
   if (go) {

@@ -30,7 +30,7 @@ u.hash='';gtag('config','G-6PGLZP7EPD',{page_location:u.toString()});})();
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Battle Chess"><meta name="apple-mobile-web-app-status-bar-style" content="black">
-<link rel="preload" as="script" href="/engine.js"><link rel="preload" as="script" href="/art.js"><link rel="preload" as="script" href="/online.js"><link rel="preload" as="script" href="/rank.js"><link rel="preload" as="script" href="/lang.js"><link rel="preload" as="script" href="/duel.js"><link rel="preload" as="script" href="/openings.js"><link rel="preload" as="script" href="/learn.js"><link rel="preload" as="script" href="/pwa.js"><link rel="preload" as="script" href="/game.js">
+<link rel="preload" as="script" href="/engine.js"><link rel="preload" as="script" href="/art.js"><link rel="preload" as="script" href="/online.js"><link rel="preload" as="script" href="/rank.js"><link rel="preload" as="script" href="/lang.js"><link rel="preload" as="script" href="/duel.js"><link rel="preload" as="script" href="/tour.js"><link rel="preload" as="script" href="/openings.js"><link rel="preload" as="script" href="/learn.js"><link rel="preload" as="script" href="/pwa.js"><link rel="preload" as="script" href="/game.js">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet" crossorigin>
 <style>
@@ -175,7 +175,15 @@ input[type=range]{width:100%;accent-color:var(--ind);height:30px;margin:0}
 .rr{display:grid;grid-template-columns:30px 1fr auto;align-items:center;gap:8px;border:2px solid var(--line);border-radius:14px;padding:6px 10px;background:#fff}
 .rr .act{display:flex;gap:6px}.dot2{width:12px;height:12px;border-radius:50%;background:#d6c7b2;justify-self:center}.dot2.on{background:#16a34a;box-shadow:0 0 0 3px #bbf7d0}.rr.c4{grid-template-columns:30px 1fr auto auto}#cList{max-height:max(170px,min(420px,100dvh - 330px))}#cBox{flex:none;max-height:min(220px,34dvh)}
 .nb{font-style:normal;display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:99px;background:var(--rose);color:#fff;font-size:13px;vertical-align:2px}.nb[hidden]{display:none}
-.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}.duo .mode{grid-template-columns:36px 1fr;gap:8px;padding:9px 10px}.duo .mode .pick{width:36px;height:36px}.duo .mode b{font-size:15px}
+.emo2{font-size:26px;line-height:36px;text-align:center}.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}.duo .mode{grid-template-columns:36px 1fr;gap:8px;padding:9px 10px}.duo .mode .pick{width:36px;height:36px}.duo .mode b{font-size:15px;min-width:0}
+@media(max-width:380px){.duo .mode{grid-template-columns:28px 1fr;gap:6px;padding:9px 8px}.duo .mode :is(.pick,.emo2){width:28px;height:28px;font-size:21px;line-height:28px}.duo .mode b{font-size:14px}}
+@media(max-width:350px){.duo .mode{grid-template-columns:1fr;text-align:center}.duo .mode :is(.pick,.emo2){display:none}}
+/* Turnamen */
+.seg.twoc,.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.two .btn{font-size:14px;padding:8px;text-align:center}.tl h3,#tBody h3{font-size:15px;color:var(--ind-d);margin:4px 0 -4px}
+#tName{overflow-wrap:anywhere}.turn strong{font-size:17px;font-weight:600;color:var(--ind-d);overflow-wrap:anywhere}.turn p{margin-top:2px}.okk{color:var(--grn);font-weight:600}.champ b{display:block;font-size:24px;overflow-wrap:anywhere}.pls{gap:6px}
+.tms{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.tm{border:2px solid var(--line);border-radius:14px;background:#fff;padding:6px 10px;min-width:0}.tm.me{display:block;border-color:var(--ind)}.tm.live{border-color:var(--rose)}
+.tm div{display:flex;gap:6px;font-size:15px;line-height:1.5}.tm span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tm i{font-style:normal;font-weight:700;color:var(--grn)}.tm .won{font-weight:600}.tm .lost{color:var(--mut)}.tm small{display:block;font-size:13px;line-height:1.3;color:var(--mut);margin-top:2px}
+.tt{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums;table-layout:fixed}.tt :is(th,td){padding:6px 2px;text-align:center;border-bottom:2px solid var(--line);width:34px}.tt :is(th,td):nth-child(2){width:auto;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tt :is(th,td):last-child{width:48px;font-weight:700}.tt th{font-size:13px;color:var(--mut);font-weight:600}.tt .me{display:table-row;background:var(--ind-l)}
 .rr.me{display:grid;border-color:var(--ind);background:var(--ind-l)}
 .rr .no{text-align:center;font-weight:700;color:var(--mut);font-variant-numeric:tabular-nums}
 .rr b{display:block;font-size:15px;font-weight:600;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rr small{display:block;font-size:13px;line-height:1.3;color:var(--mut)}
@@ -276,7 +284,7 @@ input[type=range]{width:100%;accent-color:var(--ind);height:30px;margin:0}
     <p class="as" id="hAs"></p>
     <button class="btn go wide" id="bResume" hidden></button>
     <button class="mode hot" data-go="online"><div class="pick" data-p="wq"></div><div><b>Online bareng teman</b><small>Undang lewat tautan</small></div></button>
-    <button class="mode" data-go="players"><div class="pick" data-p="wn"></div><div><b>Tantang pemain <i class="nb" id="cNum" hidden></i></b><small>Pilih lawan yang sudah terdaftar</small></div></button>
+    <div class="duo"><button class="mode" data-go="players"><div class="pick" data-p="wn"></div><b>Tantang pemain <i class="nb" id="cNum" hidden></i></b></button><button class="mode" data-go="tours"><div class="emo2" aria-hidden="true">🏆</div><b>Turnamen <i class="nb" id="tNum" hidden></i></b></button></div>
     <button class="mode" data-go="ai"><div class="pick" data-p="bk"></div><div><b>Lawan AI</b><small>Level 100 sampai 2800, dapat ELO</small></div></button>
     <div class="duo"><button class="mode" data-go="local"><div class="pick" data-p="wr"></div><b>Berdua di satu layar</b></button><button class="mode" data-go="openings"><div class="pick" data-p="bb"></div><b>Belajar 44 opening</b></button></div>
     <button class="btn wide" id="bRank2">🏆 Peringkat <small class="mut" id="mRank"></small></button>
@@ -303,6 +311,26 @@ input[type=range]{width:100%;accent-color:var(--ind);height:30px;margin:0}
     <input type="search" id="cQ" maxlength="20" placeholder="Cari nama pemain" aria-label="Cari nama pemain" autocomplete="off" spellcheck="false">
     <div class="rl" id="cList"></div>
     <p class="mut">Tantangan berlaku 24 jam, dan partainya masuk peringkat.</p>
+  </div>
+
+  <div data-v="tours" class="col" hidden>
+    <div class="top"><button type="button" class="back" data-go="home" aria-label="Kembali">←</button><h2 tabindex="-1">Turnamen</h2><button type="button" class="x" data-close aria-label="Tutup">✕</button></div>
+    <button type="button" class="btn pri wide" data-go="tnew">＋ Buat turnamen</button>
+    <div class="col tl" id="tList"></div>
+  </div>
+  <form data-v="tnew" class="col" id="fTour" hidden>
+    <div class="top"><button type="button" class="back" data-go="tours" aria-label="Kembali">←</button><h2 tabindex="-1">Buat turnamen</h2><button type="button" class="x" data-close aria-label="Tutup">✕</button></div>
+    <label class="f"><span>Nama turnamen</span><input type="text" id="nName" maxlength="30" minlength="3" required placeholder="Misalnya: Piala Kantor" autocomplete="off"></label>
+    <fieldset class="f"><legend>Format</legend><div class="seg twoc"><label><input type="radio" name="kind" value="cup" checked><span>🏆 Sistem gugur</span></label><label><input type="radio" name="kind" value="league"><span>📊 Liga</span></label></div></fieldset>
+    <p class="mut" id="nHelp"></p>
+    <label class="f"><span>Waktu</span><select id="nTime"></select></label>
+    <label class="f"><span>Batas mulai tiap babak</span><select id="nLimit"><option value="900">15 menit (main sekarang bareng)</option><option value="86400">1 hari</option><option value="259200">3 hari</option></select></label>
+    <button class="btn pri wide" id="nGo">Buat turnamen</button>
+    <p class="err" id="nErr" role="alert" hidden></p>
+  </form>
+  <div data-v="tour" class="col" hidden>
+    <div class="top"><button type="button" class="back" data-go="tours" aria-label="Kembali">←</button><h2 tabindex="-1" id="tName">Turnamen</h2><button type="button" class="x" data-close aria-label="Tutup">✕</button></div>
+    <div class="col" id="tBody"></div>
   </div>
 
   <form data-v="setup" class="col" hidden>
@@ -437,6 +465,6 @@ document.documentElement.lang = LANG;
     b.className = "btn"; b.textContent = LANG === "en" ? "Reload" : "Muat ulang"; b.onclick = function () { location.reload(); }; el.appendChild(b);
   };
   document.body.appendChild(s);
-})((LANG === "en" ? ["en"] : []).concat(["lang", "engine", "art", "online", "rank", "duel", "openings", "learn", "pwa", "game"]), 0);
+})((LANG === "en" ? ["en"] : []).concat(["lang", "engine", "art", "online", "rank", "duel", "tour", "openings", "learn", "pwa", "game"]), 0);
 </script>
 </body></html>
