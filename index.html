@@ -26,7 +26,7 @@ u.hash='';gtag('config','G-6PGLZP7EPD',{page_location:u.toString()});})();
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='88'>⚔️</text></svg>">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#000000">
-<link rel="preload" as="script" href="/engine.js"><link rel="preload" as="script" href="/art.js"><link rel="preload" as="script" href="/online.js"><link rel="preload" as="script" href="/rank.js"><link rel="preload" as="script" href="/game.js">
+<link rel="preload" as="script" href="/engine.js"><link rel="preload" as="script" href="/art.js"><link rel="preload" as="script" href="/online.js"><link rel="preload" as="script" href="/rank.js"><link rel="preload" as="script" href="/openings.js"><link rel="preload" as="script" href="/learn.js"><link rel="preload" as="script" href="/game.js">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -87,7 +87,7 @@ aside{display:flex;flex-direction:column;gap:12px;width:100%;max-width:560px;mar
 .pl .clk.low{background:#be123c;border-color:#be123c;color:#fff}
 
 /* Papan */
-.frame{position:relative;background:linear-gradient(145deg,#9C6644,#7F4F24);border-radius:22px;padding:clamp(6px,2%,13px);box-shadow:0 18px 32px -12px rgba(67,40,24,.4),inset 0 2px 4px rgba(255,255,255,.25)}
+.frame{position:relative;background:linear-gradient(145deg,#9C6644,#7F4F24);border-radius:22px;--fp:clamp(6px,2%,13px);padding:var(--fp);box-shadow:0 18px 32px -12px rgba(67,40,24,.4),inset 0 2px 4px rgba(255,255,255,.25)}
 .grid{display:grid;grid-template-columns:repeat(8,1fr);border-radius:11px;overflow:hidden;border:2px solid rgba(67,40,24,.4)}
 .sq{position:relative;aspect-ratio:1;padding:0;display:grid;place-items:center;background:var(--light);user-select:none;-webkit-user-select:none}
 .sq.d{background:var(--dark)}
@@ -105,6 +105,7 @@ aside{display:flex;flex-direction:column;gap:12px;width:100%;max-width:560px;mar
 .dot:after{content:"";position:absolute;width:30%;height:30%;border-radius:50%;background:rgba(59,130,246,.6);z-index:3}
 .cap:after{content:"";position:absolute;inset:6%;border-radius:50%;border:4px solid rgba(244,63,94,.85);animation:ring .9s infinite alternate;z-index:3}
 #fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+#arr{position:absolute;inset:calc(var(--fp) + 2px);width:calc(100% - 2*var(--fp) - 4px);height:calc(100% - 2*var(--fp) - 4px);pointer-events:none;z-index:4}#arr path{stroke:#4f46e5;stroke-width:.17;stroke-linecap:round;opacity:.85}#arr polygon{fill:#4f46e5;opacity:.85}#arr rect{fill:#4f46e5;opacity:.28}
 .shake{animation:shake .45s ease-in-out}
 @keyframes ring{from{transform:scale(.94);opacity:.7}to{transform:scale(1.02)}}
 @keyframes shake{0%,100%{transform:none}15%{transform:translate(-8px,6px) rotate(-1deg)}30%{transform:translate(8px,-6px) rotate(1deg)}45%{transform:translate(-6px,-4px)}60%{transform:translate(6px,4px)}75%{transform:translate(-3px,2px)}}
@@ -141,7 +142,7 @@ input::placeholder{color:#8f705c;opacity:1}
 input[type=range]{width:100%;accent-color:var(--ind);height:30px;margin:0}
 .code{text-transform:uppercase;letter-spacing:.18em;font-weight:600}.code::placeholder{letter-spacing:0;text-transform:none;font-weight:500}
 .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.seg label{position:relative;cursor:pointer}.seg input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer}
+.seg.two{grid-template-columns:1fr 1fr}.seg label{position:relative;cursor:pointer}.seg input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer}
 .seg span{display:grid;place-items:center;min-height:46px;border:2px solid #e8c79b;border-radius:14px;background:#fff;font-weight:600}
 .seg input:checked+span{background:var(--ind-l);border-color:var(--ind);color:var(--ind-d)}.seg input:focus-visible+span{outline:3px solid var(--ind);outline-offset:2px}
 .row{display:flex;gap:8px}.row>:first-child{flex:1}
@@ -170,6 +171,16 @@ input[type=range]{width:100%;accent-color:var(--ind);height:30px;margin:0}
 
 .caps:empty{display:none}
 
+/* Belajar opening: panel penjelasan menggantikan bilah pemain, jam, dan tombol */
+.learn :is(.pl,.stat,.acts){display:none}
+@media(max-width:560px) and (orientation:portrait){.learn .frame{width:min(var(--bw),max(250px,100svh - 262px))}}
+#learn{display:flex;flex-direction:column;gap:8px;padding:12px 14px}#learn .top{margin:0}#learn h2{font-size:18px;margin:0;color:var(--ind-d)}
+#learn .badge,.op .badge{font-size:13px;padding:2px 9px;white-space:nowrap;font-weight:600}
+.bar{height:6px;border-radius:9px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:#34d399;border-radius:9px;transition:width .3s}
+.say{min-height:94px}.say b{display:block;font-size:17px;font-weight:600;line-height:1.3}.say p{line-height:1.4}.say .mut{margin-bottom:4px}
+#learn .row .btn{flex:1;padding:8px}
+#oList{max-height:none}.op{width:100%;text-align:left;cursor:pointer}.op:hover{background:var(--ind-l)}
+
 /* HP tegak: semua kontrol dipadatkan supaya papan selebar mungkin dan tombol tetap terlihat.
    svh = tinggi layar saat bilah browser tampil, jadi ukuran papan tidak berubah ketika digulir. */
 @media(max-width:479px),(max-width:560px) and (orientation:portrait){
@@ -179,11 +190,12 @@ input[type=range]{width:100%;accent-color:var(--ind);height:30px;margin:0}
   .stage{gap:6px;--bw:min(100%,max(300px,100svh - 236px))}
   .pl{padding:2px 6px;border-radius:13px;gap:8px}.ava{width:34px;height:34px;border-radius:10px}
   .who b{line-height:1.2;font-size:15px}.caps{font-size:14px;line-height:16px;min-height:16px}.clk{font-size:19px;padding:3px 10px;min-width:80px}
-  .frame{border-radius:16px;padding:6px}
+  .frame{border-radius:16px;--fp:6px}
   .stat{min-height:22px;line-height:1.3}
   .acts{gap:5px}.acts .btn{min-height:44px;padding:2px 3px;font-size:12px;border-radius:12px}.acts i{font-size:15px;line-height:1.15}
   dialog{padding:16px;border-width:3px}
 }
+@media(max-width:560px) and (max-height:740px){.hero{display:none}}
 @media(max-width:350px){.logo,.badge,#mRank{display:none}}
 @media(max-width:479px) and (max-height:520px){.hero{display:none}.mode{padding:7px 12px}}
 
@@ -193,7 +205,8 @@ input[type=range]{width:100%;accent-color:var(--ind);height:30px;margin:0}
   main,.stage{display:contents}
   .stage>*,header{width:auto;grid-column:2;margin:0}
   header{grid-row:1;flex-wrap:nowrap;gap:6px}#plTop{grid-row:2}.stat{grid-row:3;min-height:22px}#plBot{grid-row:4}.acts{grid-row:5}
-  .frame{grid-column:1;grid-row:1/6;--f:min(100svh - 16px,100vw - 324px);width:var(--f);height:var(--f);padding:6px;border-radius:14px}
+  .frame{grid-column:1;grid-row:1/6;--f:min(100svh - 16px,100vw - 324px);width:var(--f);height:var(--f);--fp:6px;border-radius:14px}
+  #learn{grid-row:2/6;align-self:center;padding:10px 12px}
   .brand{flex:1 1 0}.tools{flex:none}.brand a,#wdl,.elo br,.elo i{display:none}.logo{width:36px;height:36px;font-size:18px}h1{position:absolute;clip-path:inset(50%)}
   .tools{gap:6px}.tools .btn{min-height:40px;padding:4px 9px}.elo{padding:7px 10px}
   .pl{padding:2px 8px;border-radius:13px}.ava{width:34px;height:34px}.caps{line-height:16px;min-height:16px}
@@ -226,8 +239,9 @@ input[type=range]{width:100%;accent-color:var(--ind);height:30px;margin:0}
 <main>
   <section class="stage" aria-label="Papan catur">
     <div class="pl" id="plTop"><div class="ava"></div><div class="who"><b></b><div class="caps"></div></div><div class="clk"></div></div>
-    <div class="frame" id="frame"><div class="grid" id="grid"></div><canvas id="fx"></canvas><div id="shout" hidden></div></div>
+    <div class="frame" id="frame"><div class="grid" id="grid"></div><svg id="arr" viewBox="0 0 8 8" fill="none" aria-hidden="true"></svg><canvas id="fx"></canvas><div id="shout" hidden></div></div>
     <div class="pl" id="plBot"><div class="ava"></div><div class="who"><b></b><div class="caps"></div></div><div class="clk"></div></div>
+    <section class="card" id="learn" aria-label="Pelajaran opening" hidden></section>
     <div class="stat" id="stat" role="status">Memuat permainan…</div>
     <div class="acts">
       <button class="btn pri" id="bMenu"><i aria-hidden="true">✨</i>Menu</button>
@@ -251,7 +265,22 @@ input[type=range]{width:100%;accent-color:var(--ind);height:30px;margin:0}
     <button class="mode hot" data-go="online"><div class="pick" data-p="wq"></div><div><b>Online bareng teman</b><small>Undang lewat tautan</small></div></button>
     <button class="mode" data-go="ai"><div class="pick" data-p="bk"></div><div><b>Lawan AI</b><small>Level 100 sampai 2800, dapat ELO</small></div></button>
     <button class="mode" data-go="local"><div class="pick" data-p="wn"></div><div><b>Berdua di satu layar</b><small>Gantian di HP atau laptop yang sama</small></div></button>
+    <button class="mode" data-go="openings"><div class="pick" data-p="bb"></div><div><b>Belajar opening</b><small>12 jalur populer, dipandu</small></div></button>
     <button class="btn wide" id="bRank2">🏆 Peringkat <small class="mut" id="mRank"></small></button>
+  </div>
+
+  <div data-v="openings" class="col" hidden>
+    <div class="top"><button type="button" class="back" data-go="home" aria-label="Kembali">←</button><h2 tabindex="-1">Belajar opening</h2><button type="button" class="x" data-close aria-label="Tutup">✕</button></div>
+    <div class="seg two"><label><input type="radio" name="os" value="w"><span>♔ Main Putih</span></label><label><input type="radio" name="os" value="b"><span>♚ Main Hitam</span></label></div>
+    <div class="rl" id="oList"></div>
+    <p class="mut" id="oNote"></p>
+  </div>
+  <div data-v="opening" class="col" hidden>
+    <div class="top"><button type="button" class="back" data-go="openings" aria-label="Kembali">←</button><h2 tabindex="-1" id="odName"></h2><button type="button" class="x" data-close aria-label="Tutup">✕</button></div>
+    <p class="mut" id="odFor"></p>
+    <p id="odIdea"></p>
+    <button type="button" class="btn pri wide" id="odLearn">📖 Pelajari</button>
+    <button type="button" class="btn wide" id="odQuiz">🎯 Latihan dari ingatan</button>
   </div>
 
   <form data-v="setup" class="col" hidden>
@@ -366,6 +395,6 @@ input[type=range]{width:100%;accent-color:var(--ind);height:30px;margin:0}
     b.className = "btn"; b.textContent = "Muat ulang"; b.onclick = function () { location.reload(); }; el.appendChild(b);
   };
   document.body.appendChild(s);
-})(["engine", "art", "online", "rank", "game"], 0);
+})(["engine", "art", "online", "rank", "openings", "learn", "game"], 0);
 </script>
 </body></html>
