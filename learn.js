@@ -23,8 +23,8 @@ function words(m) {   // "Gajah ke c4"
 function mark(level) { if ((done[op.id] || 0) < level) { done[op.id] = level; ui.save(done); } }
 
 const L = w.ChessLearn = {
-  init(o) { ui = o; S = o.S; done = o.load(); list("w"); },
-  showList() { list(op ? op.side : "w"); },
+  init(o) { ui = o; S = o.S; done = o.load(); list("o"); },
+  showList() { list(op ? tab(op) : "o"); },
   get active() { return S && S.mode === "learn"; },
 
   // Papan memanggil ini sebelum menjalankan langkah pemain
@@ -95,19 +95,25 @@ function paint(warn) {
 function versus() { if (ui.need("learn")) L.versus(); }
 
 // ── Daftar opening ─────────────────────────────────────────────────────────
-function list(side) {
-  document.querySelector(`[name="os"][value="${side}"]`).checked = true;
-  $("oList").replaceChildren(...LIST.filter(o => o.side === side).map(o => {
+const LVL = ["Pemula", "Menengah", "Mahir"], tab = o => o.kind || (o.side === "w" ? "o" : "d");
+function list(t) {   // t: o = opening Putih, g = gambit dua warna, d = defense Hitam
+  document.querySelector(`[name="os"][value="${t}"]`).checked = true;
+  const show = LIST.filter(o => tab(o) === t).sort((a, b) => (a.side < b.side) - (a.side > b.side) || LVL.indexOf(a.lvl) - LVL.indexOf(b.lvl));
+  let side = "", now = null;
+  $("oList").replaceChildren(...show.flatMap(o => {
+    const head = o.side === side ? [] : [el("h3", "", o.side === "w" ? "♔ Kamu main Putih" : "♚ Kamu main Hitam")]; side = o.side;
     const b = el("button", "rr op"), t = el("div"); b.type = "button"; b.onclick = () => detail(o);
-    t.append(el("b", "", o.name), el("small", "", o.san.slice(0, side === "w" ? 5 : 4).map((s, i) => i % 2 ? s : i / 2 + 1 + "." + s).join(" ")));
-    b.append(el("span", "no", ["♙", "✓", "⭐"][done[o.id] || 0]), t, el("span", "badge", o.lvl)); return b;
+    t.append(el("b", "", o.name), el("small", "", o.san.slice(0, 6).map((s, i) => i % 2 ? s : i / 2 + 1 + "." + s).join(" ")));
+    b.append(el("span", "no", ["♙", "✓", "⭐"][done[o.id] || 0]), t, el("span", "badge", o.lvl)); if (o === op) now = b; return [...head, b];
   }));
   const n = LIST.filter(o => done[o.id] === 2).length;
   $("oNote").textContent = `✓ sudah dipelajari · ⭐ hafal tanpa bantuan (${n} dari ${LIST.length}). Kemajuan tersimpan di perangkat ini.`;
+  $("oList").scrollTop = 0; if (now) requestAnimationFrame(() => now.scrollIntoView({ block: "nearest" }));   // kembali ke tempat semula
 }
-document.querySelectorAll('[name="os"]').forEach(x => { x.onchange = () => list(x.value); });
+document.querySelectorAll('[name="os"]').forEach(x => { x.onchange = () => { op = L.active ? op : null; list(x.value); }; });
 function detail(o) {
   op = o; $("odName").textContent = o.name; $("odIdea").textContent = o.idea;
+  $("odRisk").textContent = o.risk ? "⚠️ " + o.risk : "";
   $("odFor").textContent = `${o.lvl} · kamu main ${o.side === "w" ? "Putih ♔" : "Hitam ♚"} · ${Math.ceil(o.san.length / 2)} langkah`;
   $("odLearn").onclick = () => ui.leave().then(ok => { if (ok) begin(o, false); });
   $("odQuiz").onclick = () => ui.leave().then(ok => { if (ok) begin(o, true); });
