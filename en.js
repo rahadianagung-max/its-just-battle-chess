@@ -158,6 +158,7 @@ window.EN = {
 "Tidak masuk peringkat": "Not rated",
 "Mau pakai Google? Buka halaman ini di Chrome atau Safari lewat menu aplikasi ini.": "Want to use Google? Open this page in Chrome or Safari from this app's menu.",
 "Lanjutkan dengan Google": "Continue with Google",
+"Daftar lewat Google? Tekan tombol di atas, tidak perlu kode.": "Signed up with Google? Tap the button above, no code needed.",
 "atau pakai email": "or use email",
 "Browser ini memblokir penyimpanan, jadi tidak bisa memakai Google. Coba daftar dengan email.": "This browser blocks storage, so Google can't be used. Try signing up with email.",
 "Masuk dengan Google dibatalkan.": "Google sign-in was cancelled.",
