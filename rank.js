@@ -106,6 +106,7 @@ function rankRow(r) {
   const x = el("div", "rr" + (r.me ? " me" : "")), t = el("div");
   t.append(el("b", "", r.name + (r.me ? T(" (kamu)") : "")), el("small", "", T`${r.w} menang · ${r.d} seri · ${r.l} kalah`));
   x.append(el("span", "no", ["", "🥇", "🥈", "🥉"][r.rank] || r.rank), t, el("span", "pt", r.elo));
+  if (!r.me) { const b = btn("⚔️", "", () => { $("dRank").close(); ui.rival(r.name); }); b.title = T`Tantang ${r.name}`; b.setAttribute("aria-label", b.title); x.classList.add("c4"); x.append(b); }
   return x;
 }
 const WHY = { checkmate: T("skakmat"), stalemate: T("stalemate"), material: T("materi kurang"), repetition: T("posisi berulang"), fifty: T("50 langkah"), agreement: T("sepakat remis"), timeout: T("waktu habis"), resign: T("menyerah") };
