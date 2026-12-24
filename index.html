@@ -142,7 +142,7 @@ input::placeholder{color:#8f705c;opacity:1}
 input[type=range]{width:100%;accent-color:var(--ind);height:30px;margin:0}
 .code{text-transform:uppercase;letter-spacing:.18em;font-weight:600}.code::placeholder{letter-spacing:0;text-transform:none;font-weight:500}
 .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.seg.two{grid-template-columns:1fr 1fr}.seg label{position:relative;cursor:pointer}.seg input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer}
+.seg.three{grid-template-columns:repeat(3,1fr)}.seg label{position:relative;cursor:pointer}.seg input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer}
 .seg span{display:grid;place-items:center;min-height:46px;border:2px solid #e8c79b;border-radius:14px;background:#fff;font-weight:600}
 .seg input:checked+span{background:var(--ind-l);border-color:var(--ind);color:var(--ind-d)}.seg input:focus-visible+span{outline:3px solid var(--ind);outline-offset:2px}
 .row{display:flex;gap:8px}.row>:first-child{flex:1}
@@ -179,7 +179,7 @@ input[type=range]{width:100%;accent-color:var(--ind);height:30px;margin:0}
 .bar{height:6px;border-radius:9px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:#34d399;border-radius:9px;transition:width .3s}
 .say{min-height:94px}.say b{display:block;font-size:17px;font-weight:600;line-height:1.3}.say p{line-height:1.4}.say .mut{margin-bottom:4px}
 #learn .row .btn{flex:1;padding:8px}
-#oList{max-height:none}.op{width:100%;text-align:left;cursor:pointer}.op:hover{background:var(--ind-l)}
+#oList{max-height:max(170px,min(520px,100dvh - 270px))}#oList h3{font-size:15px;color:var(--ind-d);margin:6px 0 0}#oList h3:first-child{margin-top:0}.risk:empty{display:none}.risk{background:#fff7ed;border-radius:12px;padding:8px 10px;font-size:15px;line-height:1.4;color:#7c2d12}.op{width:100%;text-align:left;cursor:pointer}.op:hover{background:var(--ind-l)}
 
 /* HP tegak: semua kontrol dipadatkan supaya papan selebar mungkin dan tombol tetap terlihat.
    svh = tinggi layar saat bilah browser tampil, jadi ukuran papan tidak berubah ketika digulir. */
@@ -265,13 +265,13 @@ input[type=range]{width:100%;accent-color:var(--ind);height:30px;margin:0}
     <button class="mode hot" data-go="online"><div class="pick" data-p="wq"></div><div><b>Online bareng teman</b><small>Undang lewat tautan</small></div></button>
     <button class="mode" data-go="ai"><div class="pick" data-p="bk"></div><div><b>Lawan AI</b><small>Level 100 sampai 2800, dapat ELO</small></div></button>
     <button class="mode" data-go="local"><div class="pick" data-p="wn"></div><div><b>Berdua di satu layar</b><small>Gantian di HP atau laptop yang sama</small></div></button>
-    <button class="mode" data-go="openings"><div class="pick" data-p="bb"></div><div><b>Belajar opening</b><small>12 jalur populer, dipandu</small></div></button>
+    <button class="mode" data-go="openings"><div class="pick" data-p="bb"></div><div><b>Belajar opening</b><small>44 opening, gambit &amp; defense</small></div></button>
     <button class="btn wide" id="bRank2">🏆 Peringkat <small class="mut" id="mRank"></small></button>
   </div>
 
   <div data-v="openings" class="col" hidden>
     <div class="top"><button type="button" class="back" data-go="home" aria-label="Kembali">←</button><h2 tabindex="-1">Belajar opening</h2><button type="button" class="x" data-close aria-label="Tutup">✕</button></div>
-    <div class="seg two"><label><input type="radio" name="os" value="w"><span>♔ Main Putih</span></label><label><input type="radio" name="os" value="b"><span>♚ Main Hitam</span></label></div>
+    <div class="seg three"><label><input type="radio" name="os" value="o"><span>Opening</span></label><label><input type="radio" name="os" value="g"><span>Gambit</span></label><label><input type="radio" name="os" value="d"><span>Defense</span></label></div>
     <div class="rl" id="oList"></div>
     <p class="mut" id="oNote"></p>
   </div>
@@ -279,6 +279,7 @@ input[type=range]{width:100%;accent-color:var(--ind);height:30px;margin:0}
     <div class="top"><button type="button" class="back" data-go="openings" aria-label="Kembali">←</button><h2 tabindex="-1" id="odName"></h2><button type="button" class="x" data-close aria-label="Tutup">✕</button></div>
     <p class="mut" id="odFor"></p>
     <p id="odIdea"></p>
+    <p class="risk" id="odRisk"></p>
     <button type="button" class="btn pri wide" id="odLearn">📖 Pelajari</button>
     <button type="button" class="btn wide" id="odQuiz">🎯 Latihan dari ingatan</button>
   </div>
