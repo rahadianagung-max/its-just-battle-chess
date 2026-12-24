@@ -341,7 +341,7 @@ function drawAgain() {
   else if (st.rematch) b.textContent = `${st[cc(-S.me)]} mengajak lagi. Gas! 🔥`;
   else b.textContent = "Tanding ulang (tukar warna) ✨";
 }
-$("oAgain").onclick = () => { if (S.mode === "online") return act("rematch"); const me = S.me; reset({ flip: S.flip, me }); aiTurn(); };
+$("oAgain").onclick = () => { if (S.mode === "online") return act("rematch"); if (!Rank.need(S.mode)) return; const me = S.me; reset({ flip: S.flip, me }); aiTurn(); };
 $("oReg").onclick = () => Rank.openReg("reg");
 $("oView").onclick = () => close("dOver");
 $("oMenu").onclick = () => { close("dOver"); openMenu("home"); };
@@ -468,23 +468,24 @@ async function openRoom(code) {
   $("jTitle").textContent = full ? "Room sudah penuh" : `${host} menantangmu! ⚔️`;
   $("jInfo").textContent = full ? `${st.w} lawan ${st.b}. Kamu tetap bisa menonton.` : `${timeName(st.base, st.inc)} · kamu main sebagai ${st.w ? "Hitam ♚" : "Putih ♔"}`;
   jFull = full; drawAccount(); $("jGo").textContent = full ? "👀 Tonton" : "⚔️ Terima tantangan"; joining = { code, full, st };
-  $("jName").value = LS.get("name", ""); $("jErr").hidden = true; openMenu("join");
+  $("jErr").hidden = true; openMenu("join");
 }
 document.querySelector('[data-v="join"]').onsubmit = async e => {
   e.preventDefault();
   if (joining.full) { close("dMenu"); return enter(joining.st, null); }
-  const name = $("jName").value.trim(); if (name) LS.set("name", name);
-  await working($("jGo"), $("jErr"), async () => { const st = await Net.join(joining.code, name, Rank.token); enter(st, st.token); });
+  if (!Rank.need("join")) return;
+  await working($("jGo"), $("jErr"), async () => { const st = await Net.join(joining.code, Rank.me.name, Rank.token); enter(st, st.token); });
 };
 async function working(btn, err, fn) {
   btn.disabled = true; err.hidden = true;
-  try { await fn(); } catch (e) { err.textContent = e.message; err.hidden = false; }
+  try { await fn(); } catch (e) { err.textContent = e.message; err.hidden = false; if (e.server) Rank.refresh(); }
   btn.disabled = false;
 }
 
 // ── Menu ───────────────────────────────────────────────────────────────────
 let setup = "ai", inviting = null, view = "home";
 function openMenu(v) {
+  if ((v === "ai" || v === "local" || v === "online") && !Rank.need(v)) return;
   view = v;
   if (v === "home") {
     inviting = null; const code = LS.get("last_room", "");
@@ -497,7 +498,6 @@ function openMenu(v) {
     document.querySelectorAll("[data-for]").forEach(x => { x.hidden = !x.dataset.for.split(" ").includes(v); });
     $("sInvite").hidden = !inviting; if (inviting) $("sInvite").textContent = `Mengajak ${inviting.name}. Ajakan muncul di layarnya kalau dia sedang membuka game ini.`;
     $("sJoin").hidden = v !== "online" || !!inviting;
-    if (v === "online") $("iName").value = LS.get("name", "");
     drawAccount();
     v = "setup";
   }
@@ -513,15 +513,14 @@ document.querySelector('[data-v="setup"]').onsubmit = async e => {
   e.preventDefault();
   const side = document.querySelector('[name="side"]:checked').value;
   if (document.activeElement === $("iCode") && setup === "online") return $("bCode").click();
-  if (!await mayLeave()) return;
+  if (!Rank.need(setup) || !await mayLeave()) return;
   if (setup !== "online") return startLocal(setup, side);
-  const name = $("iName").value.trim(), [b, i] = $("iTime").value.split("|").map(Number); if (name) LS.set("name", name);
-  await working($("sGo"), $("sErr"), async () => { const st = await Net.create(name, b, i, side, inviting && inviting.id, Rank.token); enter(st, st.token); });
+  const [b, i] = $("iTime").value.split("|").map(Number);
+  await working($("sGo"), $("sErr"), async () => { const st = await Net.create(Rank.me.name, b, i, side, inviting && inviting.id, Rank.token); enter(st, st.token); });
 };
 $("bCode").onclick = () => {
   const c = $("iCode").value.trim();
   if (!/^[a-z0-9]{6}$/i.test(c)) { $("sErr").textContent = "Kode room terdiri dari 6 huruf atau angka."; $("sErr").hidden = false; return; }
-  if ($("iName").value.trim()) LS.set("name", $("iName").value.trim());
   working($("bCode"), $("sErr"), () => openRoom(c));
 };
 $("bResume").onclick = async () => { try { await openRoom($("bResume").dataset.code); } catch (e) { toast(e.message, 4000); if (e.server) { saveSeat($("bResume").dataset.code, null); openMenu("home"); } } };
@@ -574,14 +573,13 @@ function drawStats() { const a = Rank.me || stats; $("elo").textContent = a.elo;
 /* Semua bagian yang berbeda antara tamu dan pemain terdaftar */
 function drawAccount() {
   const a = Rank.me;
-  $("iNameF").hidden = setup !== "online" || !!a; $("jNameF").hidden = jFull || !!a;
   $("iAs").hidden = setup !== "online"; $("jAs").hidden = jFull;
-  for (const id of ["iAs", "jAs"]) {
+  for (const id of ["iAs", "jAs", "hAs"]) {
     const p = $(id); p.textContent = "";
     if (a) { const b = document.createElement("b"); b.textContent = a.name; p.append("Main sebagai ", b, ` · ELO ${a.elo}`); }
-    else { const b = document.createElement("button"); b.type = "button"; b.className = "lnk"; b.textContent = "Daftar"; b.onclick = () => Rank.openReg("reg"); p.append(b, " supaya partai lawan pemain terdaftar masuk peringkat."); }
+    else { const b = document.createElement("button"); b.type = "button"; b.className = "lnk"; b.textContent = "Daftar atau masuk"; b.onclick = () => Rank.openReg("reg"); p.append(b, " dulu untuk bermain. Gratis, cukup sekali."); }
   }
-  $("mRank").textContent = a ? `${a.name}, ELO ${a.elo}` : "Daftar pakai nama & email";
+  $("mRank").textContent = a ? `${a.name}, ELO ${a.elo}` : "";
   if (a) $("oReg").hidden = true;
   drawStats(); drawBars();
 }
@@ -623,10 +621,15 @@ setInterval(checkInvites, 15000);
 document.querySelectorAll(".pick").forEach(x => { x.innerHTML = pieceSVG(x.dataset.p[0], x.dataset.p[1]); });
 $("hero").innerHTML = ["wn", "wk", "bq", "bb"].map(p => `<div>${pieceSVG(p[0], p[1])}</div>`).join("");
 drawFriends(); buildGrid(); draw();
-Rank.init({ toast, ask, copy, onAccount: drawAccount, guestName: () => LS.get("name", "") });
+let opening = null;   // room dari tautan yang sedang dibuka
+async function onReady(go) {   // baru punya akun: lanjutkan yang tadi mau dilakukan
+  if (go !== "join") return openMenu(go);
+  await opening; if (view === "join" && $("dMenu").open && !jFull) document.querySelector('[data-v="join"]').requestSubmit();
+}
+Rank.init({ toast, ask, copy, onAccount: drawAccount, onReady });
 const q = new URLSearchParams(location.search).get("room");
 if (q && /^[a-z0-9]{6}$/i.test(q)) {
   toast("Membuka room " + q.toUpperCase() + "…", 9000);
-  openRoom(q).then(() => { if ($("toast").textContent.startsWith("Membuka")) try { $("toast").hidePopover(); } catch (e) {} }, e => { toast(e.message, 5000); if (e.server) setUrl(null); openMenu("home"); });
+  opening = openRoom(q).then(() => { if ($("toast").textContent.startsWith("Membuka")) try { $("toast").hidePopover(); } catch (e) {} }, e => { toast(e.message, 5000); if (e.server) setUrl(null); openMenu("home"); });
 } else { openMenu("home"); checkInvites(); }
 })();

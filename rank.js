@@ -1,18 +1,23 @@
 /* ==========================================================================
-   chess/rank.js — akun pemain, leaderboard, dan histori partai.
-   Data & perhitungan ELO ada di server (supabase/migrations/24_chess_players_leaderboard.sql);
+   chess/rank.js — akun pemain (email atau Google), leaderboard, dan histori partai.
+   Data & perhitungan ELO ada di server (supabase/migrations/24_… dan 25_…);
    perangkat hanya menyimpan token akun. Dipakai game.js lewat window.ChessRank.
    ========================================================================== */
 (function (w) {
 "use strict";
 const Net = w.ChessNet, KEY = "chibi_chess_account", $ = id => document.getElementById(id);
 let ui = null, tab = "online", loadNo = 0;
+let next = null;   // yang mau dilakukan pemain sebelum diminta daftar; dilanjutkan setelah punya akun
+let jwt = null;    // sesi Google sementara, hanya sampai akun catur didapat
 
 const R = w.ChessRank = {
   me: null,        // {name, email, code, elo, wins, …, ai_elo, …}; null = tamu
   token: null,
-  init(o) { ui = o; paint(); R.refresh(); },
+  init(o) { ui = o; paint(); R.refresh(); if (back) googleBack(); },
   openRank, openReg,
+
+  // Bermain wajib punya akun. false = diminta daftar dulu, lalu ui.onReady(go) dipanggil.
+  need(go) { if (R.me) return true; openReg("reg"); next = go; return false; },
 
   /* Ambil data akun terbaru. Akun yang sudah tidak ada di server dilupakan. */
   async refresh() {
@@ -59,7 +64,7 @@ function paint() {
     const t = el("div"); t.append(el("b", "", a.name), el("small", "", `Online ${a.elo} · Lawan AI ${a.ai_elo}`));
     box.append(t, btn("Akun", "", () => openReg("code")));
   } else {
-    const t = el("div"); t.append(el("strong", "", "Mau namamu ada di sini?"), el("small", "", "Cukup nama dan email. Partaimu ikut tercatat."));
+    const t = el("div"); t.append(el("strong", "", "Mau namamu ada di sini?"), el("small", "", "Daftar dengan Google atau email. Partaimu ikut tercatat."));
     box.append(t, btn("Daftar", "pri", () => openReg("reg")));
   }
   ui.onAccount();
@@ -112,13 +117,49 @@ function gameRow(g) {
   return x;
 }
 
+// ── Masuk dengan Google ────────────────────────────────────────────────────
+// Google menolak login dari browser di dalam aplikasi ini.
+const inApp = /Instagram|FBAN|FBAV|FB_IAB|Line\/|TikTok|musical_ly|; wv\)/i.test(navigator.userAgent), GKEY = "chibi_chess_google";
+document.querySelectorAll(".gbox").forEach(x => {
+  if (inApp) { x.append(el("p", "box", "Mau pakai Google? Buka halaman ini di Chrome atau Safari lewat menu aplikasi ini.")); return; }
+  const b = el("button", "btn wide", "Lanjutkan dengan Google"); b.type = "button"; b.onclick = googleGo;
+  b.insertAdjacentHTML("afterbegin", '<svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.7 1.2 9.2 3.6l6.9-6.9C35.9 2.4 30.5 0 24 0 14.6 0 6.5 5.4 2.6 13.2l8 6.2C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M47 24.6c0-1.6-.2-3.1-.4-4.6H24v9h12.9c-.6 3-2.2 5.5-4.7 7.2l7.7 6C44.4 38 47 31.8 47 24.6z"/><path fill="#FBBC05" d="M10.5 28.6a14.5 14.5 0 0 1 0-9.2l-8-6.2a24 24 0 0 0 0 21.6l8-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.7-6c-2.2 1.4-4.9 2.3-8.2 2.3-6.3 0-11.6-4.2-13.5-9.9l-8 6.2C6.5 42.6 14.6 48 24 48z"/></svg>');
+  x.append(b, el("div", "or", "atau pakai email"));
+});
+const b64 = u8 => btoa(String.fromCharCode(...u8)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=/g, "");
+async function googleGo() {
+  const v = b64(crypto.getRandomValues(new Uint8Array(32))), room = new URLSearchParams(location.search).get("room");
+  const c = b64(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(v))));
+  try { localStorage.setItem(GKEY, JSON.stringify({ v, room, next })); }
+  catch (e) { return ui.toast("Browser ini memblokir penyimpanan, jadi tidak bisa memakai Google. Coba daftar dengan email.", 5000); }
+  location.href = Net.googleUrl(c);
+}
+/* Baru kembali dari Google? Rapikan URL (kembalikan ?room=) sebelum game.js membacanya. */
+const back = (() => {
+  const q = new URLSearchParams(location.search), code = q.get("code"), error = q.get("error"); if (!code && !error) return null;
+  let s = null; try { s = JSON.parse(localStorage.getItem(GKEY)); localStorage.removeItem(GKEY); } catch (e) {}
+  s = s || {}; history.replaceState(null, "", "/" + (/^[a-z0-9]{6}$/i.test(s.room || "") ? "?room=" + s.room : ""));
+  return { code, error, v: s.v, next: s.next };
+})();
+async function googleBack() {
+  if (back.error === "access_denied") return ui.toast("Masuk dengan Google dibatalkan.", 4000);
+  if (!back.code || !back.v) return ui.toast("Masuk dengan Google belum berhasil. Coba sekali lagi.", 5000);
+  ui.toast("Masuk dengan Google…", 9000);
+  try {
+    jwt = (await Net.googleSession(back.code, back.v)).access_token;
+    const a = await retry(() => Net.rpc("chess_google", {}, jwt));
+    if (a.token) { googleIn(a); if (back.next) ui.onReady(back.next); return; }
+    $("gName").value = a.new; openReg("name"); next = back.next; ui.toast("Satu langkah lagi!");
+  } catch (e) { jwt = null; ui.toast(e.status ? "Masuk dengan Google belum berhasil. Coba sekali lagi." : e.message, 5000); }
+}
+function googleIn(a) { save(a); Net.googleEnd(jwt); jwt = null; ui.toast(`Halo, ${a.name}! 👋`); }
+
 // ── Daftar / masuk / akun ──────────────────────────────────────────────────
 function openReg(v) {
-  if (v !== "code" && R.me) v = "code";
+  if (v !== "code" && R.me) v = "code"; else if (v === "reg" && jwt) v = "name";
   document.querySelectorAll("#dReg [data-r]").forEach(x => { x.hidden = x.dataset.r !== v; });
   document.querySelectorAll("#dReg .err").forEach(x => { x.hidden = true; });
-  if (v === "reg" && !$("rName").value) $("rName").value = ui.guestName();
-  if (v === "code") { $("cName").textContent = R.me.name; $("cMail").textContent = R.me.email; $("cCode").textContent = R.me.code.replace(/(.{4})/, "$1-"); }
+  if (v === "code") { $("cName").textContent = R.me.name; $("cMail").textContent = R.me.email; $("cCode").textContent = R.me.code.replace(/(.{4})/, "$1-"); $("cG").hidden = !R.me.google; }
   if (!$("dReg").open) $("dReg").showModal();
   $("dReg").scrollTop = 0; document.querySelector(`#dReg [data-r="${v}"] h2`).focus({ preventScroll: true });
 }
@@ -137,10 +178,16 @@ $("fLogin").onsubmit = async e => {
   e.preventDefault();
   if (await submit(e.target, () => Net.rpc("chess_login", { p_email: $("lMail").value, p_code: $("lCode").value }))) { $("dReg").close(); ui.toast(`Halo lagi, ${R.me.name}! 👋`); }
 };
+$("fGoogle").onsubmit = async e => {
+  e.preventDefault();
+  const ok = await submit(e.target, () => Net.rpc("chess_google", { p_name: $("gName").value }, jwt).catch(x => { if (x.status === 401) { jwt = null; x.message = "Sesi Google habis. Tutup, lalu masuk dengan Google lagi."; } throw x; }));
+  if (ok) { googleIn(R.me); $("dReg").close(); }
+};
+$("dReg").addEventListener("close", () => { const go = next; next = null; if (go && R.me) ui.onReady(go); });
 document.querySelectorAll("[data-reg]").forEach(b => { b.onclick = () => openReg(b.dataset.reg); });
 $("bCopyCode").onclick = () => ui.copy(R.me.code, "Kode masuk disalin.");
 $("bOut").onclick = async () => {
-  if (!await ui.ask("Keluar dari akun?", "Untuk masuk lagi kamu butuh email dan kode masuk. Pastikan kodenya sudah disimpan.", "Keluar")) return;
+  if (!await ui.ask("Keluar dari akun?", R.me.google ? "Kamu bisa masuk lagi kapan saja dengan akun Google yang sama." : "Untuk masuk lagi kamu butuh email dan kode masuk. Pastikan kodenya sudah disimpan.", "Keluar")) return;
   save(null); $("dReg").close(); if ($("dRank").open) load();
 };
 })(window);

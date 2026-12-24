@@ -12,11 +12,11 @@ gtag('js',new Date());
 u.hash='';gtag('config','G-6PGLZP7EPD',{page_location:u.toString()});})();
 </script>
 <meta name="robots" content="noindex">
-<meta name="description" content="Catur dengan animasi pertarungan. Undang teman lewat tautan dan langsung main online, tanpa daftar.">
+<meta name="description" content="Catur dengan animasi pertarungan. Undang teman lewat tautan dan main online. Daftar gratis dengan Google atau email.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Trekkr">
 <meta property="og:title" content="It's Just Battle Chess: ayo tanding!">
-<meta property="og:description" content="Catur dengan animasi pertarungan. Buka tautannya, langsung main, tanpa daftar.">
+<meta property="og:description" content="Catur dengan animasi pertarungan. Buka tautannya, daftar sekali, langsung main.">
 <meta property="og:url" content="https://its-just-battle-chess.vercel.app/">
 <meta property="og:image" content="https://its-just-battle-chess.vercel.app/og.png">
 <meta property="og:image:width" content="1200">
@@ -246,8 +246,9 @@ input[type=range]{width:100%;accent-color:var(--ind);height:30px;margin:0}
   <div data-v="home" class="col">
     <div class="top"><h2 tabindex="-1">Mau main apa?</h2><button class="x" data-close aria-label="Tutup">✕</button></div>
     <div class="hero" id="hero" aria-hidden="true"></div>
+    <p class="as" id="hAs"></p>
     <button class="btn go wide" id="bResume" hidden></button>
-    <button class="mode hot" data-go="online"><div class="pick" data-p="wq"></div><div><b>Online bareng teman</b><small>Undang lewat tautan, tanpa daftar</small></div></button>
+    <button class="mode hot" data-go="online"><div class="pick" data-p="wq"></div><div><b>Online bareng teman</b><small>Undang lewat tautan</small></div></button>
     <button class="mode" data-go="ai"><div class="pick" data-p="bk"></div><div><b>Lawan AI</b><small>Level 100 sampai 2800, dapat ELO</small></div></button>
     <button class="mode" data-go="local"><div class="pick" data-p="wn"></div><div><b>Berdua di satu layar</b><small>Gantian di HP atau laptop yang sama</small></div></button>
     <button class="btn wide" id="bRank2">🏆 Peringkat <small class="mut" id="mRank"></small></button>
@@ -257,7 +258,6 @@ input[type=range]{width:100%;accent-color:var(--ind);height:30px;margin:0}
     <div class="top"><button type="button" class="back" data-go="home" aria-label="Kembali">←</button><h2 tabindex="-1" id="sTitle"></h2><button type="button" class="x" data-close aria-label="Tutup">✕</button></div>
     <p class="box" id="sInvite" hidden></p>
     <p class="as" id="iAs"></p>
-    <label class="f" id="iNameF"><span>Nama kamu</span><input type="text" id="iName" maxlength="20" placeholder="Nama yang dilihat lawan" autocomplete="nickname"></label>
     <label class="f" data-for="ai"><span>Level AI: <output id="oElo">1200</output></span><input type="range" id="iElo" min="100" max="2800" step="50" value="1200"></label>
     <fieldset class="f" data-for="ai online"><legend>Kamu main sebagai</legend><div class="seg">
       <label><input type="radio" name="side" value="w" checked><span>♔ Putih</span></label><label><input type="radio" name="side" value="r"><span>🎲 Acak</span></label><label><input type="radio" name="side" value="b"><span>♚ Hitam</span></label></div></fieldset>
@@ -275,7 +275,6 @@ input[type=range]{width:100%;accent-color:var(--ind);height:30px;margin:0}
   <form data-v="join" class="col" hidden>
     <div class="top"><h2 tabindex="-1" id="jTitle"></h2><button type="button" class="x" data-leave aria-label="Tutup">✕</button></div>
     <p class="box" id="jInfo"></p>
-    <label class="f" id="jNameF"><span>Nama kamu</span><input type="text" id="jName" maxlength="20" placeholder="Nama yang dilihat lawan" autocomplete="nickname"></label>
     <p class="as" id="jAs"></p>
     <button class="btn pri wide" id="jGo">⚔️ Terima tantangan</button>
     <p class="err" id="jErr" role="alert" hidden></p>
@@ -302,7 +301,8 @@ input[type=range]{width:100%;accent-color:var(--ind);height:30px;margin:0}
 </div></dialog>
 <dialog id="dReg" aria-label="Akun pemain">
   <form class="col" id="fReg" data-r="reg">
-    <div class="top"><h2 tabindex="-1">Daftar pemain</h2><button type="button" class="x" data-close aria-label="Tutup">✕</button></div>
+    <div class="top"><h2 tabindex="-1">Daftar untuk main</h2><button type="button" class="x" data-close aria-label="Tutup">✕</button></div>
+    <div class="col gbox"></div>
     <label class="f"><span>Nama di leaderboard</span><input type="text" id="rName" required minlength="2" maxlength="20" autocomplete="nickname"></label>
     <label class="f"><span>Email</span><input type="email" id="rMail" required maxlength="254" autocomplete="email" placeholder="nama@email.com"></label>
     <p class="mut">Email dipakai untuk masuk di perangkat lain dan tidak ditampilkan ke pemain lain.</p>
@@ -312,6 +312,7 @@ input[type=range]{width:100%;accent-color:var(--ind);height:30px;margin:0}
   </form>
   <form class="col" id="fLogin" data-r="login" hidden>
     <div class="top"><h2 tabindex="-1">Masuk</h2><button type="button" class="x" data-close aria-label="Tutup">✕</button></div>
+    <div class="col gbox"></div>
     <label class="f"><span>Email</span><input type="email" id="lMail" required maxlength="254" autocomplete="email"></label>
     <label class="f"><span>Kode masuk</span><input type="text" class="code" id="lCode" required maxlength="12" placeholder="8 huruf atau angka" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
     <p class="mut">Kode masuk ada di perangkat tempat kamu mendaftar: buka 🏆 Peringkat, lalu Akun.</p>
@@ -319,9 +320,16 @@ input[type=range]{width:100%;accent-color:var(--ind);height:30px;margin:0}
     <p class="err" role="alert" hidden></p>
     <button type="button" class="lnk" data-reg="reg">Belum terdaftar? Daftar</button>
   </form>
+  <form class="col" id="fGoogle" data-r="name" hidden>
+    <div class="top"><h2 tabindex="-1">Pilih nama pemain</h2><button type="button" class="x" data-close aria-label="Tutup">✕</button></div>
+    <label class="f"><span>Nama di leaderboard</span><input type="text" id="gName" required minlength="2" maxlength="20" autocomplete="nickname"></label>
+    <p class="mut">Nama ini yang dilihat lawan. Email Google-mu tidak ditampilkan ke pemain lain.</p>
+    <button class="btn pri wide">Mulai main</button>
+    <p class="err" role="alert" hidden></p>
+  </form>
   <div class="col" data-r="code" hidden>
     <div class="top"><h2 tabindex="-1" id="cName"></h2><button type="button" class="x" data-close aria-label="Tutup">✕</button></div>
-    <p>Di perangkat ini kamu tetap masuk. Untuk main di perangkat lain, masuk dengan <b id="cMail"></b> dan kode ini. Simpan baik-baik.</p>
+    <p>Di perangkat ini kamu tetap masuk. Untuk main di perangkat lain, masuk dengan <b id="cMail"></b> dan kode ini. Simpan baik-baik. <span id="cG">Kamu juga bisa masuk dengan Google.</span></p>
     <div class="big" id="cCode"></div>
     <button type="button" class="btn wide" id="bCopyCode">📋 Salin kode masuk</button>
     <button type="button" class="btn pri wide" data-close>Selesai</button>
