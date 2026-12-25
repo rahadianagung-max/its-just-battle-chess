@@ -1,5 +1,8 @@
 {
+  "git": { "deploymentEnabled": { "claude/*": false } },
   "redirects": [
+    { "source": "/", "has": [{ "type": "host", "value": "its-just-battle-chess.vercel.app" }], "destination": "https://banta.web.id/", "permanent": false },
+    { "source": "/:path*", "has": [{ "type": "host", "value": "its-just-battle-chess.vercel.app" }], "destination": "https://banta.web.id/:path*", "permanent": false },
     { "source": "/chess", "destination": "/", "permanent": false },
     { "source": "/en", "destination": "/?lang=en", "permanent": false },
     { "source": "/id", "destination": "/?lang=id", "permanent": false },
