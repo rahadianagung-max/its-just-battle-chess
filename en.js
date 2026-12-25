@@ -176,7 +176,7 @@ window.EN = {
 "Semua pemain terdaftar. ELO total = 1200 ditambah semua naik-turun ELO online dan lawan AI.": "All registered players. Total ELO = 1200 plus every online and vs AI gain or loss.",
 "{0} pemain.": "Players: {0}.",
 "Belum bertanding": "No games yet",
-"{0} menang · {1} seri · {2} kalah": "{0} won · {1} drawn · {2} lost",
+"{0} main · {1} menang · {2} seri · {3} kalah": "{0} played · {1} won · {2} drawn · {3} lost",
 "Halo, {0}! 👋": "Hi, {0}! 👋",
 "Selamat datang, {0}! 🎉": "Welcome, {0}! 🎉",
 "Halo lagi, {0}! 👋": "Welcome back, {0}! 👋",

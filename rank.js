@@ -107,7 +107,7 @@ async function load() {
 }
 function rankRow(r) {
   const x = el("div", "rr" + (r.me ? " me" : "")), t = el("div");
-  t.append(el("b", "", r.name + (r.me ? T(" (kamu)") : "")), el("small", "", !(r.w + r.d + r.l) ? T("Belum bertanding") : T`${r.w} menang · ${r.d} seri · ${r.l} kalah`));
+  t.append(el("b", "", r.name + (r.me ? T(" (kamu)") : "")), el("small", "", !(r.w + r.d + r.l) ? T("Belum bertanding") : T`${r.w + r.d + r.l} main · ${r.w} menang · ${r.d} seri · ${r.l} kalah`.replace(/(\d) | (?=·)/g, "$1\u00a0")));   // pindah baris hanya sesudah titik
   x.append(el("span", "no", ["", "🥇", "🥈", "🥉"][r.rank] || r.rank || "–"), t, el("span", "pt", r.elo));
   if (!r.me) { const b = btn("⚔️", "", () => { $("dRank").close(); ui.rival(r.name); }); b.title = T`Tantang ${r.name}`; b.setAttribute("aria-label", b.title); x.classList.add("c4"); x.append(b); }
   return x;
