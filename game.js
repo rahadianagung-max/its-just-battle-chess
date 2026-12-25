@@ -185,13 +185,68 @@ function drawStatus() {
 }
 function draw() { drawBoard(); drawBars(); drawClocks(); drawHist(); drawStatus(); }
 
+// ── Partai lawan AI yang belum selesai ─────────────────────────────────────
+// Disimpan di perangkat setiap langkah, supaya bisa dilanjutkan setelah aplikasi tertutup.
+// done = sudah selesai tapi hasilnya belum diterima server (sinyal putus).
+let saving = null;   // pengiriman hasil yang sedang berjalan
+function savedAI() { const g = LS.get("ai_save", null); return g && Rank.me && g.who === Rank.me.name && Array.isArray(g.moves) ? g : null; }
+function dropSave(key) { const g = LS.get("ai_save", null); if (g && (key == null || g.key === key)) LS.set("ai_save", null); }
+function keepAI(done) {
+  if (S.mode !== "ai" || !S.started || S.over && !done || !Rank.me) return;
+  if (!done && S.hist.length < 2) return dropSave(S.key);
+  LS.set("ai_save", {
+    key: S.key, who: Rank.me.name, id: S.rec && S.rec.got || null, elo: S.elo, me: S.me, base: S.base, inc: S.inc, undo: S.usedUndo, practice: S.practice, done: done || null,
+    moves: S.hist.map(h => h.uci), ms: [left(1), left(-1)], at: S.base ? S.hist.map(h => [h.ms[1], h.ms[-1]]) : null,
+  });
+}
+function sendAI(g, result, reason) { return Rank.aiFinish({ token: Rank.token, id: g.id }, g.moves, result, reason, g.undo); }
+/* Partai AI baru menggantikan yang lama: yang sudah berjalan dihitung menyerah. false = batal. */
+async function dropAI() {
+  keepAI();
+  const soon = p => Promise.race([p, new Promise(r => setTimeout(r, 4000))]).catch(() => {});   // server lambat tidak menahan partai baru
+  if (saving) await soon(saving);
+  const g = savedAI(); if (!g) return true;
+  if (g.done) { if (g.id) await soon(sendAI(g, g.done.result, g.done.reason)); }
+  else if (!g.practice && !g.undo && g.moves.length >= 4) {
+    if (!await ask(T("Tinggalkan partai lama?"), T`Partaimu lawan AI level ${g.elo} belum selesai. Kalau mulai yang baru, kamu dianggap menyerah dan ELO bisa turun.`, T("Ya, mulai baru"))) return false;
+    if (g.id) await soon(sendAI(g, cc(-g.me), "resign"));
+  }
+  dropSave(g.key); return true;
+}
+function drawResume() {
+  const g = savedAI(), b = $("bResAI"); b.hidden = !g || !!g.done || !!net || S.mode === "ai" && S.started && !S.over;
+  if (!b.hidden) b.textContent = T`▶️ Lanjut lawan AI ${g.elo} · langkah ${Math.ceil(g.moves.length / 2)}`;
+}
+$("bResAI").onclick = async () => {
+  if (!Rank.need("home") || !await mayLeave()) return;
+  const g = savedAI(); if (!g || g.done) return drawResume();
+  reset({ mode: "ai", me: g.me, base: g.base, inc: g.inc, elo: g.elo, flip: g.me === -1, practice: g.practice, usedUndo: g.undo, key: g.key,
+    rec: g.practice ? null : g.id ? { token: Rank.token, id: g.id, got: g.id } : Rank.aiStart(g.elo, cc(g.me), g.base, g.inc) });
+  for (const [i, u] of g.moves.entries()) {
+    const m = S.game.parse(u); if (m === null) break;
+    if (g.at) S.ms = { 1: g.at[i][0], "-1": g.at[i][1] };
+    play(m, { remote: true, quick: true });
+  }
+  S.ms = { 1: g.ms[0], "-1": g.ms[1] }; S.at = performance.now();
+  close("dMenu"); draw(); keepAI(); toast(T`Lanjut lawan AI level ${S.elo}!`); aiTurn();
+};
+async function sendLate() {   // hasil yang dulu gagal terkirim
+  const g = savedAI(); if (!g || !g.done || saving) return;
+  if (!g.id) return dropSave(g.key);
+  saving = sendAI(g, g.done.result, g.done.reason);
+  try { await saving; dropSave(g.key); toast(T("Hasil partaimu lawan AI yang tadi sudah tercatat.")); } catch (e) { if (e.server) dropSave(g.key); }
+  saving = null;
+}
+addEventListener("pagehide", () => keepAI());
+addEventListener("online", sendLate);
+
 // ── Mulai / ulang papan ────────────────────────────────────────────────────
 function reset(o) {
-  gen++; Object.assign(S, { game: new E.Game(), hist: [], over: null, busy: false, usedUndo: false, practice: false, rec: null, sel: -1, hints: [], pre: null, started: true }, o);
+  keepAI(); gen++; Object.assign(S, { key: Date.now(), game: new E.Game(), hist: [], over: null, busy: false, usedUndo: false, practice: false, rec: null, sel: -1, hints: [], pre: null, started: true }, o);
   S.ms = { 1: S.base * 1000, "-1": S.base * 1000 }; S.at = performance.now();
   stopFx(); $("frame").classList.remove("shake"); close("dOver"); close("dPromo");
   document.body.classList.toggle("learn", S.mode === "learn"); if (S.mode !== "learn") Learn.leave();
-  if (S.mode === "ai" && S.started && !S.practice) S.rec = Rank.aiStart(S.elo, cc(S.me), S.base, S.inc);
+  if (S.mode === "ai" && S.started && !S.practice && !S.rec) S.rec = Rank.aiStart(S.elo, cc(S.me), S.base, S.inc);
   buildGrid(); draw();
 }
 function startLocal(mode, side) {
@@ -249,7 +304,7 @@ function play(m, o) {
     g.move(m); S.hist.push({ from, to, cap, c, uci, san, ms: Object.assign({}, S.ms) });
     S.busy = false; S.at = performance.now();
     if (o.quick) return;
-    draw(); if (!fought) slide(from, to);   // sesudah bertarung bidaknya sudah di petak tujuan
+    draw(); keepAI(); if (!fought) slide(from, to);   // sesudah bertarung bidaknya sudah di petak tujuan
     if (fl & E.OO) slide(to + 1, to - 1); else if (fl & E.OOO) slide(to - 2, to + 1);
     const end = g.status();
     if (end) finish(end.result, end.reason);
@@ -299,6 +354,7 @@ function finish(result, reason) {
   $("oP").textContent = w[1] || (reason === "resign" ? T`${who(-win)} menyerah. ` : reason === "timeout" ? T`${who(-win)} kehabisan waktu. ` : "") + T`${who(win)} menang!`;
   $("oElo2").hidden = S.mode !== "ai"; $("oReg").hidden = S.mode !== "ai" || !!Rank.me;
   if (S.mode === "ai") {
+    S.practice || !S.rec || !S.hist.length ? dropSave(S.key) : keepAI({ result, reason });
     if (S.practice) $("oElo2").textContent = T("Latihan dari opening, jadi ELO tidak berubah.");
     else if (S.rec) saveAI(result, reason);
     else if (S.usedUndo) $("oElo2").textContent = T("Kamu memakai Undo, jadi ELO tidak berubah.");
@@ -314,14 +370,20 @@ function finish(result, reason) {
 }
 function showElo(label, old, d) { $("oElo2").innerHTML = `${label}<br><b>${old} → ${old + d} (${d >= 0 ? "+" : ""}${d})</b>`; $("oElo2").hidden = false; }
 async function saveAI(result, reason) {   // pemain terdaftar: server yang menghitung ELO
-  const id = gen, box = $("oElo2");
+  const id = gen, key = S.key, rec = S.rec, undo = S.usedUndo, box = $("oElo2");
   if (!S.hist.length) { box.hidden = true; return; }
   box.textContent = T("Menyimpan hasil…");
   let show;
+  const p = saving = Rank.aiFinish(rec, S.hist.map(h => h.uci), result, reason, undo);
   try {
-    const r = await Rank.aiFinish(S.rec, S.hist.map(h => h.uci), result, reason, S.usedUndo);
-    show = () => r.diff != null ? showElo(T("ELO lawan AI"), r.elo, r.diff) : box.textContent = S.usedUndo ? T("Tercatat di histori. Kamu memakai Undo, jadi ELO tidak berubah.") : T("Tercatat di histori. Partai terlalu singkat untuk mengubah ELO.");
-  } catch (e) { show = () => { box.textContent = T("Partai ini tidak tercatat. ") + e.message; }; }
+    const r = await p; dropSave(key);
+    show = () => r.diff != null ? showElo(T("ELO lawan AI"), r.elo, r.diff) : box.textContent = undo ? T("Tercatat di histori. Kamu memakai Undo, jadi ELO tidak berubah.") : T("Tercatat di histori. Partai terlalu singkat untuk mengubah ELO.");
+  } catch (e) {
+    const later = !e.server && rec.got, g = LS.get("ai_save", null);   // rec.got = partainya sudah dikenal server
+    if (!later) dropSave(key); else if (g && g.key === key) { g.id = rec.got; LS.set("ai_save", g); }
+    show = () => { box.textContent = later ? T("Hasilnya belum terkirim karena internet putus. Nanti dikirim otomatis saat kamu membuka game ini lagi.") : T("Partai ini tidak tercatat. ") + e.message; };
+  }
+  if (saving === p) saving = null;
   if (id === gen) show();
 }
 const SKIP = {
@@ -346,10 +408,12 @@ function drawAgain() {
   else if (st.rematch) b.textContent = T`${st[cc(-S.me)]} mengajak lagi. Gas! 🔥`;
   else b.textContent = T("Tanding ulang (tukar warna) ✨");
 }
-$("oAgain").onclick = () => {
+$("oAgain").onclick = async () => {
   const tour = S.mode === "online" && net && Tour.of(net.code);
   if (tour) { close("dOver"); forget(); return Tour.open(tour); }
-  if (S.mode === "online") return act("rematch"); if (!Rank.need(S.mode)) return; const me = S.me; reset({ flip: S.flip, me }); aiTurn();
+  if (S.mode === "online") return act("rematch"); if (!Rank.need(S.mode)) return;
+  if (S.mode === "ai") { $("oAgain").disabled = true; const g = gen, ok = await dropAI(); $("oAgain").disabled = false; if (!ok || g !== gen) return; }
+  const me = S.me; reset({ flip: S.flip, me }); aiTurn();
 };
 $("oReg").onclick = () => Rank.openReg("reg");
 $("oView").onclick = () => close("dOver");
@@ -503,7 +567,7 @@ function openMenu(v) {
   view = v; if (v !== "online") rival = null;
   if (v === "home") {
     inviting = null; const code = LS.get("last_room", "");
-    $("bResume").hidden = !(code && seats[code] && !net); $("bResume").textContent = T`▶️ Lanjutkan room ${code}`; $("bResume").dataset.code = code;
+    $("bResume").hidden = !(code && seats[code] && !net); $("bResume").textContent = T`▶️ Lanjutkan room ${code}`; $("bResume").dataset.code = code; drawResume();
   }
   if (v === "ai" || v === "local" || v === "online") {
     setup = v; $("sErr").hidden = true;
@@ -526,7 +590,7 @@ document.querySelectorAll("[data-lang]").forEach(b => {
   b.setAttribute("aria-pressed", b.dataset.lang === LANG);
   b.onclick = async () => {
     if (b.dataset.lang === LANG) return;
-    if (S.started && !S.over && S.hist.length && (S.mode === "ai" || S.mode === "local") && !await ask(T("Ganti bahasa?"), T("Halaman dimuat ulang, jadi partai yang sedang berjalan berakhir."), T("Ya, ganti"))) return;
+    if (S.started && !S.over && S.hist.length && S.mode === "local" && !await ask(T("Ganti bahasa?"), T("Halaman dimuat ulang, jadi partai yang sedang berjalan berakhir."), T("Ya, ganti"))) return;
     const u = new URL(location.href); u.searchParams.set("lang", b.dataset.lang); location.replace(u);
   };
 });
@@ -540,6 +604,7 @@ document.querySelector('[data-v="setup"]').onsubmit = async e => {
   const [b, i] = $("iTime").value.split("|").map(Number), foe = rival;
   if (foe) return working($("sGo"), $("sErr"), async () => { await Duel.send(foe, b, i, side); openMenu("players"); toast(T`Tantangan terkirim ke ${foe}! ⚔️`, 3000); });
   if (!Rank.need(setup) || !await mayLeave()) return;
+  if (setup === "ai") { $("sGo").disabled = true; const ok = await dropAI(); $("sGo").disabled = false; if (!ok) return; }
   if (setup !== "online") return startLocal(setup, side);
   await working($("sGo"), $("sErr"), async () => { const st = await Net.create(Rank.me.name, b, i, side, inviting && inviting.id, Rank.token); enter(st, st.token); });
 };
@@ -560,7 +625,7 @@ $("bUndo").onclick = () => {
   if (S.mode === "ai") { n = S.game.turn === S.me ? 2 : 1; if (S.hist.length < n) return toast(T("Belum ada langkahmu yang bisa diulang.")); S.usedUndo = true; }
   gen++; aiId++; while (n--) { S.game.undo(); S.hist.pop(); }
   const h = S.hist[S.hist.length - 1]; S.ms = h ? Object.assign({}, h.ms) : { 1: S.base * 1000, "-1": S.base * 1000 };
-  S.at = performance.now(); S.pre = null; deselect(); draw(); aiTurn();
+  S.at = performance.now(); S.pre = null; deselect(); draw(); keepAI(); aiTurn();
 };
 $("bDraw").onclick = async () => {
   if (S.over) return;
@@ -579,16 +644,16 @@ $("bResign").onclick = async () => {
   if (S.mode === "online") return act("resign");
   gen++; finish(cc(-c), "resign");
 };
-let flagT = 0;
+let flagT = 0, keepT = 0;
 setInterval(() => {
   if (!S.started || S.over || !S.base || S.busy) return;
-  drawClocks();
+  drawClocks(); if (S.mode === "ai" && Date.now() - keepT > 3000) { keepT = Date.now(); keepAI(); }   // jam ikut tersimpan walau aplikasi mati mendadak
   const c = S.game.turn;
   if (left(c) > 0) return;
   if (S.mode !== "online") return finish(cc(-c), "timeout");
   if (S.me && !net.pending && Date.now() - flagT > 1500) { flagT = Date.now(); act("timeout"); }
 }, 100);
-document.addEventListener("visibilitychange", drawStatus);
+document.addEventListener("visibilitychange", () => { drawStatus(); if (document.hidden) keepAI(); });
 
 // ── Suara, statistik, teman ────────────────────────────────────────────────
 function drawSound() { $("bSound").textContent = SoundFX.enabled ? "🔊" : "🔇"; $("bSound").setAttribute("aria-pressed", SoundFX.enabled); }
@@ -606,7 +671,7 @@ function drawAccount() {
   }
   $("mRank").textContent = a ? `${a.name}, ELO ${a.elo}` : "";
   if (a) $("oReg").hidden = true;
-  drawStats(); drawBars();
+  drawStats(); drawBars(); drawResume();
 }
 function drawFriends() {
   $("nFriends").textContent = friends.length; $("myId").textContent = myId;
@@ -653,7 +718,8 @@ Learn.init({
   load: () => LS.get("openings", {}), save: d => LS.set("openings", d),
   start(me) { close("dMenu"); reset({ mode: "learn", me, base: 0, inc: 0, flip: me === -1 }); },
   play(m) { deselect(); play(m); },
-  versus(me, moves, name) {   // lanjutkan posisi akhir pelajaran melawan AI, tanpa waktu dan tanpa ELO
+  async versus(me, moves, name) {   // lanjutkan posisi akhir pelajaran melawan AI, tanpa waktu dan tanpa ELO
+    const g = gen; if (!await dropAI() || g !== gen) return;
     reset({ mode: "ai", me, base: 0, inc: 0, elo: +$("iElo").value, flip: me === -1, practice: true });
     for (const u of moves) play(S.game.parse(u), { remote: true, quick: true });
     draw(); toast(T`Lanjutkan ${name} lawan AI level ${S.elo}!`, 3000); aiTurn();
@@ -668,6 +734,7 @@ async function onReady(go) {   // baru punya akun: lanjutkan yang tadi mau dilak
 const challenge = name => { if (!Rank.need("players")) return; inviting = null; rival = name; openMenu("online"); };
 let who = Rank.token;
 Rank.init({ toast, ask, copy, onAccount: () => { drawAccount(); if (who !== Rank.token) { who = Rank.token; Duel.account(); } }, onReady, rival: challenge });
+sendLate();
 const openSeat = (code, token) => { saveSeat(code, token); ["dRank", "dFriends", "dOver"].forEach(close); return openRoom(code); };
 const busy = () => S.started && !S.over || view === "join" && $("dMenu").open;
 Chat.init({ toast, sound: () => SoundFX.note(), foeBar: () => $(S.flip === (S.me === 1) ? "plBot" : "plTop") });
