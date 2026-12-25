@@ -1044,4 +1044,18 @@ window.EN = {
 "Lanjut lawan AI level {0}!": "Resuming against AI level {0}!",
 "Hasil partaimu lawan AI yang tadi sudah tercatat.": "Your last game against the AI is now recorded.",
 "Hasilnya belum terkirim karena internet putus. Nanti dikirim otomatis saat kamu membuka game ini lagi.": "The result hasn't been sent because you're offline. It will be sent automatically next time you open the game.",
+// Notifikasi
+"🔔 Notifikasi aktif": "🔔 Notifications are on",
+"🔔 Notifikasi": "🔔 Notifications",
+"Di iPhone, pasang aplikasinya dulu": "On iPhone, install the app first",
+"Di perangkat ini": "On this device",
+"Saat ditantang atau tiba giliranmu": "When you're challenged or it's your turn",
+"Matikan": "Turn off",
+"Nyalakan": "Turn on",
+"Notifikasi dimatikan di perangkat ini.": "Notifications are off on this device.",
+"Notifikasi diblokir. Izinkan lewat setelan situs di browser, lalu coba lagi.": "Notifications are blocked. Allow them in your browser's site settings, then try again.",
+"Notifikasi menyala! Pesan percobaan segera masuk 🔔": "Notifications are on! A test message is on its way 🔔",
+"Notifikasi belum bisa dinyalakan. Coba lagi sebentar lagi.": "Couldn't turn on notifications. Try again in a moment.",
+"Notifikasi belum didukung di browser ini.": "This browser doesn't support notifications yet.",
+"Selesaikan dulu partai online yang sedang berjalan.": "Finish your current online game first.",
 };

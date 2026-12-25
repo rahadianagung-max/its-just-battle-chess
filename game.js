@@ -6,7 +6,7 @@
    ========================================================================== */
 (function () {
 "use strict";
-const E = window.ChessEngine, { pieceSVG, SoundFX, battle } = window.ChessArt, Net = window.ChessNet, Rank = window.ChessRank, Learn = window.ChessLearn, Duel = window.ChessDuel, Tour = window.ChessTour, Chat = window.ChessChat;
+const E = window.ChessEngine, { pieceSVG, SoundFX, battle } = window.ChessArt, Net = window.ChessNet, Rank = window.ChessRank, Learn = window.ChessLearn, Duel = window.ChessDuel, Tour = window.ChessTour, Chat = window.ChessChat, Push = window.ChessPush;
 const $ = id => document.getElementById(id);
 const LS = {
   get(k, d) { try { const v = JSON.parse(localStorage.getItem("chibi_chess_" + k)); return v == null ? d : v; } catch (e) { return d; } },
@@ -538,7 +538,11 @@ let joining = null, jFull = false;
 async function openRoom(code) {
   code = code.trim().toUpperCase();
   if (net && net.code === code) return close("dMenu");
-  const token = seats[code], st = await Net.peek(code, token);
+  let token = seats[code], st = await Net.peek(code, token);
+  if (!st.you && st.status !== "waiting" && Rank.token) {   // kursiku ada di akun ini, tapi dulu dibuka di perangkat lain
+    token = await Net.rpc("chess_my_seat", { p_player: Rank.token, p_code: code }).catch(() => null);
+    if (token) st = await Net.peek(code, token);
+  }
   if (!await mayLeave()) return;
   if (st.you) return enter(st, token);
   joining = code; setUrl(code);
@@ -733,7 +737,7 @@ async function onReady(go) {   // baru punya akun: lanjutkan yang tadi mau dilak
 }
 const challenge = name => { if (!Rank.need("players")) return; inviting = null; rival = name; openMenu("online"); };
 let who = Rank.token;
-Rank.init({ toast, ask, copy, onAccount: () => { drawAccount(); if (who !== Rank.token) { who = Rank.token; Duel.account(); } }, onReady, rival: challenge });
+Rank.init({ toast, ask, copy, onAccount: () => { drawAccount(); if (who !== Rank.token) { who = Rank.token; Duel.account(); Push.account(); } }, onReady, rival: challenge });
 sendLate();
 const openSeat = (code, token) => { saveSeat(code, token); ["dRank", "dFriends", "dOver"].forEach(close); return openRoom(code); };
 const busy = () => S.started && !S.over || view === "join" && $("dMenu").open;
@@ -743,9 +747,24 @@ Duel.init({
   toast, ask, enter, leave: mayLeave, menu: openMenu, rival: challenge, time: timeName, sound: () => SoundFX.check(),
   room: () => net && net.code, quiet: () => net && !S.over, busy, open: openSeat,
 });
-const q = new URLSearchParams(location.search).get("room"), qt = new URLSearchParams(location.search).get("tour");
-if (q && /^[a-z0-9]{6}$/i.test(q)) {
-  const busy = T`Membuka room ${q.toUpperCase()}…`; toast(busy, 9000);
-  opening = openRoom(q).then(() => { if ($("toast").textContent === busy) try { $("toast").hidePopover(); } catch (e) {} }, e => { toast(e.message, 5000); if (e.server) setUrl(null); openMenu("home"); });
-} else { openMenu("home"); if (qt && /^[a-z0-9]{6}$/i.test(qt)) Tour.open(qt.toUpperCase()); else window.ChessApp.start(); checkInvites(); }
+/* Buka yang diminta alamat halaman atau notifikasi yang diketuk: ?room= · ?tour= · ?tantangan= */
+const CODE = /^[a-z0-9]{6}$/i;
+function go(q, first) {
+  const room = q.get("room") || "", tour = q.get("tour") || "";
+  if (!first) {
+    if (net && !S.over && S.me && net.st.status === "playing" && net.code !== room) return room || tour || q.has("tantangan") ? toast(T("Selesaikan dulu partai online yang sedang berjalan.")) : null;
+    ["dRank", "dFriends", "dOver", "dReg"].forEach(close);
+  }
+  if (CODE.test(room)) {
+    const busy = T`Membuka room ${room.toUpperCase()}…`; toast(busy, 9000);
+    opening = openRoom(room).then(() => { if ($("toast").textContent === busy) try { $("toast").hidePopover(); } catch (e) {} }, e => { toast(e.message, 5000); if (e.server) setUrl(null); openMenu("home"); });
+    return true;
+  }
+  if (first) openMenu("home");
+  if (CODE.test(tour)) Tour.open(tour.toUpperCase());
+  else if (q.has("tantangan")) { if (first) setUrl(null); openMenu("players"); }
+  else if (first) window.ChessApp.start();
+}
+Push.init({ toast, go });
+if (!go(new URLSearchParams(location.search), true)) checkInvites();
 })();

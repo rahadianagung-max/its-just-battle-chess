@@ -38,6 +38,7 @@ $("paCopy").onclick = () => navigator.clipboard.writeText(LINK).then(() => { $("
 draw();
 
 w.ChessApp = {
+  show, needed: ios && !inside,   // iPhone hanya memberi notifikasi ke aplikasi yang sudah dipasang
   // Tautan /pasang: langsung buka petunjuk pasang di atas menu
   start() {
     if (!new URLSearchParams(location.search).has("pasang")) return;

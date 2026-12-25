@@ -139,7 +139,8 @@ dialog h2{font-size:22px;font-weight:700;line-height:1.2;color:var(--ind-d)}
 .inst b{display:block;font-weight:600;font-size:16px;line-height:1.2}.inst small{font-size:14px;line-height:1.2;color:var(--mut)}.inst i{font-style:normal;font-weight:600;font-size:14px;background:#be185d;color:#fff;border-radius:99px;padding:5px 12px}
 .lang{display:flex;flex:none;margin:-6px 0 -6px auto;border:2px solid var(--line);border-radius:99px;overflow:hidden;background:#fff}.lang button{border:0;background:none;font:600 14px Fredoka,system-ui,sans-serif;color:var(--mut);padding:0 11px;min-height:36px;cursor:pointer}.lang [aria-pressed=true]{background:var(--ind);color:#fff}
 .appx{display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:center}.appx p{margin:0}.steps{margin:0;padding-left:24px;display:grid;gap:8px;line-height:1.45}.steps[hidden]{display:none}.steps svg{vertical-align:-4px}
-@media(display-mode:standalone){.inst{display:none}html{overscroll-behavior-y:contain}}
+.inst[data-push]:not([hidden]){grid-template-columns:1fr auto;padding-left:14px}
+@media(display-mode:standalone){#bApp{display:none}html{overscroll-behavior-y:contain}}
 .mode:hover{transform:translateY(-2px)}.mode .pick{width:54px;height:54px}
 .mode b{display:block;font-weight:600;font-size:17px;line-height:1.25}.mode small{font-size:14px;color:var(--mut)}
 .mode.hot{background:linear-gradient(90deg,#4338ca,#7e22ce);color:#fff;border-color:transparent}.mode.hot small{color:#e0e7ff}
@@ -300,6 +301,7 @@ input[type=range]{width:100%;accent-color:var(--ind);height:30px;margin:0}
   <div data-v="home" class="col">
     <div class="top"><h2 tabindex="-1">Mau main apa?</h2><div class="lang" role="group" aria-label="Bahasa / Language"><button type="button" data-lang="id" lang="id" title="Bahasa Indonesia">ID</button><button type="button" data-lang="en" lang="en" title="English">EN</button></div><button class="x" data-close aria-label="Tutup">✕</button></div>
     <button type="button" class="inst" id="bApp"><img src="/icon-192.png" alt="" width="38" height="38"><span><b>Pasang aplikasi</b><small>Gratis, layar penuh</small></span><i aria-hidden="true">Pasang</i></button>
+    <button type="button" class="inst" data-push="home" hidden><span><b></b><small></small></span><i></i></button>
     <div class="hero" id="hero" aria-hidden="true"></div>
     <p class="as" id="hAs"></p>
     <button class="btn go wide" id="bResume" hidden></button>
@@ -328,6 +330,7 @@ input[type=range]{width:100%;accent-color:var(--ind);height:30px;margin:0}
 
   <div data-v="players" class="col" hidden>
     <div class="top"><button type="button" class="back" data-go="home" aria-label="Kembali">←</button><h2 tabindex="-1">Tantang pemain</h2><button type="button" class="x" data-close aria-label="Tutup">✕</button></div>
+    <button type="button" class="inst" data-push="players" hidden><span><b></b><small></small></span><i></i></button>
     <div class="rl" id="cBox" aria-live="polite" hidden></div>
     <input type="search" id="cQ" maxlength="20" placeholder="Cari nama pemain" aria-label="Cari nama pemain" autocomplete="off" spellcheck="false">
     <div class="rl" id="cList"></div>
@@ -336,6 +339,7 @@ input[type=range]{width:100%;accent-color:var(--ind);height:30px;margin:0}
 
   <div data-v="tours" class="col" hidden>
     <div class="top"><button type="button" class="back" data-go="home" aria-label="Kembali">←</button><h2 tabindex="-1">Turnamen</h2><button type="button" class="x" data-close aria-label="Tutup">✕</button></div>
+    <button type="button" class="inst" data-push="tours" hidden><span><b></b><small></small></span><i></i></button>
     <button type="button" class="btn pri wide" data-go="tnew">＋ Buat turnamen</button>
     <div class="col tl" id="tList"></div>
   </div>
@@ -431,6 +435,7 @@ input[type=range]{width:100%;accent-color:var(--ind);height:30px;margin:0}
     <div class="top"><h2 tabindex="-1" id="cName"></h2><button type="button" class="x" data-close aria-label="Tutup">✕</button></div>
     <p>Di perangkat ini kamu tetap masuk. Untuk main di perangkat lain, masuk dengan <b id="cMail"></b> dan kode ini. Simpan baik-baik. <span id="cG">Kamu juga bisa masuk dengan Google.</span></p>
     <div class="big" id="cCode"></div>
+    <button type="button" class="inst" data-push="akun" hidden><span><b></b><small></small></span><i></i></button>
     <button type="button" class="btn wide" id="bCopyCode">📋 Salin kode masuk</button>
     <button type="button" class="btn pri wide" data-close>Selesai</button>
     <button type="button" class="lnk" id="bOut">Keluar dari akun</button>
@@ -486,6 +491,6 @@ document.documentElement.lang = LANG;
     b.className = "btn"; b.textContent = LANG === "en" ? "Reload" : "Muat ulang"; b.onclick = function () { location.reload(); }; el.appendChild(b);
   };
   document.body.appendChild(s);
-})((LANG === "en" ? ["en"] : []).concat(["lang", "engine", "art", "online", "rank", "duel", "tour", "chat", "openings", "learn", "pwa", "game"]), 0);
+})((LANG === "en" ? ["en"] : []).concat(["lang", "engine", "art", "online", "rank", "duel", "tour", "chat", "openings", "learn", "pwa", "push", "game"]), 0);
 </script>
 </body></html>

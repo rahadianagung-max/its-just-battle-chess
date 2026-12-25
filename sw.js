@@ -2,7 +2,7 @@
    Selalu ambil dari jaringan dulu, jadi versi baru langsung terpakai; salinan hanya cadangan. */
 "use strict";
 const CACHE = "battle-chess-1";
-const FILES = ["/", "/lang.js", "/en.js", "/duel.js", "/tour.js", "/chat.js", "/engine.js", "/art.js", "/online.js", "/rank.js", "/openings.js", "/learn.js", "/pwa.js", "/game.js", "/ai.js", "/manifest.webmanifest", "/icon-192.png"];
+const FILES = ["/", "/lang.js", "/en.js", "/duel.js", "/tour.js", "/chat.js", "/engine.js", "/art.js", "/online.js", "/rank.js", "/openings.js", "/learn.js", "/pwa.js", "/push.js", "/game.js", "/ai.js", "/manifest.webmanifest", "/icon-192.png"];
 const FONT = /^https:\/\/fonts\.(googleapis|gstatic)\.com\//;
 
 self.addEventListener("install", e => {
@@ -11,6 +11,20 @@ self.addEventListener("install", e => {
 });
 self.addEventListener("activate", e => e.waitUntil(caches.keys()
   .then(ks => Promise.all(ks.filter(k => k.startsWith("battle-chess-") && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));
+
+// Notifikasi (push.js). Browser mewajibkan setiap pesan ditampilkan.
+self.addEventListener("push", e => {
+  let d = {}; try { d = e.data.json(); } catch (x) {}
+  e.waitUntil(self.registration.showNotification(d.title || "Battle Chess", { body: d.body || "", tag: d.tag || "chess", renotify: true, icon: "/icon-192.png", badge: "/badge-96.png", data: d.url || "/" }));
+});
+self.addEventListener("notificationclick", e => {
+  e.notification.close();
+  const u = new URL(e.notification.data || "/", location.origin), go = u.origin === location.origin ? u.pathname + u.search : "/";
+  e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(l => {
+    if (!l.length) return self.clients.openWindow(go);
+    const c = l.find(x => x.focused) || l[0]; c.postMessage({ go }); return c.focus();
+  }));
+});
 
 self.addEventListener("fetch", e => {
   const u = new URL(e.request.url), font = FONT.test(u.href);
