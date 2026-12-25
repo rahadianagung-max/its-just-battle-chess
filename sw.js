@@ -2,7 +2,8 @@
    Selalu ambil dari jaringan dulu, jadi versi baru langsung terpakai; salinan hanya cadangan. */
 "use strict";
 const CACHE = "battle-chess-1";
-const FILES = ["/", "/lang.js", "/en.js", "/duel.js", "/tour.js", "/chat.js", "/engine.js", "/art.js", "/online.js", "/rank.js", "/openings.js", "/learn.js", "/pwa.js", "/push.js", "/game.js", "/ai.js", "/manifest.webmanifest", "/icon-192.png"];
+const FILES = ["/", "/lang.js", "/en.js", "/duel.js", "/tour.js", "/chat.js", "/engine.js", "/art.js", "/online.js", "/rank.js", "/openings.js", "/coach.js", "/learn.js", "/review.js", "/pwa.js", "/push.js", "/game.js", "/ai.js", "/manifest.webmanifest", "/icon-192.png"];
+const LAZY = ["/stockfish/stockfish.js", "/stockfish/stockfish.wasm"];   // mesin ulasan: disimpan setelah pertama kali dipakai
 const FONT = /^https:\/\/fonts\.(googleapis|gstatic)\.com\//;
 
 self.addEventListener("install", e => {
@@ -28,7 +29,7 @@ self.addEventListener("notificationclick", e => {
 
 self.addEventListener("fetch", e => {
   const u = new URL(e.request.url), font = FONT.test(u.href);
-  if (e.request.method !== "GET" || !font && (u.origin !== location.origin || !FILES.includes(u.pathname))) return;
+  if (e.request.method !== "GET" || !font && (u.origin !== location.origin || !FILES.includes(u.pathname) && !LAZY.includes(u.pathname))) return;
   const key = font ? u.href : u.pathname;   // tanpa ?room= / ?code=: rahasia tidak ikut tersimpan
   const net = () => fetch(e.request).then(r => {
     if (r.ok) { const copy = r.clone(); e.waitUntil(caches.open(CACHE).then(c => c.put(key, copy))); }
