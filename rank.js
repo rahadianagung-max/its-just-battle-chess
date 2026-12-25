@@ -34,8 +34,8 @@ const R = w.ChessRank = {
   aiStart(level, side, base, inc) {
     if (!R.token) return null;
     const p = retry(() => Net.rpc("chess_ai_start", { p_player: R.token, p_level: level, p_side: side, p_base: base, p_inc: inc }));
-    p.catch(() => {});
-    return { token: R.token, id: p };
+    const rec = { token: R.token, id: p, got: null }; p.then(id => { rec.got = id; }, () => {});
+    return rec;
   },
   async aiFinish(rec, moves, result, reason, undo) {
     const id = await rec.id;

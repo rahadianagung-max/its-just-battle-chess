@@ -1036,4 +1036,12 @@ window.EN = {
 "Chat hanya untuk dua pemain yang sedang bertanding.": "Chat is only for the two players in this game.",
 "Tulis pesan dulu.": "Write a message first.",
 "Pelan-pelan, tunggu beberapa detik sebelum mengirim lagi.": "Slow down. Wait a few seconds before sending again.",
+// Lanjut partai AI
+"Tinggalkan partai lama?": "Leave your old game?",
+"Partaimu lawan AI level {0} belum selesai. Kalau mulai yang baru, kamu dianggap menyerah dan ELO bisa turun.": "Your game against AI level {0} isn't finished. Starting a new one counts as resigning, and your ELO may drop.",
+"Ya, mulai baru": "Yes, start new",
+"▶️ Lanjut lawan AI {0} · langkah {1}": "▶️ Resume vs AI {0} · move {1}",
+"Lanjut lawan AI level {0}!": "Resuming against AI level {0}!",
+"Hasil partaimu lawan AI yang tadi sudah tercatat.": "Your last game against the AI is now recorded.",
+"Hasilnya belum terkirim karena internet putus. Nanti dikirim otomatis saat kamu membuka game ini lagi.": "The result hasn't been sent because you're offline. It will be sent automatically next time you open the game.",
 };
