@@ -151,7 +151,7 @@ input::placeholder{color:#8f705c;opacity:1}
 input[type=range]{width:100%;accent-color:var(--ind);height:30px;margin:0}
 .code{text-transform:uppercase;letter-spacing:.18em;font-weight:600}.code::placeholder{letter-spacing:0;text-transform:none;font-weight:500}
 .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.seg.three{grid-template-columns:repeat(3,1fr)}.seg label{position:relative;cursor:pointer}.seg input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer}
+.seg.four{grid-template-columns:3fr 3fr 4fr 3.4fr;gap:6px}.seg.four span{font-size:clamp(13px,3.9vw,15px);white-space:nowrap}.seg.three{grid-template-columns:repeat(3,1fr)}.seg label{position:relative;cursor:pointer}.seg input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer}
 .seg span{display:grid;place-items:center;min-height:46px;border:2px solid #e8c79b;border-radius:14px;background:#fff;font-weight:600}
 .seg input:checked+span{background:var(--ind-l);border-color:var(--ind);color:var(--ind-d)}.seg input:focus-visible+span{outline:3px solid var(--ind);outline-offset:2px}
 .row{display:flex;gap:8px}.row>:first-child{flex:1}
@@ -394,7 +394,7 @@ input[type=range]{width:100%;accent-color:var(--ind);height:30px;margin:0}
 <dialog id="dRank" aria-label="Peringkat"><div class="col">
   <div class="top"><h2 tabindex="-1">🏆 Peringkat</h2><button class="x" data-close aria-label="Tutup">✕</button></div>
   <div class="box me" id="rMe"></div>
-  <div class="seg"><label><input type="radio" name="rk" value="online"><span>Online</span></label><label><input type="radio" name="rk" value="ai"><span>Lawan AI</span></label><label><input type="radio" name="rk" value="hist"><span>Histori</span></label></div>
+  <div class="seg four"><label><input type="radio" name="rk" value="all"><span>Total</span></label><label><input type="radio" name="rk" value="online"><span>Online</span></label><label><input type="radio" name="rk" value="ai"><span>Lawan AI</span></label><label><input type="radio" name="rk" value="hist"><span>Histori</span></label></div>
   <div class="rl" id="rList" aria-live="polite"></div>
   <p class="mut" id="rNote"></p>
 </div></dialog>
