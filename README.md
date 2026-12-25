@@ -5,7 +5,7 @@ Alamat resmi: https://banta.web.id (alamat `its-just-battle-chess.vercel.app` di
 HTML/CSS/JS statis, tanpa proses build. Framework Preset di Vercel: **Other**.
 
 - `index.html` halaman dan gaya · `game.js` alur game · `engine.js` aturan catur · `ai.js` lawan AI
-- `review.js` ulasan setelah partai selesai · `coach.js` penilaian dan penjelasan langkah (tanpa DOM) · `stockfish/` mesin catur Stockfish 10 (GPL-3, diunduh saat ulasan pertama dibuka)
+- `review.js` game review setelah partai selesai · `coach.js` penilaian dan penjelasan langkah (tanpa DOM) · `stockfish/` mesin catur Stockfish 10 (GPL-3, diunduh saat game review pertama dibuka)
 - `openings.js` isi pelajaran opening · `learn.js` mode belajar dan latihan
 - `pwa.js` pasang sebagai aplikasi (tautan langsung: `/pasang`) · `sw.js` cadangan offline · `manifest.webmanifest`. Berkas baru yang dimuat halaman harus ditambahkan ke `FILES` di `sw.js`
 - `push.js` notifikasi HP: trigger database (migration 30) → Edge Function `supabase/functions/chess-push` → HP. Kunci pengirimnya dibuat sekali oleh Edge Function lewat `{"setup": true}`

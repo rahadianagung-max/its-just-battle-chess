@@ -1,8 +1,8 @@
 /* ==========================================================================
-   review.js — ulasan partai setelah selesai: ringkasan (dialog dRev) dan
+   review.js — game review setelah selesai: ringkasan (dialog dRev) dan
    telusuri langkah di papan (panel #review). Penilaian & penjelasan: coach.js.
    Mesinnya Stockfish 10 (folder stockfish/, GPL) di Web Worker, baru diunduh saat
-   ulasan pertama kali dibuka. Semua dihitung di perangkat; tidak ada yang dikirim ke server.
+   game review pertama kali dibuka. Semua dihitung di perangkat; tidak ada yang dikirim ke server.
    ========================================================================== */
 (function (w) {
 "use strict";
@@ -11,7 +11,7 @@ const KIND = {   // [lambang, nama]
   best: ["★", T("Terbaik")], good: ["✓", T("Bagus")], book: ["📖", T("Buku")], only: ["□", T("Terpaksa")],
   inacc: ["?!", T("Kurang tepat")], mist: ["?", T("Kesalahan")], blun: ["??", T("Blunder")],
 };
-let ui = null, S = null, eng = null, job = 0, last = null;   // last = {key, res}: ulasan partai terakhir, supaya bisa dibuka lagi tanpa menghitung ulang
+let ui = null, S = null, eng = null, job = 0, last = null;   // last = {key, res}: game review terakhir, supaya bisa dibuka lagi tanpa menghitung ulang
 let keep = null, at = 0, alt = false, told = false;          // keep = papan asli selama menelusuri; at = jumlah langkah yang tampil; alt = sedang melihat langkah terbaik
 
 const el = (tag, cls, text) => { const x = document.createElement(tag); if (cls) x.className = cls; if (text != null) x.textContent = text; return x; };
@@ -28,7 +28,7 @@ const R = w.ChessReview = {
   },
   /* Papan mau dipakai hal lain: tutup tanpa membuka apa pun */
   leave() { if (!R.on) return; R.on = false; stop(); restore(); if ($("dRev").open) $("dRev").close(); },
-  called(name) { if (!told) { told = true; ui.toast(T`${name} mengajak tanding ulang. Tutup ulasan untuk menjawab.`, 5000); } },
+  called(name) { if (!told) { told = true; ui.toast(T`${name} mengajak tanding ulang. Tutup game review untuk menjawab.`, 5000); } },
 };
 
 // ── Mesin ──────────────────────────────────────────────────────────────────
@@ -64,7 +64,7 @@ async function start() {
     stop(); last = { key, res: C.review(moves, ev, S.me, w.ChessOpenings) }; summary(last.res);
   } catch (x) {
     if (id !== job) return; stop();
-    box.replaceChildren(el("p", "err mid", T("Mesin ulasan gagal dimuat. Periksa koneksi internetmu, lalu coba lagi.")), btn(T("Coba lagi"), "pri wide", start));
+    box.replaceChildren(el("p", "err mid", T("Game review gagal dimuat. Periksa koneksi internetmu, lalu coba lagi.")), btn(T("Coba lagi"), "pri wide", start));
   }
 }
 

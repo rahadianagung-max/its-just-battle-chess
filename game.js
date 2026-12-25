@@ -2,7 +2,7 @@
    chess/game.js — alur permainan & tampilan It's Just Battle Chess.
    Aturan: engine.js · gambar/suara: art.js · AI: ai.js (worker) · online: online.js
    Akun, leaderboard, histori: rank.js · belajar opening: learn.js + openings.js
-   Ulasan partai: review.js + coach.js (penilai: stockfish/)
+   Game review: review.js + coach.js (penilai: stockfish/)
    Warna di dalam kode: 1 = putih, -1 = hitam.
    ========================================================================== */
 (function () {
@@ -150,7 +150,7 @@ function drawBars() {
   }
 }
 function drawHist() {
-  if (Review.walking) return;   // riwayat langkah sedang dipakai ulasan
+  if (Review.walking) return;   // riwayat langkah sedang dipakai game review
   const h = $("hist"); h.textContent = "";
   if (!S.hist.length) { const p = document.createElement("p"); p.className = "mut"; p.textContent = T("Belum ada langkah."); h.appendChild(p); return; }
   const ol = document.createElement("ol");
@@ -166,7 +166,7 @@ function drawStatus() {
   const st = net && net.st, el = $("stat"); let text, btns = [];
   const foe = st && S.me ? st[cc(-S.me)] || T("Lawan") : "";
   if (!S.started) text = net ? T("Menunggu lawan bergabung…") : T("Pilih mode permainan di Menu.");
-  else if (S.over) { text = S.over.title; if (canReview()) btns = [[T("🎓 Ulas partai"), Review.open, "pri"]]; }
+  else if (S.over) { text = S.over.title; if (canReview()) btns = [[T("🎓 Game review"), Review.open, "pri"]]; }
   else if (S.mode === "online") {
     const away = S.me && st[cc(-S.me) + "_away"];
     if (net.link === false) text = T("📡 Menyambung ulang…");
@@ -482,7 +482,7 @@ function sync() {
     close("dMenu");
     if (!st.moves.length && me) { SoundFX.check(); toast(again ? T`Partai baru! Sekarang kamu ${warna(me)}.` : T`${st[cc(-me)]} siap bertanding. Kamu ${warna(me)}!` + (st.rated ? T(" Partai ini masuk peringkat 🏆") : ""), 3500); }
   }
-  if (Review.on) return st.rematch && st.rematch !== st.you && Review.called(st[cc(-me)]);   // papan sedang dipakai ulasan
+  if (Review.on) return st.rematch && st.rematch !== st.you && Review.called(st[cc(-me)]);   // papan sedang dipakai game review
   if (S.busy) return drawStatus();   // dipanggil lagi begitu animasi selesai
   const mine = S.hist.map(h => h.uci), srv = st.moves, same = mine.every((u, i) => i >= srv.length || u === srv[i]);
   if (same && mine.length > srv.length && net.pending) return drawStatus();

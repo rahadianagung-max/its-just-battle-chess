@@ -3,7 +3,7 @@
 "use strict";
 const CACHE = "battle-chess-1";
 const FILES = ["/", "/lang.js", "/en.js", "/duel.js", "/tour.js", "/chat.js", "/engine.js", "/art.js", "/online.js", "/rank.js", "/openings.js", "/coach.js", "/learn.js", "/review.js", "/pwa.js", "/push.js", "/game.js", "/ai.js", "/manifest.webmanifest", "/icon-192.png"];
-const LAZY = ["/stockfish/stockfish.js", "/stockfish/stockfish.wasm"];   // mesin ulasan: disimpan setelah pertama kali dipakai
+const LAZY = ["/stockfish/stockfish.js", "/stockfish/stockfish.wasm"];   // mesin game review: disimpan setelah pertama kali dipakai
 const FONT = /^https:\/\/fonts\.(googleapis|gstatic)\.com\//;
 
 self.addEventListener("install", e => {
