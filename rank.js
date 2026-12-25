@@ -6,7 +6,7 @@
 (function (w) {
 "use strict";
 const Net = w.ChessNet, KEY = "chibi_chess_account", $ = id => document.getElementById(id);
-let ui = null, tab = "online", loadNo = 0;
+let ui = null, tab = "all", loadNo = 0;
 const LOCALE = LANG === "en" ? "en-GB" : "id-ID";
 let next = null;   // yang mau dilakukan pemain sebelum diminta daftar; dilanjutkan setelah punya akun
 let jwt = null;    // sesi Google sementara, hanya sampai akun catur didapat
@@ -63,7 +63,7 @@ const signed = d => (d > 0 ? "+" : d < 0 ? "−" : "±") + Math.abs(d);
 function paint() {
   const box = $("rMe"), a = R.me; box.textContent = "";
   if (a) {
-    const t = el("div"); t.append(el("b", "", a.name), el("small", "", T`Online ${a.elo} · Lawan AI ${a.ai_elo}`));
+    const t = el("div"); t.append(el("b", "", a.name), el("small", "", T`Total ${a.elo + a.ai_elo - 1200} · Online ${a.elo} · AI ${a.ai_elo}`));
     box.append(t, btn(T("Akun"), "", () => openReg("code")));
   } else {
     const t = el("div"); t.append(el("strong", "", T("Mau namamu ada di sini?")), el("small", "", T("Daftar dengan Google atau email. Partaimu ikut tercatat.")));
@@ -82,6 +82,7 @@ function openRank(t) {
 document.querySelectorAll('[name="rk"]').forEach(x => { x.onchange = () => { tab = x.value; load(); }; });
 
 const NOTE = {
+  all: T("Semua pemain terdaftar. ELO total = 1200 ditambah semua naik-turun ELO online dan lawan AI."),
   online: T("Dihitung dari partai online antara dua pemain terdaftar. Semua mulai dari ELO 1200."),
   ai: T("Dihitung dari partai lawan AI tanpa Undo. Semua mulai dari ELO 1200."),
   hist: T("50 partai terakhirmu. Yang tanpa angka ELO tidak masuk peringkat."),
@@ -99,14 +100,15 @@ async function load() {
     if (!d.length) return say(T("Belum ada partai. Main satu, nanti muncul di sini."));
     box.textContent = ""; d.forEach(g => box.append(gameRow(g)));
   } else {
-    if (!d.rows.length) return say(tab === "ai" ? T("Belum ada yang bermain. Jadilah yang pertama!") : T("Belum ada partai berperingkat. Ajak teman yang juga terdaftar!"));
+    if (!d.rows.length) return say(tab !== "online" ? T("Belum ada yang bermain. Jadilah yang pertama!") : T("Belum ada partai berperingkat. Ajak teman yang juga terdaftar!"));
+    if (tab === "all") $("rNote").textContent = T`${d.total} pemain.` + " " + NOTE.all;
     box.textContent = ""; d.rows.forEach(r => box.append(rankRow(r)));
   }
 }
 function rankRow(r) {
   const x = el("div", "rr" + (r.me ? " me" : "")), t = el("div");
-  t.append(el("b", "", r.name + (r.me ? T(" (kamu)") : "")), el("small", "", T`${r.w} menang · ${r.d} seri · ${r.l} kalah`));
-  x.append(el("span", "no", ["", "🥇", "🥈", "🥉"][r.rank] || r.rank), t, el("span", "pt", r.elo));
+  t.append(el("b", "", r.name + (r.me ? T(" (kamu)") : "")), el("small", "", !(r.w + r.d + r.l) ? T("Belum bertanding") : T`${r.w} menang · ${r.d} seri · ${r.l} kalah`));
+  x.append(el("span", "no", ["", "🥇", "🥈", "🥉"][r.rank] || r.rank || "–"), t, el("span", "pt", r.elo));
   if (!r.me) { const b = btn("⚔️", "", () => { $("dRank").close(); ui.rival(r.name); }); b.title = T`Tantang ${r.name}`; b.setAttribute("aria-label", b.title); x.classList.add("c4"); x.append(b); }
   return x;
 }
