@@ -10,6 +10,7 @@ HTML/CSS/JS statis, tanpa proses build. Framework Preset di Vercel: **Other**.
 - `lang.js` + `en.js` bahasa Inggris (`/en`). Teks Indonesia di kode adalah kuncinya: tulis `T("Teks")` atau ``T`Teks ${isi}` ``, lalu tambahkan terjemahannya di `en.js`; `tests/lang.test.js` menandai yang terlewat
 - `duel.js` tantangan antar pemain terdaftar (daftar pemain, terima/tolak, kabar)
 - `tour.js` turnamen: daftar, buat, bagan/klasemen (bagan dihitung server, migration 27)
+- `chat.js` chat antar dua pemain di room online (pesan terhapus bersama room-nya, migration 28)
 - `online.js` room online · `rank.js` akun, leaderboard, histori · `art.js` bidak, suara, animasi
 - Bermain wajib punya akun: Google (Supabase Auth) atau nama + email. Alamat situs harus ada di Supabase → Authentication → URL Configuration → Redirect URLs.
 - `supabase/migrations/` tabel dan fungsi database (sudah terpasang di Supabase)

@@ -2,7 +2,7 @@
    Selalu ambil dari jaringan dulu, jadi versi baru langsung terpakai; salinan hanya cadangan. */
 "use strict";
 const CACHE = "battle-chess-1";
-const FILES = ["/", "/lang.js", "/en.js", "/duel.js", "/tour.js", "/engine.js", "/art.js", "/online.js", "/rank.js", "/openings.js", "/learn.js", "/pwa.js", "/game.js", "/ai.js", "/manifest.webmanifest", "/icon-192.png"];
+const FILES = ["/", "/lang.js", "/en.js", "/duel.js", "/tour.js", "/chat.js", "/engine.js", "/art.js", "/online.js", "/rank.js", "/openings.js", "/learn.js", "/pwa.js", "/game.js", "/ai.js", "/manifest.webmanifest", "/icon-192.png"];
 const FONT = /^https:\/\/fonts\.(googleapis|gstatic)\.com\//;
 
 self.addEventListener("install", e => {

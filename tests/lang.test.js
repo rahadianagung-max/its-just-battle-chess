@@ -3,7 +3,7 @@
 "use strict";
 const fs = require("fs"), path = require("path"), root = path.join(__dirname, ".."), read = f => fs.readFileSync(path.join(root, f), "utf8");
 global.window = {}; require("../en.js"); const EN = window.EN, need = new Map(), add = (k, from) => need.has(k) || need.set(k, from);
-for (const f of ["game", "online", "rank", "duel", "tour", "learn", "pwa", "art"]) {
+for (const f of ["game", "online", "rank", "duel", "tour", "chat", "learn", "pwa", "art"]) {
   const s = read(f + ".js");
   for (const m of s.matchAll(/\bT\("((?:[^"\\]|\\.)*)"\)/g)) add(JSON.parse(`"${m[1]}"`), f);
   // T`...${...}...`: isian boleh memuat kurung dan tanda kutip
@@ -18,7 +18,7 @@ for (const f of ["game", "online", "rank", "duel", "tour", "learn", "pwa", "art"
 }
 const body = read("index.html").replace(/<!--[^]*?-->/g, "").replace(/<(script|style)\b[^]*?<\/\1>/g, "").replace(/^[^]*<body[^>]*>/, "");
 const dec = s => s.replace(/&amp;/g, "&").replace(/&nbsp;/g, "\u00a0").replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">").trim();
-const SAME = new Set(["It's Just Battle Chess", "Trekkr", "Bahasa / Language", "ID", "EN", "ELO", "AI", "Player ID", "WhatsApp", "Email", "Online", "Undo", "Blitz", "Rapid", "Bullet", "trekkr.online", "Menu", "Opening", "Gambit", "Defense", "Battle Chess", "Sniper 🎯"]); // sama di kedua bahasa
+const SAME = new Set(["It's Just Battle Chess", "Trekkr", "Bahasa / Language", "ID", "EN", "ELO", "AI", "Player ID", "WhatsApp", "Email", "Online", "Undo", "Blitz", "Rapid", "Bullet", "trekkr.online", "Menu", "Opening", "Gambit", "Defense", "Battle Chess", "Chat", "💬 Chat", "Sniper 🎯"]); // sama di kedua bahasa
 const html = t => { t = dec(t); if (/[a-zA-Z]{2}/.test(t) && !/^(Bullet|Blitz|Rapid) \d/.test(t) && !SAME.has(t)) add(t, "index.html"); };
 for (const m of body.matchAll(/>([^<]+)</g)) html(m[1]);
 for (const m of body.matchAll(/\s(?:aria-label|placeholder|label)="([^"]*)"/g)) html(m[1]);
