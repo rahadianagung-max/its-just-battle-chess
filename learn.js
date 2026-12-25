@@ -6,7 +6,6 @@
 (function (w) {
 "use strict";
 const LIST = w.ChessOpenings, E = w.ChessEngine, $ = id => document.getElementById(id);
-const NAME = ["", T("Pion"), T("Kuda"), T("Gajah"), T("Benteng"), T("Ratu"), T("Raja")];
 let ui = null, op = null, S = null, timer = 0;
 let quiz = false, miss = 0, helped = 0, tip = false;   // miss = salah di langkah ini; helped = langkah yang perlu bantuan
 let done = {};                                          // id → 1 dipelajari, 2 dikuasai
@@ -16,10 +15,7 @@ const btn = (text, cls, fn) => { const b = el("button", "btn " + cls, text); b.t
 const mine = () => S.game.turn === S.me, at = () => S.hist.length, over = () => at() >= op.san.length;
 const sanOf = m => S.game.san(m).replace(/[+#]/, "");
 const wanted = () => S.game.moves().find(m => sanOf(m) === op.san[at()]);
-function words(m) {   // "Gajah ke c4"
-  const f = E.flag(m); if (f & (E.OO | E.OOO)) return f & E.OO ? T("Rokade pendek") : T("Rokade panjang");
-  const p = NAME[Math.abs(S.game.b[E.from(m)])], to = E.name(E.to(m)); return f & E.CAP ? T`${p} makan ${to}` : T`${p} ke ${to}`;
-}
+const words = m => w.ChessCoach.words(S.game, m);   // "Gajah ke c4"
 function mark(level) { if ((done[op.id] || 0) < level) { done[op.id] = level; ui.save(done); } }
 
 const L = w.ChessLearn = {
@@ -36,6 +32,7 @@ const L = w.ChessLearn = {
     return false;
   },
   moved() { miss = 0; tip = false; paint(); reply(); },
+  arrow,
   leave() { clearTimeout(timer); $("learn").hidden = true; arrow(null); },
   versus() { if (!op || !L.active || !over()) return false; ui.versus(S.me, S.hist.map(h => h.uci), op.name); return true; },
 };

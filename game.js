@@ -2,11 +2,12 @@
    chess/game.js — alur permainan & tampilan It's Just Battle Chess.
    Aturan: engine.js · gambar/suara: art.js · AI: ai.js (worker) · online: online.js
    Akun, leaderboard, histori: rank.js · belajar opening: learn.js + openings.js
+   Ulasan partai: review.js + coach.js (penilai: stockfish/)
    Warna di dalam kode: 1 = putih, -1 = hitam.
    ========================================================================== */
 (function () {
 "use strict";
-const E = window.ChessEngine, { pieceSVG, SoundFX, battle } = window.ChessArt, Net = window.ChessNet, Rank = window.ChessRank, Learn = window.ChessLearn, Duel = window.ChessDuel, Tour = window.ChessTour, Chat = window.ChessChat, Push = window.ChessPush;
+const E = window.ChessEngine, { pieceSVG, SoundFX, battle } = window.ChessArt, Net = window.ChessNet, Rank = window.ChessRank, Learn = window.ChessLearn, Duel = window.ChessDuel, Tour = window.ChessTour, Chat = window.ChessChat, Push = window.ChessPush, Review = window.ChessReview;
 const $ = id => document.getElementById(id);
 const LS = {
   get(k, d) { try { const v = JSON.parse(localStorage.getItem("chibi_chess_" + k)); return v == null ? d : v; } catch (e) { return d; } },
@@ -149,6 +150,7 @@ function drawBars() {
   }
 }
 function drawHist() {
+  if (Review.walking) return;   // riwayat langkah sedang dipakai ulasan
   const h = $("hist"); h.textContent = "";
   if (!S.hist.length) { const p = document.createElement("p"); p.className = "mut"; p.textContent = T("Belum ada langkah."); h.appendChild(p); return; }
   const ol = document.createElement("ol");
@@ -164,7 +166,7 @@ function drawStatus() {
   const st = net && net.st, el = $("stat"); let text, btns = [];
   const foe = st && S.me ? st[cc(-S.me)] || T("Lawan") : "";
   if (!S.started) text = net ? T("Menunggu lawan bergabung…") : T("Pilih mode permainan di Menu.");
-  else if (S.over) text = S.over.title;
+  else if (S.over) { text = S.over.title; if (canReview()) btns = [[T("🎓 Ulas partai"), Review.open, "pri"]]; }
   else if (S.mode === "online") {
     const away = S.me && st[cc(-S.me) + "_away"];
     if (net.link === false) text = T("📡 Menyambung ulang…");
@@ -242,7 +244,7 @@ addEventListener("online", sendLate);
 
 // ── Mulai / ulang papan ────────────────────────────────────────────────────
 function reset(o) {
-  keepAI(); gen++; Object.assign(S, { key: Date.now(), game: new E.Game(), hist: [], over: null, busy: false, usedUndo: false, practice: false, rec: null, sel: -1, hints: [], pre: null, started: true }, o);
+  Review.leave(); keepAI(); gen++; Object.assign(S, { key: Date.now(), game: new E.Game(), hist: [], over: null, busy: false, usedUndo: false, practice: false, rec: null, sel: -1, hints: [], pre: null, started: true }, o);
   S.ms = { 1: S.base * 1000, "-1": S.base * 1000 }; S.at = performance.now();
   stopFx(); $("frame").classList.remove("shake"); close("dOver"); close("dPromo");
   document.body.classList.toggle("learn", S.mode === "learn"); if (S.mode !== "learn") Learn.leave();
@@ -397,7 +399,9 @@ function drawRating() {   // akhir partai online
   showElo(T("ELO online"), ...r[cc(S.me)]);
   if (net.rated !== st.game) { net.rated = st.game; Rank.refresh(); }
 }
+const canReview = () => !!S.over && S.over.reason !== "foul" && S.hist.length >= 4;
 function drawAgain() {
+  $("oReview").hidden = !canReview();
   const b = $("oAgain"); b.hidden = false; b.disabled = false; b.textContent = T("Main lagi! ✨");
   if (S.mode !== "online") return;
   drawRating();
@@ -415,6 +419,7 @@ $("oAgain").onclick = async () => {
   if (S.mode === "ai") { $("oAgain").disabled = true; const g = gen, ok = await dropAI(); $("oAgain").disabled = false; if (!ok || g !== gen) return; }
   const me = S.me; reset({ flip: S.flip, me }); aiTurn();
 };
+$("oReview").onclick = Review.open;
 $("oReg").onclick = () => Rank.openReg("reg");
 $("oView").onclick = () => close("dOver");
 $("oMenu").onclick = () => { close("dOver"); openMenu("home"); };
@@ -477,6 +482,7 @@ function sync() {
     close("dMenu");
     if (!st.moves.length && me) { SoundFX.check(); toast(again ? T`Partai baru! Sekarang kamu ${warna(me)}.` : T`${st[cc(-me)]} siap bertanding. Kamu ${warna(me)}!` + (st.rated ? T(" Partai ini masuk peringkat 🏆") : ""), 3500); }
   }
+  if (Review.on) return st.rematch && st.rematch !== st.you && Review.called(st[cc(-me)]);   // papan sedang dipakai ulasan
   if (S.busy) return drawStatus();   // dipanggil lagi begitu animasi selesai
   const mine = S.hist.map(h => h.uci), srv = st.moves, same = mine.every((u, i) => i >= srv.length || u === srv[i]);
   if (same && mine.length > srv.length && net.pending) return drawStatus();
@@ -520,6 +526,7 @@ $("wCancel").onclick = async () => { const n = net; $("wCancel").disabled = true
 
 /* Boleh meninggalkan partai sekarang? (online = menyerah) */
 async function mayLeave() {
+  Review.leave();
   if (S.mode !== "online" || !net) return true;
   const st = net.st;
   if (st.status === "playing" && S.me && st.moves.length < 2 && st[cc(-S.me) + "_away"] > 90 && Duel.park(net.code)) {
@@ -728,6 +735,17 @@ Learn.init({
     for (const u of moves) play(S.game.parse(u), { remote: true, quick: true });
     draw(); toast(T`Lanjutkan ${name} lawan AI level ${S.elo}!`, 3000); aiTurn();
   },
+});
+Review.init({
+  S, cells, grid: $("grid"), toast, sound: () => SoundFX.move(), arrow: Learn.arrow,
+  /* Papan pada posisi sesudah langkah-langkah ini. step = maju satu langkah: bidaknya digeser. */
+  show(moves, step) {
+    S.game = new E.Game(); S.hist = []; deselect();
+    for (const u of moves) play(S.game.parse(u), { remote: true, quick: true });
+    draw(); const h = S.hist[S.hist.length - 1]; if (step && h) slide(h.from, h.to);
+  },
+  names: () => ({ w: nameOf(1), b: nameOf(-1) }),
+  done() { draw(); drawAgain(); open("dOver"); if (net) sync(); },
 });
 let opening = null;   // room dari tautan yang sedang dibuka
 async function onReady(go) {   // baru punya akun: lanjutkan yang tadi mau dilakukan
