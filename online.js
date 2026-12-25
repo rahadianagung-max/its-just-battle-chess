@@ -1,6 +1,6 @@
 /* ==========================================================================
    chess/online.js — sambungan room online (Supabase, tanpa library).
-   - Semua data lewat fungsi SQL chess_* (supabase/migrations/23_… sampai 25_…).
+   - Semua data lewat fungsi SQL chess_* (supabase/migrations/23_… sampai 28_…).
    - Realtime Broadcast hanya dipakai sebagai "colekan": isinya tidak dipercaya,
      penerima selalu mengambil keadaan resmi dari server. Kalau Realtime mati,
      permainan tetap jalan lewat polling.
@@ -74,6 +74,10 @@
         catch (e) { if (e.server) throw e; await wait(Math.min(5000, 700 * 2 ** n)); }
       }
     }
+    // Chat tidak ikut antrean langkah: pesan yang lambat tidak boleh menahan partai.
+    _chat(fn, args) { return rpc(fn, Object.assign({ p_code: this.code, p_token: this.token }, args)); }
+    chat(after) { return this._chat("chess_chat", { p_after: after }); }
+    async say(text, key, after) { const l = await this._chat("chess_say", { p_text: text, p_key: key, p_after: after }); this._ping(); return l; }
     async act(action) { const s = await this._run("chess_act", { p_action: action }); this._ping(); return s; }
 
     // ── Realtime Broadcast (protokol Phoenix) ───────────────────────────────

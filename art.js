@@ -66,6 +66,10 @@ const SoundFX = {
     select() {
         this.playTone(520, 'sine', 0.06, 0.08, 620);
     },
+    note() {   // pesan chat masuk
+        this.playTone(880, 'sine', 0.09, 0.1);
+        setTimeout(() => this.playTone(1175, 'sine', 0.12, 0.1), 90);
+    },
     check() {
         this.playTone(440, 'sawtooth', 0.15, 0.12, 660);
         setTimeout(() => this.playTone(660, 'sawtooth', 0.2, 0.12, 880), 120);

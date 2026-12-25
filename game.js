@@ -6,7 +6,7 @@
    ========================================================================== */
 (function () {
 "use strict";
-const E = window.ChessEngine, { pieceSVG, SoundFX, battle } = window.ChessArt, Net = window.ChessNet, Rank = window.ChessRank, Learn = window.ChessLearn, Duel = window.ChessDuel, Tour = window.ChessTour;
+const E = window.ChessEngine, { pieceSVG, SoundFX, battle } = window.ChessArt, Net = window.ChessNet, Rank = window.ChessRank, Learn = window.ChessLearn, Duel = window.ChessDuel, Tour = window.ChessTour, Chat = window.ChessChat;
 const $ = id => document.getElementById(id);
 const LS = {
   get(k, d) { try { const v = JSON.parse(localStorage.getItem("chibi_chess_" + k)); return v == null ? d : v; } catch (e) { return d; } },
@@ -384,14 +384,14 @@ function enter(st, token) {
   dropRoom();
   if (token) { saveSeat(st.code, token); LS.set("last_room", st.code); }
   net = { code: st.code, token, st, gameNo: -1, pending: false, link: true };
-  net.room = new Net.Room(st.code, token, s => { if (net && net.code === s.code) { net.st = s; sync(); } }, (up, err) => {
+  net.room = new Net.Room(st.code, token, s => { if (net && net.code === s.code) { net.st = s; Chat.update(net); sync(); } }, (up, err) => {
     if (!net) return;
     if (err) { const waiting = net.st.status === "waiting"; toast(err.message, 4000); forget(); if (waiting || !S.over) openMenu("home"); return; }
     net.link = up; drawStatus();
   });
-  setUrl(st.code); sync();
+  setUrl(st.code); Chat.update(net); sync();
 }
-function dropRoom() { if (net) { net.room.stop(); net = null; } }
+function dropRoom() { if (net) { net.room.stop(); net = null; Chat.update(null); } }
 function forget() {   // tinggalkan room sepenuhnya
   if (net) { saveSeat(net.code, null); if (LS.get("last_room") === net.code) LS.set("last_room", ""); }
   dropRoom(); setUrl(null);
@@ -670,6 +670,7 @@ let who = Rank.token;
 Rank.init({ toast, ask, copy, onAccount: () => { drawAccount(); if (who !== Rank.token) { who = Rank.token; Duel.account(); } }, onReady, rival: challenge });
 const openSeat = (code, token) => { saveSeat(code, token); ["dRank", "dFriends", "dOver"].forEach(close); return openRoom(code); };
 const busy = () => S.started && !S.over || view === "join" && $("dMenu").open;
+Chat.init({ toast, sound: () => SoundFX.note(), foeBar: () => $(S.flip === (S.me === 1) ? "plBot" : "plTop") });
 Tour.init({ toast, ask, copy, menu: openMenu, time: timeName, sound: () => SoundFX.check(), busy, playing: () => net && !S.over, open: openSeat });
 Duel.init({
   toast, ask, enter, leave: mayLeave, menu: openMenu, rival: challenge, time: timeName, sound: () => SoundFX.check(),
