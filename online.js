@@ -58,6 +58,7 @@
 
     refresh() {
       if (!this.live) return;
+      if (document.hidden && w.ChessPush && w.ChessPush.on) return;   // jangan terlihat hadir: biar server mengirim notifikasi
       if (this.busy) { this.again = true; return; }
       this._run("chess_state").catch(e => { if (e.server && this.live) this.onLink(false, e); }).then(() => { if (this.again) { this.again = false; this.refresh(); } });
     }

@@ -7,6 +7,7 @@ HTML/CSS/JS statis, tanpa proses build. Framework Preset di Vercel: **Other**.
 - `index.html` halaman dan gaya · `game.js` alur game · `engine.js` aturan catur · `ai.js` lawan AI
 - `openings.js` isi pelajaran opening · `learn.js` mode belajar dan latihan
 - `pwa.js` pasang sebagai aplikasi (tautan langsung: `/pasang`) · `sw.js` cadangan offline · `manifest.webmanifest`. Berkas baru yang dimuat halaman harus ditambahkan ke `FILES` di `sw.js`
+- `push.js` notifikasi HP: trigger database (migration 30) → Edge Function `supabase/functions/chess-push` → HP. Kunci pengirimnya dibuat sekali oleh Edge Function lewat `{"setup": true}`
 - `lang.js` + `en.js` bahasa Inggris (`/en`). Teks Indonesia di kode adalah kuncinya: tulis `T("Teks")` atau ``T`Teks ${isi}` ``, lalu tambahkan terjemahannya di `en.js`; `tests/lang.test.js` menandai yang terlewat
 - `duel.js` tantangan antar pemain terdaftar (daftar pemain, terima/tolak, kabar)
 - `tour.js` turnamen: daftar, buat, bagan/klasemen (bagan dihitung server, migration 27)
@@ -15,6 +16,6 @@ HTML/CSS/JS statis, tanpa proses build. Framework Preset di Vercel: **Other**.
 - Bermain wajib punya akun: Google (Supabase Auth) atau nama + email. Alamat situs harus ada di Supabase → Authentication → URL Configuration → Redirect URLs.
 - `supabase/migrations/` tabel dan fungsi database (sudah terpasang di Supabase)
 
-Uji: `node tests/chess-engine.test.js` , `node tests/openings.test.js`, dan `node tests/lang.test.js`
+Uji: `node tests/chess-engine.test.js` , `node tests/openings.test.js`, `node tests/lang.test.js`, dan `node tests/push.test.mjs`
 
 Bidak: set Cburnett karya Colin M.L. Burnett (lisensi di `art.js`).
