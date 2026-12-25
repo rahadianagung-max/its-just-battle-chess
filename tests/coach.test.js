@@ -1,4 +1,4 @@
-/* Penilaian dan penjelasan ulasan partai. Jalankan: node tests/coach.test.js */
+/* Penilaian dan penjelasan game review. Jalankan: node tests/coach.test.js */
 "use strict";
 const assert = require("assert"); global.window = global.window || {}; global.LANG = "id"; require("../lang.js"); global.T = global.T || window.T;
 const E = require("../engine.js"), C = require("../coach.js"), LIST = require("../openings.js");
