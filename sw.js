@@ -20,5 +20,9 @@ self.addEventListener("fetch", e => {
     if (r.ok) { const copy = r.clone(); e.waitUntil(caches.open(CACHE).then(c => c.put(key, copy))); }
     return r;
   });
-  e.respondWith(font ? caches.match(key).then(r => r || net()) : net().catch(() => caches.match(key).then(r => r || Response.error())));
+  if (font) return e.respondWith(caches.match(key).then(r => r || net()));
+  // Ditolak server (403 pemeriksaan bot, 429, 5xx) diperlakukan seperti sinyal putus. Dua yang tetap diteruskan apa adanya:
+  // pengalihan (status 0) dan 403 untuk halaman, karena halaman pemeriksaan harus tampil supaya bisa dilewati.
+  const refused = r => r.status >= 400 && !(r.status === 403 && e.request.mode === "navigate");
+  e.respondWith(net().then(r => refused(r) ? caches.match(key).then(c => c || r) : r, () => caches.match(key).then(c => c || Response.error())));
 });
