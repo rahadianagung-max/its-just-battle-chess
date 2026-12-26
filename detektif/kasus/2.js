@@ -44,13 +44,20 @@ temuan:{
  stiker:'Di sol sandal biru ada bekas stiker "Panitia Peduli RW".',
  kunci:'Pemegang kunci posko: Pak Gunawan (ketua panitia), Pak Darmo (pemasok), Yudi (dokumentasi).',
  nota:'Tanda terima di posko: pesan 50 pasang sandal, Rp15.000.000. Diterima: kiri 100, kanan 0.',
- pasangan:'Di meja posko, tiap pasang sandal kirinya biru baru dan kanannya bekas.'
+ pasangan:'Di meja posko, tiap pasang sandal kirinya biru baru dan kanannya bekas.',
+ sinkron:'Uji suara azan: jam CCTV masjid 12 menit lebih cepat dari jam internet.',
+ sidik:'Uji sidik jari di sandal biru: cocok dengan Pak Darmo.'
 },
+jenis:{Lab:['sinkron','sidik'],Benda:['baru','stiker','pasangan','jaket'],Dokumen:['cctvjam','sosok','cctvbubar','qris','omzet','live','konten','bolong','penuh','acara','kunci','nota']},
 pola:[ // b: daftar pasangan bukti yang sah, tiap pasangan [kelompok A, kelompok B]
- {t:'Sandal diambil jam...',jam:1,j:1162,b:[[['jadwal'],['cctvjam']],[['bubar'],['cctvbubar']]]},
- {t:'Pelakunya...',o:['Yudi, kreator konten','Pak Gunawan, calon ketua RW','Pak Darmo, penjual sandal','Pak Takmir'],j:1,b:[[['bolong'],['kursi','klaim']]]},
- {t:'Ia melakukannya untuk...',o:['Menaikkan penjualan sandal','Bahan konten tukar sandal','Menjatuhkan nama calon lain','Menutupi kiriman sandal yang salah'],j:3,b:[[['nota'],['pasangan','baru']]]}
+ {t:'Sandal diambil jam...',jam:1,j:1162,b:[[['jadwal'],['cctvjam']],[['bubar'],['cctvbubar']],[['sinkron'],['sosok']]],cara:'Cari satu kejadian yang tercatat di dua jam berbeda. Hitung selisihnya, lalu koreksi jam sosok di CCTV.'},
+ {t:'Pelakunya...',o:['Yudi, kreator konten','Pak Gunawan, calon ketua RW','Pak Darmo, penjual sandal','Pak Takmir'],j:1,b:[[['bolong'],['kursi','klaim']]],cara:'Pakai jam yang sudah dikoreksi. Siapa yang tidak ada di tempat yang ia akui pada jam itu?'},
+ {t:'Ia melakukannya untuk...',o:['Menaikkan penjualan sandal','Bahan konten tukar sandal','Menjatuhkan nama calon lain','Menutupi kiriman sandal yang salah'],j:3,b:[[['nota'],['pasangan','baru']]],cara:'Cari apa yang salah sejak awal, lalu bukti bahwa seseorang menutupinya.'}
 ],
+uji:{
+ azan:{alat:'audio',jenis:'gelombang',jawab:12,syarat:S=>S.temuan.includes('cctvjam'),belum:'Belum ada rekaman yang perlu diselaraskan. Periksa rekaman CCTV di berkas, terutama bagian yang ada suaranya.',judul:'Penyelarasan suara azan',ket:'Azannya sama, jamnya berbeda. Mundurkan jam CCTV sampai kedua gelombang suara jatuh di waktu yang sama.',hasil:'sinkron',teknik:'penyelarasan gelombang dengan radio kaset mertua',cap:'Selisih terukur',arti:'Semua jam di rekaman CCTV harus dikurangi 12 menit.',batas:'Uji ini mengoreksi jam. Siapa sosok di rekaman itu, belum terjawab.'},
+ sandal:{alat:'mikroskop',jenis:'sidik',calon:[['Yudi',21],['Pak Gunawan',35],['Pak Darmo',48],['Pak Takmir',63]],jawab:2,syarat:S=>S.sampel.includes('sandal'),belum:'Mikroskopnya siap, sidik jarinya belum ada. Sisir teras masjid dengan senter UV.',judul:'Sidik jari di sandal biru',ket:'Pembandingnya sidik jari di kartu alibi yang dilaminating Pak Takmir. Geser garis tengahnya: kalau cocok, garis kiri dan kanan selalu bersambung.',hasil:'sidik',teknik:'mikroskop pembanding hadiah ulang tahun',cap:'Cocok',arti:'Pak Darmo pernah memegang sandal biru itu.',batas:'Sidik jari tidak punya jam. Bisa malam itu, bisa juga waktu barangnya datang.'}
+},
 feed:S=>[
  {id:'takmir',kasus:1,n:'Takmir Masjid Al-Ikhlas',a:'@takmir.alikhlas',w:'#2f6b4f',t:'Dicari pelaku yang menukar 14 pasang sandal jamaah dengan sandal kiri semua. Ini bukan maling, ini pesan. Honor Rp2.000.000, patungan 14 korban yang pulangnya pincang.',m:'9.204 suka, trending nomor 3',b:'Ambil kasus ini'},
  {id:'cuan',n:'Coach Cuan',a:'@coachcuan.asli.real',w:'#8a6d00',t:'Banyak yang tanya kenapa saya pindah akun. Itu REBRANDING. Webinar "Detektif Autopilot" tinggal Rp250.000, harga normal Rp249.000.',m:'13 rb suka, akun tanpa foto makin kompak',b:'Ikut webinar, Rp250.000'},
@@ -66,9 +73,11 @@ dok:{
  wa:['Grup WA masjid',G=>`<p class="ket">Grup "Info Al-Ikhlas (JANGAN JUALAN)".</p>`+G.chat([['<b>Admin</b> [foto kultum] Alhamdulillah ramai. Itu saf depan bolong satu, ketiga dari kiri. Ayo yang belakang maju.<small>19.25</small>',0,'bolong'],['<b>Bu Tuti</b> Saya di saf perempuan, Min. Sekalian, yang mau pesan risol japri ya.<small>19.29</small>',0,'Nama grupnya jelas. Bu Tuti lebih jelas.'],['<b>Admin</b> [foto kultum] Nah, gitu dong, saf depan penuh.<small>19.33</small>',0,'penuh'],['<b>Pak Hasan</b> SANDAL SAYA KIRI SEMUA<small>19.41</small>',0,'Capslock-nya bisa dimengerti.'],['<b>Mas Eko</b> Saya juga. Ini tanda akhir zaman atau tanda diskon?<small>19.42</small>',0,'Dua-duanya biasanya diumumkan mendadak.'],['<b>Yudi</b> Info panitia: besok jam 8 pagi ada pembagian sandal gratis di posko. Ada wartawan, mohon berpakaian rapi.<small>19.47</small>',0,'acara']])]
 },
 lokasi:{
- masjid:{nama:'Teras Masjid Al-Ikhlas',ket:'Tempat kejadian. Sandal kirinya masih di sana',img:'img/masjid.jpg',alt:'Teras masjid kampung pada malam hari dengan sebaris sandal',tugas:'Periksa tempat kejadian dan orang-orangnya.',
+ masjid:{nama:'Teras Masjid Al-Ikhlas',ket:'Tempat kejadian. Sandal kirinya masih di sana',img:'img/masjid.jpg',alt:'Teras masjid kampung pada malam hari dengan sebaris sandal',tugas:'Periksa tempat kejadian dan orang-orangnya. Senter UV bisa membantu.',
+  uv:[['sidik',40,79,'Sidik jari di tali sandal biru. Kamu mengangkatnya pakai selotip bening. Uji di lab.',{sampel:'sandal'}],['tapak',62,90,'Jejak kucing masjid. Alibinya kuat, ia tidak memakai sandal.'],['noda',11,46,'Cuma debu di rak. Berpendar karena sudah lama tidak ada yang mengelap.']],
  zona:[['sandal','Barisan sandal di teras',8.6,73.5,70,12.5],['rak','Rak sandal',3.4,22,14.3,48],['kamera','Kamera CCTV',10.8,0,5,9],['takmir','Pak Takmir',51,12.5,8.8,47],['darmo','Pak Darmo dan lapaknya',75,31,24.5,40]]},
  posko:{buka:S=>S.temuan.includes('stiker'),nama:'Posko Peduli RW',ket:'Tempat asal stiker di sol sandal',img:'img/posko.jpg',alt:'Posko RW berisi meja penuh sandal bantuan',tugas:'Posko sedang kosong. Lihat-lihat sebelum ada yang datang.',
+  uv:[['sidik',89.5,62,'Sidik jari di kalkulator. Tombol nol paling sering ditekan.'],['noda',20,75,'Tepung beras di karung. Karung ini punya dua pekerjaan.']],
  zona:[['meja','Meja sandal bantuan',19.8,43,53,17],['nota','Kertas di papan jepit',77.5,51,14,8.5],['hitung','Kalkulator',85.5,59.5,8,5.5],['kardus','Kardus',0,50,14,49],['karung','Karung putih',14.2,62,13,32],['bendera','Bendera',25,10,27.5,24],['kunci','Papan tulis',56,14,17.5,20]]}
 },
 bensin:S=>['jujur','waktu'].includes(S.arsip[1]?.akhir)?0:20000,
