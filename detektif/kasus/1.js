@@ -39,13 +39,20 @@ temuan:{
  helm:'Motor Bowo membawa dua helm.',
  kaus:'Di bagasi motor ada kaus basah keringat.',
  warkop:'Kata pemilik warkop, Bowo ganti kemeja di sana tiap malam.',
- perempuan:'Kata pemilik warkop, Bowo sering datang bersama perempuan yang berbeda.'
+ perempuan:'Kata pemilik warkop, Bowo sering datang bersama perempuan yang berbeda.',
+ bayang:'Uji bayangan cangkir: matahari di foto lembur itu posisinya sekitar jam 10.30 pagi.',
+ aroma:'Uji kromatografi jaket: melati, vanila, minyak angin, dan bensin. Semuanya tipis.'
 },
+jenis:{Lab:['bayang','aroma'],Benda:['langit','kalender','jaket','helm','kaus'],Dokumen:['gaji','kirim','setoran','kembalian','merah','cuci','sari']},
 pola:[ // b: daftar pasangan bukti yang sah, tiap pasangan [kelompok A, kelompok B]
- {t:'Foto "lembur" itu...',o:['Asli, diambil malam itu','Foto kantor milik orang lain','Foto lama yang dikirim ulang','Buatan AI'],j:2,b:[[['langit'],['kalender']]]},
- {t:'Mbak Sari itu...',o:['Penumpang Bowo','Selingkuhan Bowo','Pelanggan laundry Bowo','Penagih pinjol','Rekan sekantor'],j:0,b:[[['sari','kembalian'],['helm','parfum','perempuan','jaket','setoran']]]},
- {t:'Yang disembunyikan Bowo...',o:['Masih ngantor, malamnya nyambi ojol','Punya istri kedua sejak Oktober','Tidak ngantor lagi, narik ojol sejak September','Tidak ngantor lagi, narik ojol sejak November','Kecanduan judi online'],j:2,b:[[['gaji'],['setoran']]]}
+ {t:'Foto "lembur" itu...',o:['Asli, diambil malam itu','Foto kantor milik orang lain','Foto lama yang dikirim ulang','Buatan AI'],j:2,b:[[['langit','bayang'],['kalender']]],cara:'Cari dua tanda waktu di dalam foto, satu soal jam dan satu soal bulan. Bandingkan dengan jam kirimnya.'},
+ {t:'Mbak Sari itu...',o:['Penumpang Bowo','Selingkuhan Bowo','Pelanggan laundry Bowo','Penagih pinjol','Rekan sekantor'],j:0,b:[[['sari','kembalian'],['helm','parfum','perempuan','jaket','setoran','aroma']]],cara:'Cari satu bukti cara mereka berdua berurusan, lalu satu jejak pada Bowo atau motornya yang menjelaskannya.'},
+ {t:'Yang disembunyikan Bowo...',o:['Masih ngantor, malamnya nyambi ojol','Punya istri kedua sejak Oktober','Tidak ngantor lagi, narik ojol sejak September','Tidak ngantor lagi, narik ojol sejak November','Kecanduan judi online'],j:2,b:[[['gaji'],['setoran']]],cara:'Cari dua titik waktu di rekeningnya: kapan sesuatu berhenti, dan kapan yang lain mulai.'}
 ],
+uji:{
+ bayangan:{alat:'cahaya',jenis:'bayangan',foto:'img/foto-lembur.jpg',jawab:630,syarat:S=>S.temuan.includes('langit'),belum:'Belum ada foto yang perlu diukur. Di berkas Bu Rini ada foto lembur. Catat dulu bagian yang mencurigakan.',judul:'Analisis bayangan cangkir',ket:'Bayangan di foto menunjukkan posisi matahari. Geser jamnya sampai bayangan simulasi menutup bayangan aslinya.',hasil:'bayang',teknik:'fotogrametri, busur derajat, dan satu cangkir',cap:'Waktu terukur',arti:'Foto itu diambil pagi hari, bukan jam 21.04 seperti waktu kirimnya.',batas:'Bayangan menunjukkan jam, bukan tanggal. Untuk tahu kapan fotonya diambil, kamu butuh penanda waktu lain.'},
+ jaket:{alat:'kromatograf',jenis:'spektrum',jawab:['melati','vanila','angin','bensin'],zat:{melati:['Melati',[[18,.7,2],[41,.35,2.5]]],vanila:['Vanila',[[27,.5,2],[63,.8,2.2]]],sambal:['Sambal bawang',[[24,.7,2],[58,.5,2.5]]],angin:['Minyak angin',[[12,.9,1.6],[35,.55,2]]],bensin:['Bensin',[[52,.6,3],[74,.9,3]]],deterjen:['Deterjen',[[47,.6,2.2],[90,.7,2]]]},syarat:S=>S.sampel.includes('jaket'),belum:'Penanak nasinya siap, sampelnya belum ada. Sisir warkop dengan senter UV, mulai dari barang yang menempel di badan Bowo.',judul:'Kromatografi jaket oranye',ket:'Tiap zat punya puncak sendiri. Nyalakan zat pembanding sampai garis biru mengikuti bentuk sampel.',hasil:'aroma',teknik:'kromatografi gas dengan penanak nasi',arti:'Beberapa orang dengan parfum berbeda pernah duduk tepat di belakangnya, masing-masing sebentar.',batas:'Uji ini tidak memberi tahu siapa mereka, atau kenapa mereka sedekat itu.'}
+},
 feed:()=>[
  {id:'cuan',n:'Coach Cuan',a:'@coachcuan.asli.real',w:'#8a6d00',t:'Detektif pemula WAJIB tahu: ada metode dapat 100 klien/hari tanpa kerja. Kelas sisa 1 kursi (sejak 2021). Cuma Rp250.000!',m:'12 rb suka, 11,9 rb di antaranya akun tanpa foto',b:'Ikut kelas, Rp250.000'},
  {id:'rini',kasus:1,n:'Rini Sambal Bawang',a:'@rini.sambalbawang',w:'#b3322a',t:'Ada yang kenal detektif murah? Suamiku tiap malam bilang lembur dan kirim foto kantor. Tapi pulangnya bau knalpot dan ada chat dari "Mbak Sari". Aku bayar Rp1.500.000, uang hasil jualan sambal. Tolong jangan disuruh sabar.',m:'4.821 balasan, 4.700 di antaranya "cerai aja kak"',b:'Ambil kasus ini'},
@@ -59,7 +66,8 @@ dok:{
  sari:['Chat Mbak Sari',G=>`<p class="ket">Difoto dari HP Bowo. Selasa, 10 November 2026.</p>`+G.chat([['Mas, udah di depan? Aku pakai baju merah ya.',0,'merah'],['Siap Kak, saya di lobi.',1,'sari'],['Jangan lupa punyaku yang kemarin ya Mas, biar aman.',0,'cuci'],['Aman Kak, sudah saya cuci.',1,'cuci'],['Enak banget tadi, nggak kerasa tau-tau sampai. Nanti aku kasih bintang lima.',0,'sari']])],
  klien:['Cerita klien',G=>`<p class="ket">Catatan wawancara Bu Rini.</p>`+G.baris([['"Mas Bowo itu staf administrasi. Duduk seharian di ruangan AC."','kantor'],['"Tapi tangannya belang sampai pergelangan, dan bajunya bau knalpot."','belang'],['"Bau parfumnya juga ganti-ganti. Senin melati, Selasa vanila, Rabu minyak angin."','parfum'],['"Kata tetangga itu pelet. Kata sepupu saya itu jin."','Dua ahli, dua pendapat. Dua-duanya minta mahar.'],['"Dia suka mampir di warkop dekat stasiun, katanya menunggu macet reda."','Lokasi warkop tercatat. Kamu bisa ke sana naik motor.']])]
 },
-lokasi:{warkop:{nama:'Warkop dekat stasiun',ket:'Bu Rini bilang Bowo suka mampir di sana',img:'img/warkop.jpg',alt:'Warung kopi pinggir jalan pada malam hujan',tugas:'Amati warkop ini dan orang-orangnya.',
+lokasi:{warkop:{nama:'Warkop dekat stasiun',ket:'Bu Rini bilang Bowo suka mampir di sana',img:'img/warkop.jpg',alt:'Warung kopi pinggir jalan pada malam hujan',tugas:'Amati warkop ini, lalu nyalakan senter UV untuk mencari jejak.',
+uv:[['noda',10,57,'Noda berpendar di jaket oranye. Sampelnya masuk kantong plastik, bekas bungkus kerupuk. Uji di lab.',{sampel:'jaket'}],['sidik',72,50,'Sidik jari di meja warkop. Ratusan, dan semuanya berminyak gorengan.'],['noda',60,72,'Noda kopi berbentuk pulau. Indah, tapi bukan barang bukti.']],
 zona:[
  ['jaket','Jaket di setang',5.8,44,8,25],['helm','Helm di motor',14.2,54,9,26],['kaus','Bagasi motor',24,33,15,28],
  ['bowo','Pria di bangku',44.5,29.5,17.5,38],['bapak','Pemilik warkop',74,14,12,36],['stoples','Stoples camilan',58.5,37,15,13],['jalan','Jalan sepi',3,8,28,26]]}},

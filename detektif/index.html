@@ -15,7 +15,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://banta.web.id/detektif">
 <title>Detektif Pesangon</title>
-<meta name="claude:search" content="Game detektif satir Indonesia yang dimainkan layar miring. Pemain korban PHK membuka kantor detektif di garasi, mencari klien di media sosial parodi, memeriksa foto, CCTV, mutasi rekening dan chat, mendatangi lokasi, lalu menuduh dengan dua bukti yang saling menguatkan. Ada tiga kasus yang bersambung. Adegannya realistis seperti film kriminal. Mirip point and click atau game berkas kasus.">
+<meta name="claude:search" content="Game detektif satir Indonesia yang dimainkan layar miring. Pemain korban PHK membuka kantor detektif di garasi, mencari klien di media sosial parodi, memeriksa foto, CCTV, mutasi rekening dan chat, menyisir lokasi dengan senter UV, menguji sampel di lab forensik darurat (sidik jari, kromatografi, analisis bayangan), lalu membuktikan hipotesis dengan dua bukti yang saling mengunci. Ada tiga kasus yang bersambung. Adegannya realistis seperti film kriminal. Mirip point and click atau game berkas kasus.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -111,6 +111,24 @@ input[type=text]{width:100%;min-height:44px;font-size:16px;padding:8px 12px;bord
 .dialog p.kata{font-size:19px;line-height:1.4;margin:2px 0 14px}
 .dialog .ops{background:rgba(255,255,255,.5)}.dialog .ops:hover{background:var(--kertas)}.dialog .ops small{display:block;font-size:14px;color:var(--redup)}
 
+.slot em{display:block;font-style:normal;font-size:12px;font-weight:700;letter-spacing:.3px;opacity:.75}
+.kartu small.no{display:block;font-size:12px;font-weight:700;letter-spacing:.6px;color:#8f1810}.cara{font-size:14px;line-height:1.3;margin:8px 0 0;padding:7px 9px;background:#e3eceb;border-left:4px solid #2d6f7a}
+.jns{font-size:12px;font-weight:700;padding:1px 7px;border-radius:3px;background:#2d6f7a;color:#fff;margin-right:6px;white-space:nowrap}.jns.Saksi{background:#7b6a4d}.jns.Dokumen{background:#4d5a7b}.jns.Benda{background:#8a4b22}
+
+/* senter uv */
+#uv,#uv div{position:absolute;inset:0}#uv{cursor:none;touch-action:none;--x:50%;--y:50%;background:radial-gradient(circle min(24cqw,220px) at var(--x) var(--y),rgba(120,50,255,.34),rgba(70,15,190,.42) 55%,rgba(6,2,26,.9) 100%)}
+#uv div{pointer-events:none;-webkit-mask-image:radial-gradient(circle min(22cqw,200px) at var(--x) var(--y),#000 45%,transparent);mask-image:radial-gradient(circle min(22cqw,200px) at var(--x) var(--y),#000 45%,transparent)}
+#uv svg{position:absolute;width:7%;aspect-ratio:1;transform:translate(-50%,-50%);filter:drop-shadow(0 0 7px #6dffcf);overflow:visible}
+
+/* lab */
+.kotak:has(.meja),.kotak:has(.lapor){background:#0d2228;color:#e2f1f1}.kotak:has(.meja) .tutup:hover,.kotak:has(.lapor) .tutup:hover{background:rgba(255,255,255,.12)}
+.meja{flex:1;display:grid;grid-template-columns:minmax(0,1.7fr) minmax(210px,1fr);gap:16px;padding:4px 20px 18px;overflow:auto;align-items:start}
+.meja canvas{width:100%;display:block;border-radius:4px;box-shadow:0 0 0 1px #2d6f7a,0 0 34px rgba(60,200,220,.16)}
+.kendali{display:flex;flex-direction:column;gap:12px;font-size:15px}.kendali label{display:block;font-weight:600}.kendali input{width:100%;height:44px;accent-color:#5fe6ff;margin:0}.baca{float:right;font:400 22px/1.1 Anton,Impact,sans-serif;color:#ffb03a}.info{color:#a9cdd2}.pesan{color:#ffb8a8;font-weight:600}
+.zat{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0}.zat button{min-height:44px;padding:6px 10px;border-radius:4px;background:#1c3d45;font-weight:600;line-height:1.2}.zat button[aria-pressed=true]{background:#5fe6ff;color:#06222a}
+.lapor h3{font-size:14px;color:#7fd3e0;margin:12px 0 2px}.lapor .ket{color:#a9cdd2}.lapor .btn{margin-top:16px}.cap{display:inline-block;margin-top:10px;padding:4px 14px;border:3px solid currentColor;border-radius:4px;font:400 20px/1.2 Anton,Impact,sans-serif;color:#5affbe;transform:rotate(-2deg)}
+.lapor .hu{display:grid;grid-template-columns:128px minmax(0,1fr);gap:6px 16px;padding:12px 0;border-top:1px solid #2b4a52;align-items:start}.lapor .hu .cap{margin:0;text-align:center;font-size:17px;padding:4px 6px}.cap.gugur{color:#ff8371}.cap.kurang{color:#ffc65c}
+
 /* hasil */
 .hasil{display:grid;grid-template-columns:1.15fr 1fr;gap:22px}
 .hasil h2{font-size:clamp(28px,4.4cqw,46px)}
@@ -122,13 +140,13 @@ input[type=text]{width:100%;min-height:44px;font-size:16px;padding:8px 12px;bord
  .kotak{height:100%}#panel{padding-top:6px;padding-bottom:6px}.kepala{padding:2px 8px 2px 16px}.kepala h2{font-size:20px}
  #mulai h1{font-size:clamp(38px,8cqw,64px)}#mulai .judul p{font-size:15px;line-height:1.35}#mulai form{padding:12px 16px;gap:8px;justify-content:flex-start}
  .gabus{padding:14px 14px}.kartu{padding:11px}.kaki{padding:6px 14px}.kaki p{font-size:14px;line-height:1.25}
- .berkas{grid-template-columns:128px minmax(0,1fr) 190px}.dialog p.kata{font-size:17px;margin-bottom:10px}#tugas{font-size:14px;padding:5px 11px;max-width:66%;bottom:6px}
+ .meja{grid-template-columns:minmax(0,1.35fr) minmax(210px,1fr);padding:2px 14px 10px}.kendali{gap:7px;font-size:14px}.berkas{grid-template-columns:128px minmax(0,1fr) 190px}.dialog p.kata{font-size:17px;margin-bottom:10px}#tugas{font-size:14px;padding:5px 11px;max-width:66%;bottom:6px}
 }
 @container (max-width:719px){
  #mulai{grid-template-columns:1fr;grid-template-rows:minmax(150px,1fr) auto;background:linear-gradient(rgba(6,11,13,.2),rgba(6,11,13,.75) 40%)}
  #mulai .judul{padding:0 18px 14px}
  .berkas{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr) minmax(90px,28%)}.tab{flex-direction:row;padding:0 12px;overflow-x:auto}.tab button{flex:none;border-radius:4px 4px 0 0}.catat{padding-top:10px}
- .simpul,.hasil{grid-template-columns:1fr}
+ .simpul,.hasil,.meja{grid-template-columns:1fr}
  #hud{flex-wrap:wrap}#hud .kantor{flex-basis:100%}.titik b{font-size:13px;padding:3px 7px}#hud .meter{display:none}#tugas{max-width:calc(100% - 28px)}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -158,6 +176,7 @@ input[type=text]{width:100%;min-height:44px;font-size:16px;padding:8px 12px;bord
  <div id="kabar" role="status" aria-live="polite"></div>
 </div>
 <script>window.KASUS={}</script>
+<script src="lab.js"></script>
 <script src="kasus/1.js"></script>
 <script src="kasus/2.js"></script>
 <script src="kasus/3.js"></script>
@@ -166,8 +185,8 @@ input[type=text]{width:100%;min-height:44px;font-size:16px;padding:8px 12px;bord
 const $=s=>document.querySelector(s), app=$('#app');
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rp=n=>(n<0?'−':'')+'Rp'+Math.abs(n).toLocaleString('id-ID');
-const BARU=()=>({v:1,layar:'mulai',g:'pria',nama:'Mata Elang Investigasi',uang:12000000,pop:3,int:50,temuan:[],kasus:0,tipu:0,gratis:0,papan:[{},{},{}],coba:3,warkop:0,tanya:0,bersih:0,bantu:0,akurat:1,akhir:'',no:1,arsip:{},awal:{uang:12000000,pop:3,int:50}});
-let S=BARU(), dokumen='', bacaan=0, jam;
+const BARU=()=>({v:1,layar:'mulai',g:'pria',nama:'Mata Elang Investigasi',uang:12000000,pop:3,int:50,temuan:[],kasus:0,tipu:0,gratis:0,papan:[{},{},{}],coba:3,warkop:0,tanya:0,bersih:0,bantu:0,sampel:[],akurat:1,akhir:'',no:1,arsip:{},awal:{uang:12000000,pop:3,int:50}});
+let S=BARU(), dokumen='', bacaan=0, uv=0, jam;
 
 /* ---------- kasus aktif ---------- */
 const K=()=>KASUS[S.no], T=id=>K().temuan[id], KUNCI=()=>[...new Set(K().pola.flatMap(p=>p.b.flat(2)))], DAPAT=()=>KUNCI().filter(x=>S.temuan.includes(x)).length;
@@ -175,7 +194,7 @@ const pas=()=>S.g==='pria'?{n:'Istrimu',s:'istri'}:{n:'Suamimu',s:'suami'};
 const HUB=()=>[
  ['laptop','Laptop',37,43.5,11.5,12.5],['papan','Papan bukti',47,10,25.5,22],['berkas','Berkas kasus',71,85,24,14.5],
  ['motor','Motor',12.5,35,15.5,45],['pasangan',pas().n,82.2,16.5,9.8,42],
- ['jemur','',21,3,26,23],['kerupuk','',64.6,44,4.6,12],['galon','',27.5,49,8.7,18],['anak','',78,60,15.5,24]];
+ ['lab','Lab',59.8,60,8.3,22],['jemur','',21,3,26,23],['kerupuk','',64.6,44,4.6,12],['galon','',27.5,49,8.7,18],['anak','',78,60,15.5,24]];
 
 /* ---------- alat ---------- */
 const simpan=()=>{try{localStorage.setItem('detektif-pesangon',JSON.stringify(S))}catch(e){}};
@@ -191,22 +210,36 @@ function ukur(){
  const g=$('#gambar');g.style.width=iw+'px';g.style.height=ih+'px';g.style.left=(S.layar==='mulai'&&a<1.45?-(iw-W)*.55:(W-iw)/2)+'px';g.style.top=(H-ih)*(LOK()?.potong??.62)+'px';
 }
 const zona=(d,cls='')=>d.map(([id,l,x,y,w,h])=>`<button class="titik ${cls==='hub'&&id===tuju()?'panggil':''}" data-z="${id}" aria-label="${esc(l||id)}" style="left:${x}%;top:${y}%;width:${w}%;height:${h}%">${cls==='hub'&&l?`<b>${l}</b>`:''}</button>`).join('');
-const tuju=()=>S.kasus?K().tuju(S):'laptop', LOK=()=>K().lokasi[S.layar];
+const tuju=()=>S.kasus?K().tuju(S):'laptop', LOK=()=>S.layar==='lab'?LAB.lokasi:K().lokasi[S.layar];
 function gambar(){
  const w=LOK(), src=w?w.img:`img/garasi-${S.g}.jpg`, g=$('#gambar');
  let im=g.querySelector('img');if(!im){g.innerHTML='<img alt="">';im=g.firstChild}
  if(im.getAttribute('src')!==src)im.src=src;
  im.alt=w?w.alt:'Garasi rumah yang dijadikan kantor detektif';
  g.querySelectorAll('.titik').forEach(e=>e.remove());
- if(S.layar!=='mulai')g.insertAdjacentHTML('beforeend',w?zona(w.zona):zona(HUB(),'hub'));
+ g.querySelector('#uv')?.remove();if(!w||S.layar==='lab')uv=0;
+ if(uv)senter(g,w);
+ else if(S.layar!=='mulai')g.insertAdjacentHTML('beforeend',w?zona(w.zona):zona(HUB(),'hub'));
+ if(S.layar==='lab')g.querySelectorAll('.titik').forEach(b=>{const l=LAB.label[b.dataset.z];if(l)b.innerHTML=`<b>${l}</b>`});
  $('#mulai').hidden=S.layar!=='mulai';hud();ukur();
+}
+// senter UV: jejak hanya terlihat di dalam lingkaran cahaya, sentuh jejaknya untuk mengambil sampel
+const JEJAK={sidik:'<g fill="none" stroke="#a8ffe3" stroke-width="5" stroke-linecap="round"><path d="M50 52v12M38 62V50a12 12 0 0 1 24 0v18M27 58V49a23 23 0 0 1 46 0v14M17 50a33 33 0 0 1 66 0M27 72q4 12 12 18M50 78l4 14M73 74l-3 12"/></g>',noda:'<path fill="#a8ffe3" fill-opacity=".8" d="M20 45Q18 20 45 22T80 35 78 68 50 82 24 70ZM84 18a6 6 0 1 0 .1 0M12 80a5 5 0 1 0 .1 0"/>',tapak:'<g fill="#a8ffe3"><ellipse cx="50" cy="66" rx="21" ry="17"/><ellipse cx="21" cy="44" rx="8" ry="11"/><ellipse cx="40" cy="28" rx="8" ry="12"/><ellipse cx="62" cy="28" rx="8" ry="12"/><ellipse cx="80" cy="44" rx="8" ry="11"/></g>'};
+function senter(g,w){
+ g.insertAdjacentHTML('beforeend',`<div id="uv" role="application" aria-label="Senter UV. Geser untuk mencari jejak, sentuh jejak yang berpendar."><div>${(w.uv||[]).map(j=>`<svg viewBox="0 0 100 100" style="left:${j[1]}%;top:${j[2]}%">${JEJAK[j[0]]}</svg>`).join('')}</div></div>`);
+ const u=g.querySelector('#uv'),geser=e=>{u.style.setProperty('--x',e.offsetX+'px');u.style.setProperty('--y',e.offsetY+'px')};
+ u.onpointermove=u.onpointerdown=geser;
+ u.onclick=e=>{const X=e.offsetX/u.clientWidth*100,Y=e.offsetY/u.clientHeight*100,j=(w.uv||[]).find(j=>Math.abs(j[1]-X)<4.5&&Math.abs(j[2]-Y)<7.5);
+  if(!j){kabar('Tidak ada yang berpendar di titik ini.');return}
+  if(j[4]?.sampel&&!S.sampel.includes(j[4].sampel)){S.sampel.push(j[4].sampel);simpan()}
+  if(j[4]?.catat)catat(j[4].catat);else kabar(j[3])};
 }
 function hud(){
  const m=S.layar==='mulai';$('#hud').hidden=$('#tugas').hidden=m;if(m)return;
  const w=LOK();
- $('#hud').innerHTML=`<span class="kantor">${esc(S.nama)}</span><span class="st">Kas <b>${rp(S.uang)}</b></span><span class="st">Populer <b>${S.pop}</b><i class="meter"><i style="width:${S.pop}%"></i></i></span><span class="st">Integritas <b>${S.int}</b><i class="meter"><i style="width:${S.int}%"></i></i></span>${w?'<button id="pulang">Kembali ke garasi</button>':'<button id="penuh">Layar penuh</button>'}`;
- $('#tugas').textContent=w?w.tugas
-  :{laptop:'Kas terus berkurang. Buka laptop dan cari klien.',bebas:'Kumpulkan catatan, lalu susun kesimpulan di papan bukti. Tidak semua yang tercatat itu penting.',...K().tugas}[tuju()];
+ $('#hud').innerHTML=`<span class="kantor">${esc(S.nama)}</span><span class="st">Kas <b>${rp(S.uang)}</b></span><span class="st">Populer <b>${S.pop}</b><i class="meter"><i style="width:${S.pop}%"></i></i></span><span class="st">Integritas <b>${S.int}</b><i class="meter"><i style="width:${S.int}%"></i></i></span>${w&&S.layar!=='lab'?`<button id="uv-saklar" aria-pressed="${!!uv}">${uv?'Matikan UV':'Senter UV'}</button>`:''}${w?'<button id="pulang">Kembali ke garasi</button>':'<button id="penuh">Layar penuh</button>'}`;
+ $('#tugas').textContent=uv?'Geser senter, sentuh jejak yang berpendar.':w?w.tugas
+  :{laptop:'Kas terus berkurang. Buka laptop dan cari klien.',bebas:'Kumpulkan catatan, uji sampel di lab, lalu susun hipotesis di papan bukti. Tidak semua yang tercatat itu penting.',...K().tugas}[tuju()];
 }
 function buka(html,lebar){const p=$('#panel');p.innerHTML=`<div class="kotak ${lebar?'':'kecil'}" role="dialog" aria-modal="true">${html}</div>`;p.hidden=false;const f=p.querySelector('.tutup,.ops,.btn');f&&f.focus({preventScroll:true})}
 function tutup(){$('#panel').hidden=true;$('#panel').innerHTML='';if(S.layar!=='mulai')gambar()}
@@ -227,7 +260,7 @@ function ambil(id){
  if(id==='kasus'){S.kasus=1;dokumen='';simpan();hud();dialog(K().terima.n,K().terima.t,[['Buka berkas kasus',berkas],['Kembali ke garasi',null]])}
 }
 /* alat yang dipakai file kasus */
-const G={get S(){return S},rp,kabar,catat,dialog:(...a)=>dialog(...a),hud,honor:()=>honor(),
+const G={get S(){return S},T,esc,diam:()=>{$('#kabar').className=''},simpan,kepala,panel:buka,rp,kabar,catat,dialog:(...a)=>dialog(...a),hud,honor:()=>honor(),
  foto:(src,alt,z,atas='')=>`<div class="foto"><img src="${src}" alt="${alt}">${atas}${z.map(z=>`<button data-c="${esc(z[0])}" aria-label="${z[1]}" style="left:${z[2]}%;top:${z[3]}%;width:${z[4]}%;height:${z[5]}%"></button>`).join('')}</div>`,
  baris:d=>d.map(c=>`<button class="baris ${tanda(c[1])}" data-c="${esc(c[1])}">${c[0]}</button>`).join(''),
  chat:d=>`<div class="chat">${d.map(c=>`<button class="g ${c[1]?'aku':''} ${tanda(c[2])}" data-c="${esc(c[2])}">${c[0]}</button>`).join('')}</div>`,
@@ -236,8 +269,10 @@ const G={get S(){return S},rp,kabar,catat,dialog:(...a)=>dialog(...a),hud,honor:
 function berkas(){
  if(!S.kasus){kabar('Berkasnya masih kosong. Karena kosong, anakmu menganggapnya buku gambar.');return}
  const D=K().dok,d=D[dokumen]?dokumen:Object.keys(D)[0];
- buka(kepala(K().judul)+`<div class="berkas"><nav class="tab" aria-label="Isi berkas">${Object.entries(D).map(([k,v])=>`<button data-d="${k}" aria-current="${k===d}">${v[0]}</button>`).join('')}</nav><div class="dok">${D[d][1](G)}</div><aside class="catat"><h3>Buku catatan (${S.temuan.length})</h3>${S.temuan.length?`<ul>${S.temuan.map(t=>`<li>${T(t)}</li>`).reverse().join('')}</ul>`:'<p>Masih kosong. Sentuh apa pun yang ingin kamu ingat.</p>'}</aside></div>`,1);
+ buka(kepala(K().judul)+`<div class="berkas"><nav class="tab" aria-label="Isi berkas">${Object.entries(D).map(([k,v])=>`<button data-d="${k}" aria-current="${k===d}">${v[0]}</button>`).join('')}</nav><div class="dok">${D[d][1](G)}</div><aside class="catat"><h3>Buku catatan (${S.temuan.length})</h3>${S.temuan.length?`<ul>${S.temuan.map(t=>`<li>${cip(t)}${T(t)}</li>`).reverse().join('')}</ul>`:'<p>Masih kosong. Sentuh apa pun yang ingin kamu ingat.</p>'}</aside></div>`,1);
 }
+// jenis bukti: hasil lab dan benda berdiri sendiri, keterangan saksi masih bisa salah atau bohong
+const JENIS=['Lab','Benda','Dokumen','Saksi'],jenis=id=>JENIS.find(j=>K().jenis[j]?.includes(id))||'Saksi',cip=id=>`<span class="jns ${jenis(id)}">${jenis(id)}</span>`,nomor=id=>'Bukti '+(S.temuan.indexOf(id)+1);
 const tanda=id=>T(id)&&S.temuan.includes(id)?'tanda':'';
 function segar(){const s=$('.dok')?.scrollTop||0;berkas();if($('.dok'))$('.dok').scrollTop=s}
 
@@ -250,9 +285,9 @@ function papan(k,s){
   :p.o.map((o,j)=>`<button class="ops" data-k="${i}" data-j="${j}" aria-pressed="${S.papan[i].a===j}">${o}</button>`).join('');
  if(k!=null){
   const lain=S.papan[k][s?'b':'c'];
-  buka(`<div class="kepala"><h2>Pilih bukti</h2><button class="tutup" data-a="papan">Kembali</button></div><div class="isi"><p style="margin-bottom:8px">${P[k].t} <b>${S.papan[k].a==null?'':nilai(P[k],S.papan[k].a)}</b></p>${S.temuan.filter(t=>t!==lain).map(t=>`<button class="ops" style="background:var(--kertas)" data-bukti="${t}" data-k="${k}" data-s="${s}">${T(t)}</button>`).join('')||'<p>Belum ada catatan. Periksa berkas kasus dulu.</p>'}</div>`);return}
+  buka(`<div class="kepala"><h2>Pilih barang bukti</h2><button class="tutup" data-a="papan">Kembali</button></div><div class="isi"><p style="margin-bottom:8px">${P[k].t} <b>${S.papan[k].a==null?'':nilai(P[k],S.papan[k].a)}</b></p><p class="cara" style="margin-bottom:10px">${P[k].cara}</p>${JENIS.flatMap(j=>S.temuan.filter(t=>t!==lain&&jenis(t)===j)).map(t=>`<button class="ops" style="background:var(--kertas)" data-bukti="${t}" data-k="${k}" data-s="${s}">${cip(t)}${T(t)}</button>`).join('')||'<p>Belum ada catatan. Periksa berkas kasus dulu.</p>'}</div>`);return}
  $('#kabar').className='';const siap=S.papan.every(p=>p.a!=null&&p.b&&p.c);
- buka(kepala('Papan bukti')+`<div class="gabus"><div class="simpul">${P.map((p,i)=>`<div class="kartu"><h3>${p.t}</h3>${isi(p,i)}${['b','c'].map((h,n)=>`<button class="slot ${S.papan[i][h]?'ada':''}" data-slot="${i}" data-s="${n}">${S.papan[i][h]?T(S.papan[i][h]):n?'Bukti kedua':'Bukti pertama'}</button>`).join('')}</div>`).join('')}</div></div><div class="kaki"><p>${siap?`Kesempatan tersisa: ${S.coba}. Salah menuduh memotong honor Rp250.000.`:'Tiap kesimpulan butuh dua bukti yang saling menguatkan. Satu bukti saja cuma kecurigaan.'}</p><button class="btn" data-a="tuduh" ${siap?'':'disabled'}>Sampaikan kesimpulan</button></div>`,1);
+ buka(kepala('Papan bukti')+`<div class="gabus"><div class="simpul">${P.map((p,i)=>`<div class="kartu"><small class="no">HIPOTESIS ${i+1}</small><h3>${p.t}</h3>${isi(p,i)}<p class="cara">${p.cara}</p>${['b','c'].map((h,n)=>`<button class="slot ${S.papan[i][h]?'ada':''}" data-slot="${i}" data-s="${n}">${S.papan[i][h]?`<em>${nomor(S.papan[i][h])}, ${jenis(S.papan[i][h]).toLowerCase()}</em>${T(S.papan[i][h])}`:n?'Barang bukti kedua':'Barang bukti pertama'}</button>`).join('')}</div>`).join('')}</div></div><div class="kaki"><p>${siap?`Kesempatan uji: ${S.coba}. Hipotesis yang gagal memotong honor Rp250.000.`:'Tiap hipotesis butuh dua bukti yang saling mengunci. Kotak biru menjelaskan cara membuktikannya.'}</p><button class="btn" data-a="tuduh" ${siap?'':'disabled'}>Uji hipotesis</button></div>`,1);
 }
 const tepat=(p,k)=>k.jam?Math.abs(p.a-k.j)<2:p.a===k.j;
 const kuat=(p,k)=>tepat(p,k)&&k.b.some(([x,y])=>x.includes(p.b)&&y.includes(p.c)||x.includes(p.c)&&y.includes(p.b));
@@ -261,8 +296,19 @@ function tuduh(){
  if(!lemah.length){putusan();return}
  S.coba--;S.pop=Math.max(0,S.pop-1);simpan();
  if(S.coba<1){S.akhir='gagal';selesai();return}
- dialog('Belum meyakinkan',S.coba>1?'Klienmu mendengarkan sampai selesai, lalu bertanya, "Yakin?" Ada yang tidak nyambung, tapi ia tidak bisa bilang bagian mana. Honormu dipotong Rp250.000.'
-  :`Klienmu mengernyit di bagian "${lemah[0].t}" ${tepat(S.papan[K().pola.indexOf(lemah[0])],lemah[0])?'Kesimpulannya masuk akal, tapi dua buktinya belum menjelaskan kenapa.':'Kesimpulannya sendiri tidak cocok dengan catatanmu.'} Honormu dipotong lagi Rp250.000, dan ini kesempatan terakhirmu. Di Utas sudah ada yang menulis "detektif kok nebak".`,[['Periksa lagi papan bukti',()=>papan()],['Buka berkas kasus',berkas]]);
+ uraian();
+}
+// kenapa sebuah hipotesis belum lolos: dijelaskan buktinya, bukan jawabannya
+function periksa(k,p){
+ const semua=new Set(k.b.flat(2)),kena=[p.b,p.c].filter(x=>semua.has(x)),kunci=k.b.some(([x,y])=>x.includes(p.b)&&y.includes(p.c)||x.includes(p.c)&&y.includes(p.b)),q=t=>`<b>${nomor(t)}</b>`;
+ if(kuat(p,k))return['Terbukti','','Dua buktinya saling mengunci. Jangan diubah lagi.'];
+ if(tepat(p,k))return['Kurang bukti','kurang',kena.length===2?'Kesimpulannya cocok, tapi kedua bukti itu berdiri sendiri-sendiri. Keduanya belum saling melengkapi.'
+  :kena.length?`Kesimpulannya cocok. ${q(kena[0])} mendukung, tapi ${q(p.b===kena[0]?p.c:p.b)} tidak menjawab pertanyaan ini. Ganti yang itu.`:'Kesimpulannya cocok, tapi kedua buktinya membicarakan hal lain. Kalau ditanya "tahu dari mana?", kamu belum bisa menjawab.'];
+ return['Gugur','gugur',kunci?'Buktinya kuat, tapi menunjuk ke kesimpulan lain. Baca lagi kedua bukti itu pelan-pelan.'
+  :k.b.some(([x,y])=>x.some(i=>S.temuan.includes(i))&&y.some(i=>S.temuan.includes(i)))?'Kesimpulan ini bertentangan dengan catatanmu sendiri. Bukti yang menjawabnya sudah ada di buku catatan.':'Kesimpulan ini tidak didukung bukti mana pun, dan bukti yang menjawabnya belum kamu temukan. Cari lagi di berkas, lokasi, atau lab.'];
+}
+function uraian(){
+ buka(kepala('Laporan uji hipotesis')+`<div class="isi lapor"><p class="ket">Lab Forensik ${esc(S.nama)}. Honor dipotong Rp250.000, kesempatan tersisa ${S.coba}.</p>${K().pola.map((k,i)=>{const [c,w,t]=periksa(k,S.papan[i]);return `<div class="hu"><span class="cap ${w}">${c}</span><div><b>${k.t} ${nilai(k,S.papan[i].a)}</b><p>${t}</p><p class="info">Cara membuktikan: ${k.cara}</p></div></div>`}).join('')}<button class="btn" data-a="papan">Perbaiki di papan bukti</button> <button class="btn dua" data-a="berkas">Buka berkas kasus</button></div>`,1);
 }
 const honor=()=>K().honor-(3-S.coba)*250000, RUTIN=()=>K().biaya.reduce((a,b)=>a+b[1],0);
 function putusan(){$('#kabar').className='';dialog('Kebenarannya',K().benar,K().pilihan(G).map(p=>[p[1],()=>akhir(p[0]),p[2]]))}
@@ -275,7 +321,7 @@ function lanjut(){
  mulaiKasus(S.no+1,{uang:S.uang,pop:S.pop,int:S.int});
 }
 function mulaiKasus(no,awal){const b=BARU();S={...b,...awal,g:S.g,nama:S.nama,arsip:S.arsip,no,awal,layar:'garasi'};dokumen='';bacaan=0;simpan();tutup();muat()}
-const muat=()=>{for(const l of Object.values(K().lokasi))new Image().src=l.img};   // gambar lokasi kasus ini saja, supaya hemat kuota
+const muat=()=>{for(const l of [LAB.lokasi,...Object.values(K().lokasi)])new Image().src=l.img};   // gambar lokasi kasus ini saja, supaya hemat kuota
 function hasil(){
  const a=K().akhir[S.akhir],ada=KASUS[S.no+1];
  buka(`<div class="isi" style="padding-top:18px"><div class="hasil"><div><h2 tabindex="-1">${a.j}</h2><p style="margin:10px 0 14px">${a.c}</p><p><b>Pangkat: ${pangkat()}</b><br>${DAPAT()} dari ${KUNCI().length} bukti kunci, ${3-S.coba} kali salah menuduh, ${S.bantu} kali minta petunjuk</p><div class="aks">${ada?'<button class="btn" data-a="lanjut">Lanjut ke kasus berikutnya</button>':''}<button class="btn ${ada?'dua':''}" data-a="salin">Salin hasil</button><button class="btn dua" data-a="ulang">Ulang kasus ini</button>${S.no>1?'<button class="btn dua" data-a="awal">Mulai dari awal</button>':''}</div><p class="ket" style="margin-top:12px;color:var(--tinta)">${K().terus}</p></div><div><div class="nota"><div><span>Pemasukan kasus</span><b>${rp(S.masuk)}</b></div>${K().biaya.map(b=>`<div><span>${b[0]}</span><span>${rp(-b[1])}</span></div>`).join('')}<div class="tot"><span>Sisa kas</span><span>${rp(S.uang)}</span></div></div><h3 style="margin:14px 0 6px;font-size:16px">Kata netizen Utas</h3><ul class="kom">${a.k.map(k=>`<li><b>${k[0]}</b>${k[1].replace('Pak/Bu',S.g==='pria'?'Pak':'Bu')}</li>`).join('')}</ul></div></div></div>`,1);
@@ -294,6 +340,7 @@ function pasangan(){
 }
 const AKSI={
  laptop,berkas,papan:()=>papan(),pasangan,
+ lab(){if(!S.kasus){kabar('Lab forensik masih dipakai untuk menyetrika. Cari kasus dulu.');return}$('#kabar').className='';S.layar='lab';simpan();gambar()},
  motor(){
   if(!S.kasus){kabar('Bensin mahal. Jangan keliling tanpa tujuan, cari klien dulu.');return}
   $('#kabar').className='';const k=K(),n=typeof k.naik==='function'?k.naik(S):k.naik,b=k.bensin(S);
@@ -301,7 +348,7 @@ const AKSI={
  },
  jemur:()=>kabar('Jemuran belum kering. Alibi cuaca hari ini kuat.'),kerupuk:()=>kabar('Stok kerupuk aman. Ini satu-satunya aset lancar kantor.'),galon:()=>kabar('Galonnya kosong. Tersangkanya kamu.'),anak:()=>kabar('"Aku bantu warnain buktinya, ya." Asisten pertamamu, digaji permen.')
 };
-const lakukan=id=>AKSI[id]?AKSI[id]():K().aksi[id]?K().aksi[id](G):catat(id);
+const lakukan=id=>S.layar==='lab'?LAB.pakai(id,G,K().uji):AKSI[id]?AKSI[id]():K().aksi[id]?K().aksi[id](G):catat(id);
 
 /* ---------- kejadian ---------- */
 app.addEventListener('click',e=>{
@@ -317,20 +364,22 @@ app.addEventListener('click',e=>{
  else if(d.a==='muat')location.reload();
  else if(d.a==='tutup')tutup();
  else if(d.a==='papan')papan();
+ else if(d.a==='berkas')berkas();
  else if(d.a==='tuduh')tuduh();
  else if(d.a==='salin')salin();
  else if(d.a==='hapus'){S.bersih=1;simpan();segar();kabar('Krayonnya terhapus. Karya seni itu akan dituntut balik oleh anakmu.')}
  else if(d.a==='lanjut')lanjut();
  else if(d.a==='ulang')mulaiKasus(S.no,S.awal);
  else if(d.a==='awal'){S.arsip={};mulaiKasus(1,BARU().awal)}
- else if(b.id==='pulang'){$('#kabar').className='';S.layar='garasi';simpan();gambar()}
+ else if(b.id==='pulang'){$('#kabar').className='';uv=0;S.layar='garasi';simpan();gambar()}
+ else if(b.id==='uv-saklar'){$('#kabar').className='';uv=!uv;gambar()}
  else if(b.id==='penuh'){const r=document.documentElement;try{(document.fullscreenElement?document.exitFullscreen():r.requestFullscreen()).then(()=>screen.orientation?.lock?.('landscape').catch(()=>{}),()=>kabar('Layar penuh tidak tersedia di sini.'))}catch(x){kabar('Layar penuh tidak tersedia di sini.')}}
 });
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!kurang()&&!$('#panel').hidden&&!S.akhir)tutup()});
 $('#daftar').addEventListener('change',e=>{if(e.target.name==='g'){S.g=e.target.value;gambar()}});
 $('#daftar').addEventListener('submit',e=>{e.preventDefault();S.nama=$('#nama').value.trim()||'Kantor Tanpa Nama';$('#nama').blur();S.layar='garasi';simpan();gambar()});
 addEventListener('resize',ukur);
-const kurang=()=>document.querySelectorAll('script[src^="kasus/"]').length>Object.keys(KASUS).length;
+const kurang=()=>!window.LAB||document.querySelectorAll('script[src^="kasus/"]').length>Object.keys(KASUS).length;
 function mulai(d){
  // ada berkas kasus yang gagal dimuat: jangan lanjut, supaya simpanan pemain tidak tertimpa
  if(kurang()){buka(kepala('Berkasnya belum lengkap',0)+'<div class="isi dialog"><p class="kata">Sebagian berkas kasus tersangkut di jalan. Sinyalnya mungkin sedang rapat. Kemajuanmu aman.</p><button class="btn" data-a="muat">Muat ulang</button></div>');return}
