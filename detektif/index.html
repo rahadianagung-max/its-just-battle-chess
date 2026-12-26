@@ -314,6 +314,7 @@ app.addEventListener('click',e=>{
  else if(d.slot)papan(+d.slot,+d.s);
  else if(d.geser){const s=$('.gabus').scrollTop,p=S.papan[d.k],[x,y,z]=RENTANG(K().pola[d.k]);p.a=p.a==null?x:Math.max(y,Math.min(z,p.a+ +d.geser));simpan();papan();$('.gabus').scrollTop=s}
  else if(d.j){const s=$('.gabus').scrollTop;S.papan[d.k].a=+d.j;simpan();papan();$('.gabus').scrollTop=s}
+ else if(d.a==='muat')location.reload();
  else if(d.a==='tutup')tutup();
  else if(d.a==='papan')papan();
  else if(d.a==='tuduh')tuduh();
@@ -325,11 +326,14 @@ app.addEventListener('click',e=>{
  else if(b.id==='pulang'){$('#kabar').className='';S.layar='garasi';simpan();gambar()}
  else if(b.id==='penuh'){const r=document.documentElement;try{(document.fullscreenElement?document.exitFullscreen():r.requestFullscreen()).then(()=>screen.orientation?.lock?.('landscape').catch(()=>{}),()=>kabar('Layar penuh tidak tersedia di sini.'))}catch(x){kabar('Layar penuh tidak tersedia di sini.')}}
 });
-addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#panel').hidden&&!S.akhir)tutup()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!kurang()&&!$('#panel').hidden&&!S.akhir)tutup()});
 $('#daftar').addEventListener('change',e=>{if(e.target.name==='g'){S.g=e.target.value;gambar()}});
 $('#daftar').addEventListener('submit',e=>{e.preventDefault();S.nama=$('#nama').value.trim()||'Kantor Tanpa Nama';$('#nama').blur();S.layar='garasi';simpan();gambar()});
 addEventListener('resize',ukur);
+const kurang=()=>document.querySelectorAll('script[src^="kasus/"]').length>Object.keys(KASUS).length;
 function mulai(d){
+ // ada berkas kasus yang gagal dimuat: jangan lanjut, supaya simpanan pemain tidak tertimpa
+ if(kurang()){buka(kepala('Berkasnya belum lengkap',0)+'<div class="isi dialog"><p class="kata">Sebagian berkas kasus tersangkut di jalan. Sinyalnya mungkin sedang rapat. Kemajuanmu aman.</p><button class="btn" data-a="muat">Muat ulang</button></div>');return}
  let x=d&&d.v===1?d:null;if(!x)try{x=JSON.parse(localStorage.getItem('detektif-pesangon'))}catch(e){}
  if(x&&x.v===1)S=Object.assign(BARU(),x);
  if(!KASUS[S.no])S=BARU();
