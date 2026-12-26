@@ -98,6 +98,6 @@ akhir:{
  suap:{j:'Pelakunya angin kencang',c:'Siaran persmu menyebut pelakunya "angin kencang dari arah kanan". Pak Gunawan menang telak. Sisa 72 sandal kiri dianggarkan ulang tahun depan, sebagai pengadaan sandal kanan.',b:G=>G.S.arsip[1]?.akhir==='suap'?7500000:5000000,p:3,i:-35,k:[['@bmkg.kw','Kami tidak mencatat angin apa pun malam itu.'],['@takmir.alikhlas','Baik, terima kasih. Mulai besok sandal dibawa masuk saja.'],['@anonim_0812','Rapi. Ada proyek yang lebih besar, bisa ketemu?']]},
  gagal:{j:'Risiko ditanggung masing-masing',c:'Takmir memasang papan "Titip sandal, risiko ditanggung masing-masing". Besoknya Pak Gunawan membagikan 14 pasang sandal gratis, dan para korban heran kenapa sandal kanannya terasa akrab.',b:()=>0,p:-4,i:0,k:[['@pak.darmo.sandal','Saya dituduh, tapi omzet naik. Bingung harus marah atau bersyukur.'],['@pak.hasan','Sandal bantuannya enak. Kanannya sudah empuk.'],['@ibumu','Nak, lowongan di minimarket itu masih ada.']]}
 },
-terus:'Kasus ketiga sedang disiapkan. Sementara itu, kunci pagar dan sandalmu.'
+terus:'Netizen sedang patungan untuk kasus ketiga. Tersangkanya tikus.'
 };
 }
