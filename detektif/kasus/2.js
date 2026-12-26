@@ -50,9 +50,9 @@ temuan:{
 },
 jenis:{Lab:['sinkron','sidik'],Benda:['baru','stiker','pasangan','jaket'],Dokumen:['cctvjam','sosok','cctvbubar','qris','omzet','live','konten','bolong','penuh','acara','kunci','nota']},
 pola:[ // b: daftar pasangan bukti yang sah, tiap pasangan [kelompok A, kelompok B]
- {t:'Sandal diambil jam...',jam:1,j:1162,b:[[['jadwal'],['cctvjam']],[['bubar'],['cctvbubar']],[['sinkron'],['sosok']]],cara:'Cari satu kejadian yang tercatat di dua jam berbeda. Hitung selisihnya, lalu koreksi jam sosok di CCTV.'},
- {t:'Pelakunya...',o:['Yudi, kreator konten','Pak Gunawan, calon ketua RW','Pak Darmo, penjual sandal','Pak Takmir'],j:1,b:[[['bolong'],['kursi','klaim']]],cara:'Pakai jam yang sudah dikoreksi. Siapa yang tidak ada di tempat yang ia akui pada jam itu?'},
- {t:'Ia melakukannya untuk...',o:['Menaikkan penjualan sandal','Bahan konten tukar sandal','Menjatuhkan nama calon lain','Menutupi kiriman sandal yang salah'],j:3,b:[[['nota'],['pasangan','baru']]],cara:'Cari apa yang salah sejak awal, lalu bukti bahwa seseorang menutupinya.'}
+ {t:'Sandal diambil jam...',jam:1,j:1162,b:[[['jadwal'],['cctvjam']],[['bubar'],['cctvbubar']],[['sinkron'],['sosok']]],foto:['img/masjid.jpg',.3,.8,2.6],cara:'Cari satu kejadian yang tercatat di dua jam berbeda. Hitung selisihnya, lalu koreksi jam sosok di CCTV.'},
+ {t:'Pelakunya...',o:['Yudi, kreator konten','Pak Gunawan, calon ketua RW','Pak Darmo, penjual sandal','Pak Takmir'],j:1,b:[[['bolong'],['kursi','klaim']]],foto:['img/cctv.jpg',.42,.55,2.4,.75],cara:'Pakai jam yang sudah dikoreksi. Siapa yang tidak ada di tempat yang ia akui pada jam itu?'},
+ {t:'Ia melakukannya untuk...',o:['Menaikkan penjualan sandal','Bahan konten tukar sandal','Menjatuhkan nama calon lain','Menutupi kiriman sandal yang salah'],j:3,b:[[['nota'],['pasangan','baru']]],foto:['img/masjid.jpg',.88,.34,3.4],cara:'Cari apa yang salah sejak awal, lalu bukti bahwa seseorang menutupinya.'}
 ],
 uji:{
  azan:{alat:'audio',jenis:'gelombang',jawab:12,syarat:S=>S.temuan.includes('cctvjam'),belum:'Belum ada rekaman yang perlu diselaraskan. Periksa rekaman CCTV di berkas, terutama bagian yang ada suaranya.',judul:'Penyelarasan suara azan',ket:'Azannya sama, jamnya berbeda. Mundurkan jam CCTV sampai kedua gelombang suara jatuh di waktu yang sama.',hasil:'sinkron',teknik:'penyelarasan gelombang dengan radio kaset mertua',cap:'Selisih terukur',arti:'Semua jam di rekaman CCTV harus dikurangi 12 menit.',batas:'Uji ini mengoreksi jam. Siapa sosok di rekaman itu, belum terjawab.'},
