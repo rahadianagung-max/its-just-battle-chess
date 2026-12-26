@@ -74,7 +74,7 @@ dok:{
 },
 lokasi:{
  masjid:{nama:'Teras Masjid Al-Ikhlas',ket:'Tempat kejadian. Sandal kirinya masih di sana',img:'img/masjid.jpg',alt:'Teras masjid kampung pada malam hari dengan sebaris sandal',tugas:'Periksa tempat kejadian dan orang-orangnya. Senter UV bisa membantu.',
-  uv:[['sidik',40,79,'Sidik jari di tali sandal biru. Kamu mengangkatnya pakai selotip bening. Uji di lab.',{sampel:'sandal'}],['tapak',62,90,'Jejak kucing masjid. Alibinya kuat, ia tidak memakai sandal.'],['noda',11,46,'Cuma debu di rak. Berpendar karena sudah lama tidak ada yang mengelap.']],
+  uv:[['sidik',40,79,'Sidik jari di tali sandal biru. Kamu mengangkatnya pakai selotip bening. Uji di lab.',{sampel:'sandal'}],['tapak',52,91,'Jejak kucing masjid. Alibinya kuat, ia tidak memakai sandal.'],['noda',11,46,'Cuma debu di rak. Berpendar karena sudah lama tidak ada yang mengelap.']],
  zona:[['sandal','Barisan sandal di teras',8.6,73.5,70,12.5],['rak','Rak sandal',3.4,22,14.3,48],['kamera','Kamera CCTV',10.8,0,5,9],['takmir','Pak Takmir',51,12.5,8.8,47],['darmo','Pak Darmo dan lapaknya',75,31,24.5,40]]},
  posko:{buka:S=>S.temuan.includes('stiker'),nama:'Posko Peduli RW',ket:'Tempat asal stiker di sol sandal',img:'img/posko.jpg',alt:'Posko RW berisi meja penuh sandal bantuan',tugas:'Posko sedang kosong. Lihat-lihat sebelum ada yang datang.',
   uv:[['sidik',89.5,62,'Sidik jari di kalkulator. Tombol nol paling sering ditekan.'],['noda',20,75,'Tepung beras di karung. Karung ini punya dua pekerjaan.']],
