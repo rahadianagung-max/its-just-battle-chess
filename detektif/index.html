@@ -6,15 +6,15 @@
 <meta name="robots" content="noindex">
 <meta name="description" content="Kena PHK, buka kantor detektif di garasi. Kumpulkan bukti, cocokkan alibi, lalu tuduh orang yang tepat.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Detektif Pesangon">
+<meta property="og:title" content="Detektif Sosmed">
 <meta property="og:description" content="Kena PHK, buka kantor detektif di garasi. Bisa pecahkan kasus 14 sandal kiri?">
 <meta property="og:url" content="https://banta.web.id/detektif">
-<meta property="og:image" content="https://banta.web.id/detektif/img/bagikan.jpg">
+<meta property="og:image" content="https://banta.web.id/detektif/img/bagikan.jpg?v=2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://banta.web.id/detektif">
-<title>Detektif Pesangon</title>
+<title>Detektif Sosmed</title>
 <meta name="claude:search" content="Game detektif satir Indonesia yang dimainkan layar miring. Pemain korban PHK membuka kantor detektif di garasi, mencari klien di media sosial parodi, memeriksa foto, CCTV, mutasi rekening dan chat, menyisir lokasi dengan senter UV, menguji sampel di lab forensik darurat (sidik jari, kromatografi, analisis bayangan), lalu menarik benang merah dari bukti ke hipotesis di papan gabus seperti di film detektif. Ada empat kasus yang bersambung. Adegannya realistis seperti film kriminal. Mirip point and click atau game berkas kasus.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -231,7 +231,7 @@ input[type=text]{width:100%;min-height:44px;font-size:16px;padding:8px 12px;bord
  <div id="hud" hidden></div>
  <div id="tugas" hidden></div>
  <section id="mulai">
-  <div class="judul"><h1><span>Detektif</span><span>Pesangon</span></h1><p>Kamu baru kena PHK. HRD bilang ini "kesempatan bertumbuh". Uang pesangon jadi modal kantor detektif.</p><nav class="menu" id="menu" aria-label="Menu utama"></nav></div>
+  <div class="judul"><h1><span>Detektif</span><span>Sosmed</span></h1><p>Kamu baru kena PHK. HRD bilang ini "kesempatan bertumbuh". Uang pesangon jadi modal kantor detektif, kliennya dari sosmed.</p><nav class="menu" id="menu" aria-label="Menu utama"></nav></div>
   <form id="daftar" hidden>
    <header><button type="button" data-a="judul" aria-label="Kembali ke menu utama"><svg class="ik" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Buka kantor baru</h2></header>
    <fieldset><legend>Kamu jadi siapa?</legend><div class="pilih tokoh">
@@ -278,6 +278,7 @@ const HUB=()=>[
  ['lab','Lab',59.8,60,8.3,22],['jemur','',21,3,26,23],['kerupuk','',64.6,44,4.6,12],['galon','',27.5,49,8.7,18],['anak','',78,60,15.5,24]];
 
 /* ---------- alat ---------- */
+// nama kuncinya tetap memakai nama lama game ini, supaya simpanan pemain tidak hilang
 const simpan=()=>{try{localStorage.setItem('detektif-pesangon',JSON.stringify(S))}catch(e){}};
 function kabar(t,temuan){const k=$('#kabar');k.className='on'+(temuan?' temuan':'');k.innerHTML=(temuan?'<strong>Dicatat</strong>':'')+esc(t);clearTimeout(jam);jam=setTimeout(()=>k.className='',temuan?3200:3600)}
 function catat(id){if(S.temuan.includes(id)){kabar('Sudah dicatat: '+T(id));return}S.temuan.push(id);simpan();kabar(T(id),1);hud()}
@@ -498,7 +499,7 @@ function hasil(){
 }
 function salin(){
  const link=$('link[rel=canonical]')?.href;   // hanya ada di versi yang terpasang di situs
- const t=`DETEKTIF PESANGON\n${S.nama}\nKasus "${K().ringkas}": ${K().akhir[S.akhir].j}\nPangkat: ${pangkat()}\nBukti kunci ${DAPAT()}/${KUNCI().length}, salah menuduh ${3-S.coba}x, minta petunjuk ${S.bantu}x\nIntegritas ${S.int}, sisa kas ${rp(S.uang)}${link?'\nMain di '+link:''}`;
+ const t=`DETEKTIF SOSMED\n${S.nama}\nKasus "${K().ringkas}": ${K().akhir[S.akhir].j}\nPangkat: ${pangkat()}\nBukti kunci ${DAPAT()}/${KUNCI().length}, salah menuduh ${3-S.coba}x, minta petunjuk ${S.bantu}x\nIntegritas ${S.int}, sisa kas ${rp(S.uang)}${link?'\nMain di '+link:''}`;
  const gagal=()=>dialog('Salin teks ini',t,[['Kembali',hasil]]);
  try{navigator.clipboard.writeText(t).then(()=>kabar('Hasil disalin. Tempel di mana saja.'),gagal)}catch(e){gagal()}
 }
