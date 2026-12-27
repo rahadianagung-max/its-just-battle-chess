@@ -29,6 +29,7 @@ window.EN = {
 "Lawan sudah siap. Kamu jalan duluan!": "Your opponent is ready. You move first!",
 "AI sedang berpikir…": "AI is thinking…",
 "● Giliranmu! ": "● Your turn! ",
+"Just Battle Chess: Main Catur Online Gratis Lawan Teman": "Just Battle Chess: Play Chess Online Free with Friends",
 "Kuda": "Knight",
 "Gajah": "Bishop",
 "Benteng": "Rook",
