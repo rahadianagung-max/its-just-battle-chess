@@ -115,7 +115,7 @@ window.EN = {
 "{0} mengajak lagi. Gas! 🔥": "{0} wants a rematch. Let's go! 🔥",
 "Partai baru! Sekarang kamu {0}.": "New game! You're {0} now.",
 "{0} siap bertanding. Kamu {1}!": "{0} is ready to play. You're {1}!",
-"{0} mengajakmu tanding It's Just Battle Chess ⚔️ ({1}). Buka tautan ini untuk langsung main:": "{0} challenges you to It's Just Battle Chess ⚔️ ({1}). Open this link to play right away:",
+"{0} mengajakmu tanding Just Battle Chess ⚔️ ({1}). Buka tautan ini untuk langsung main:": "{0} challenges you to Just Battle Chess ⚔️ ({1}). Open this link to play right away:",
 "{0} menantangmu! ⚔️": "{0} challenges you! ⚔️",
 "{0} lawan {1}. Kamu tetap bisa menonton.": "{0} vs {1}. You can still watch.",
 "{0} · kamu main sebagai {1}": "{0} · you play {1}",
