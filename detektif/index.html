@@ -15,7 +15,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://banta.web.id/detektif">
 <title>Detektif Pesangon</title>
-<meta name="claude:search" content="Game detektif satir Indonesia yang dimainkan layar miring. Pemain korban PHK membuka kantor detektif di garasi, mencari klien di media sosial parodi, memeriksa foto, CCTV, mutasi rekening dan chat, menyisir lokasi dengan senter UV, menguji sampel di lab forensik darurat (sidik jari, kromatografi, analisis bayangan), lalu menarik benang merah dari bukti ke hipotesis di papan gabus seperti di film detektif. Ada tiga kasus yang bersambung. Adegannya realistis seperti film kriminal. Mirip point and click atau game berkas kasus.">
+<meta name="claude:search" content="Game detektif satir Indonesia yang dimainkan layar miring. Pemain korban PHK membuka kantor detektif di garasi, mencari klien di media sosial parodi, memeriksa foto, CCTV, mutasi rekening dan chat, menyisir lokasi dengan senter UV, menguji sampel di lab forensik darurat (sidik jari, kromatografi, analisis bayangan), lalu menarik benang merah dari bukti ke hipotesis di papan gabus seperti di film detektif. Ada empat kasus yang bersambung. Adegannya realistis seperti film kriminal. Mirip point and click atau game berkas kasus.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -194,7 +194,7 @@ input[type=text]{width:100%;min-height:44px;font-size:16px;padding:8px 12px;bord
 .meja{flex:1;display:grid;grid-template-columns:minmax(0,1.7fr) minmax(210px,1fr);gap:16px;padding:4px 20px 18px;overflow:auto;align-items:start}
 .meja canvas{width:100%;display:block;border-radius:4px;box-shadow:0 0 0 1px #2d6f7a,0 0 34px rgba(60,200,220,.16)}
 .kendali{display:flex;flex-direction:column;gap:12px;font-size:15px}.kendali label{display:block;font-weight:600}.kendali input{width:100%;height:44px;accent-color:#5fe6ff;margin:0}.baca{float:right;font:400 22px/1.1 Anton,Impact,sans-serif;color:#ffb03a}.info{color:#a9cdd2}.pesan{color:#ffb8a8;font-weight:600}
-.zat{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0}.zat button{min-height:44px;padding:6px 10px;border-radius:4px;background:#1c3d45;font-weight:600;line-height:1.2}.zat button[aria-pressed=true]{background:#5fe6ff;color:#06222a}
+.zat{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0}.zat button{min-height:44px;padding:6px 10px;border-radius:4px;background:#1c3d45;font-weight:600;line-height:1.2}.zat.satu{grid-template-columns:1fr}.zat button[aria-pressed=true]{background:#5fe6ff;color:#06222a}
 .lapor h3{font-size:14px;color:#7fd3e0;margin:12px 0 2px}.lapor .ket{color:#a9cdd2}.lapor .btn{margin-top:16px}.cap{display:inline-block;margin-top:10px;padding:4px 14px;border:3px solid currentColor;border-radius:4px;font:400 20px/1.2 Anton,Impact,sans-serif;color:#5affbe;transform:rotate(-2deg)}
 .lapor .hu{display:grid;grid-template-columns:128px minmax(0,1fr);gap:6px 16px;padding:12px 0;border-top:1px solid #2b4a52;align-items:start}.lapor .hu .cap{margin:0;text-align:center;font-size:17px;padding:4px 6px}.cap.gugur{color:#ff8371}.cap.kurang{color:#ffc65c}
 
@@ -257,6 +257,7 @@ input[type=text]{width:100%;min-height:44px;font-size:16px;padding:8px 12px;bord
 <script src="kasus/1.js"></script>
 <script src="kasus/2.js"></script>
 <script src="kasus/3.js"></script>
+<script src="kasus/4.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s), app=$('#app');
@@ -288,7 +289,7 @@ function ukur(){
  const W=put?h:w,H=put?w:h,r=16/9,a=W/H;let iw,ih;
  if(menu||a>1.45&&a<2.4){iw=Math.max(W,H*r);ih=iw/r}else{iw=Math.min(W,H*r);ih=iw/r}
  if(menu&&a>=1){iw*=1.16;ih*=1.16}   // layar judul: tokohnya bergeser ke kanan, judul di kiri
- const g=$('#gambar');g.style.width=iw+'px';g.style.height=ih+'px';g.style.left=(menu?(a>=1?0:-(iw-W)*.55):(W-iw)/2)+'px';g.style.top=(H-ih)*(LOK()?.potong??.62)+'px';
+ const g=$('#gambar');g.style.width=iw+'px';g.style.height=ih+'px';g.style.left=(menu?(a>=1?0:-(iw-W)*.55):(W-iw)/2)+'px';g.style.top=(H-ih)*(adegan?K().potong??.62:LOK()?.potong??.62)+'px';
 }
 // dipanggil setelah ukuran layar berubah
 const ulangUkur=()=>{ukur();tata()};
