@@ -51,17 +51,17 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;backgroun
 
 /* status di atas, bilah alat di bawah */
 #hud{position:absolute;left:0;right:0;top:0;display:flex;gap:8px 16px;align-items:flex-start;padding:10px max(14px,env(safe-area-inset-right)) 34px max(14px,env(safe-area-inset-left));background:linear-gradient(rgba(6,11,13,.92),rgba(6,11,13,.55) 55%,transparent);pointer-events:none}
-#hud .kantor{flex:1;font:400 19px/1.15 Anton,Impact,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#hud .kantor{flex:0 1 auto;min-width:0;margin-right:12px;font:400 19px/1.15 Anton,Impact,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #hud .kantor small{display:block;font:500 13px/1.35 Barlow,system-ui,sans-serif;color:var(--manila);overflow:hidden;text-overflow:ellipsis}
 #hud .st{position:relative;display:grid;grid-template-columns:auto auto;gap:0 7px;align-items:center;white-space:nowrap;font-size:12px;line-height:1.2;color:#d9d2c2}
 #hud .st .ik{grid-row:1/3;width:22px;height:22px;color:var(--manila)}#hud .st b{font:400 16px/1.2 Anton,Impact,sans-serif;color:#fff;letter-spacing:.2px}
 #hud .meter{position:absolute;left:0;right:0;bottom:-7px;height:3px;border-radius:2px;background:rgba(255,255,255,.22);overflow:hidden}#hud .meter i{display:block;height:100%;background:var(--manila)}
-#jeda{pointer-events:auto;width:44px;height:44px;margin:-3px 0 0 2px;border-radius:50%;display:grid;place-items:center;background:rgba(9,17,20,.8);box-shadow:0 0 0 1px rgba(255,211,138,.4)}#jeda:hover{background:var(--manila);color:var(--tinta)}
+#jeda{pointer-events:auto;flex:none;width:44px;height:44px;margin:-3px 0 0 auto;border-radius:50%;display:grid;place-items:center;background:rgba(9,17,20,.8);box-shadow:0 0 0 1px rgba(255,211,138,.4)}#jeda:hover{background:var(--manila);color:var(--tinta)}
 .beda{position:absolute;right:210px;top:46px;font:400 20px/1 Anton,Impact,sans-serif;color:#ff9c8c;text-shadow:0 2px 6px #000;pointer-events:none;animation:beda 1.5s forwards;z-index:6}.beda.naik{color:#a9e59a}
 @keyframes beda{0%{opacity:0;transform:translateY(12px)}15%,70%{opacity:1;transform:none}to{opacity:0;transform:translateY(-10px)}}
 #tugas{position:absolute;left:max(14px,env(safe-area-inset-left));top:62px;max-width:min(350px,42%);padding:7px 12px 7px 28px;font-size:14px;line-height:1.3;border-radius:4px;background:rgba(9,17,20,.78);pointer-events:none}
 #tugas:before{content:"";position:absolute;left:11px;top:12px;width:9px;height:9px;border-radius:50%;background:var(--benang);box-shadow:inset -2px -2px 2px rgba(0,0,0,.35)}
-#rak{position:absolute;z-index:5;left:max(14px,env(safe-area-inset-left));right:max(14px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));display:flex;justify-content:center;gap:8px;pointer-events:none}
+#rak{position:absolute;z-index:5;left:max(14px,env(safe-area-inset-left));right:max(14px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));display:flex;justify-content:flex-start;gap:8px;pointer-events:none}
 #rak.tepi{justify-content:flex-end}
 #rak button{pointer-events:auto;position:relative;width:82px;height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:10px;font-size:13px;line-height:1.1;font-weight:600;color:#f4ecdb;background:linear-gradient(rgba(28,49,54,.95),rgba(9,17,20,.95));box-shadow:0 0 0 1px rgba(255,211,138,.28),inset 0 1px 0 rgba(255,255,255,.14),0 6px 16px rgba(0,0,0,.5);transition:transform .12s}
 #rak .ik{color:var(--manila)}#rak button:hover{transform:translateY(-3px);box-shadow:0 0 0 2px var(--manila),0 9px 18px rgba(0,0,0,.5)}#rak button:active{transform:translateY(1px)}
@@ -295,14 +295,14 @@ const ulangUkur=()=>{ukur();tata()};
 const zona=(d,cls='')=>d.map(([id,l,x,y,w,h])=>`<button class="titik ${cls} ${cls==='hub'&&id===tuju()?'panggil':''}" data-z="${id}" aria-label="${esc(l||id)}" style="left:${x}%;top:${y}%;width:${w}%;height:${h}%">${cls==='hub'&&l?`<i></i><b>${l}</b>`:''}</button>`).join('');
 const tuju=()=>S.kasus?K().tuju(S):'laptop', LOK=()=>menu?null:S.layar==='lab'?LAB.lokasi:K().lokasi[S.layar];
 function gambar(){
- const w=LOK(), src=w?w.img:`img/garasi-${menu==='buat'?calon:S.g}.jpg`, g=$('#gambar');
+ const w=LOK(), src=adegan||(w?w.img:`img/garasi-${menu==='buat'?calon:S.g}.jpg`), g=$('#gambar');
  let im=g.querySelector('img');if(!im){g.innerHTML='<img alt="">';im=g.firstChild}
  if(im.getAttribute('src')!==src)im.src=src;
  im.alt=w?w.alt:'Garasi rumah yang dijadikan kantor detektif';
  g.querySelectorAll('.titik').forEach(e=>e.remove());
  g.querySelector('#uv')?.remove();if(!w||S.layar==='lab')uv=0;
  if(uv)senter(g,w);
- else if(!menu)g.insertAdjacentHTML('beforeend',w?zona(w.zona):zona(HUB(),'hub'));
+ else if(!menu&&!adegan)g.insertAdjacentHTML('beforeend',w?zona(w.zona):zona(HUB(),'hub'));
  if(S.layar==='lab')g.querySelectorAll('.titik').forEach(b=>{const l=LAB.label[b.dataset.z];if(l)b.innerHTML=`<b>${l}</b>`});
  $('#mulai').hidden=!menu;if(menu)judul();hud();ukur();
 }
@@ -337,7 +337,7 @@ function judul(){
  $('#menu').innerHTML=(ada?b('lanjutkan','main','Lanjutkan',`${esc(S.nama)}, kasus ${S.no}, kas ${rp(S.uang)}`,'utama')+b('baru','baru','Main dari awal'):b('baru','main','Mulai main','','utama'))+b('penuh','penuh','Layar penuh');
  $('#awas').hidden=!ada;$('#awas').textContent=`Kantor "${S.nama}" di kasus ${S.no} akan dihapus begitu kantor baru dibuka.`;
 }
-function ke(m){menu=m;uv=0;$('#kabar').className='';$('#panel').hidden=true;$('#panel').innerHTML='';if(m==='buat')calon=$('#daftar').g.value;gambar()}
+function ke(m){adegan='';menu=m;uv=0;$('#kabar').className='';$('#panel').hidden=true;$('#panel').innerHTML='';if(m==='buat')calon=$('#daftar').g.value;gambar()}
 function jeda(){
  const b=(a,i,t,k='',c='')=>`<button data-a="${a}" class="${c}">${ikon(i)}<span>${t}${k?`<small>${k}</small>`:''}</span></button>`;
  buka(kepala('Jeda',0)+`<div class="isi"><div class="menu">${b('tutup','main','Lanjutkan','','utama')}${b('yakin','ulang','Ulangi kasus ini',`Kasus ${S.no}: ${K().ringkas}`)}${b('baru','baru','Main dari awal','Kantor dan tokoh baru')}${b('penuh','penuh','Layar penuh')}${b('judul','pulang','Menu utama','Kemajuanmu tersimpan')}</div></div>`,0,'henti');
@@ -383,6 +383,7 @@ const jamnya=m=>Math.floor(m/60)+'.'+String(m%60).padStart(2,'0');
 // kesimpulan bisa berupa jam (p.jam), jumlah (p.angka:[awal,min,maks] dan p.satuan), atau pilihan (p.o)
 const RENTANG=p=>p.jam?[1170,1110,1230]:p.angka, nilai=(p,a)=>p.jam?a==null?'--.--':jamnya(a):p.angka?(a??'--')+' '+p.satuan:p.o[a]||'';
 // papan benang: bukti tertempel di atas dan bawah, tiga hipotesis tetap di tengah. S.papan[i]={a:jawaban, b,c:dua bukti, cap:hasil uji terakhir}
+let adegan='';   // gambar latar saat kebenaran terungkap
 let tempel={}, pilihan='', rolX=0, tarikan=null, baru='';
 const lurus=e=>{const g=$('#gabus');let x=0,y=0;for(let q=g;q&&q!==app;q=q.offsetParent){x+=q.offsetLeft;y+=q.offsetTop}return app.dataset.putar?[e.clientY-x,innerWidth-e.clientX-y]:[e.clientX-x,e.clientY-y]};
 const acakan=(id,n)=>{let h=n*97;for(const c of id)h=(h*31+c.charCodeAt(0))%9973;return h/9973-.5};
@@ -479,9 +480,9 @@ function uraian(){
  buka(kepala('Laporan uji hipotesis')+`<div class="isi lapor"><p class="ket">Lab Forensik ${esc(S.nama)}. Honor dipotong Rp250.000, kesempatan tersisa ${S.coba}.</p>${K().pola.map((k,i)=>{const [c,w,t]=periksa(k,S.papan[i]);S.papan[i].cap=c;return `<div class="hu"><span class="cap ${w}">${c}</span><div><b>${k.t} ${nilai(k,S.papan[i].a)}</b><p>${t}</p><p class="info">Cara membuktikan: ${k.cara}</p></div></div>`}).join('')}<button class="btn" data-a="papan">Perbaiki di papan bukti</button> <button class="btn dua" data-a="berkas">Buka berkas kasus</button></div>`,1);simpan();
 }
 const honor=()=>K().honor-(3-S.coba)*250000, RUTIN=()=>K().biaya.reduce((a,b)=>a+b[1],0);
-function putusan(){$('#kabar').className='';dialog('Kebenarannya',K().benar,K().pilihan(G).map(p=>[p[1],()=>akhir(p[0]),p[2]]))}
+function putusan(){$('#kabar').className='';if(K().adegan){adegan=K().adegan;gambar()}dialog('Kebenarannya',K().benar,K().pilihan(G).map(p=>[p[1],()=>akhir(p[0]),p[2]]))}
 const jepit=n=>Math.max(0,Math.min(100,n));
-function akhir(x){const a=K().akhir[x];S.masuk=a.b(G);S.akhir=x;S.uang+=S.masuk-RUTIN();S.pop=jepit(S.pop+a.p);S.int=jepit(S.int+a.i);S.layar='garasi';simpan();gambar();hasil()}
+function akhir(x){adegan='';const a=K().akhir[x];S.masuk=a.b(G);S.akhir=x;S.uang+=S.masuk-RUTIN();S.pop=jepit(S.pop+a.p);S.int=jepit(S.int+a.i);S.layar='garasi';simpan();gambar();hasil()}
 function selesai(){akhir('gagal')}
 const pangkat=()=>S.akhir==='gagal'?'Detektif Magang (tanpa uang transport)':S.akhir==='suap'?'Calon Komisaris':S.coba===3&&!S.bantu&&DAPAT()>=KUNCI().length-1?'Mata Elang':S.coba===3?'Detektif Tulen':'Detektif Modal Nekat';
 function lanjut(){
