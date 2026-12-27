@@ -1,5 +1,5 @@
 /* ==========================================================================
-   chess/game.js — alur permainan & tampilan It's Just Battle Chess.
+   chess/game.js — alur permainan & tampilan Just Battle Chess.
    Aturan: engine.js · gambar/suara: art.js · AI: ai.js (worker) · online: online.js
    Akun, leaderboard, histori: rank.js · belajar opening: learn.js + openings.js
    Game review: review.js + coach.js (penilai: stockfish/)
@@ -183,7 +183,7 @@ function drawStatus() {
   }
   const play = S.started && !S.over, mine = play && (S.mode !== "online" || S.me);
   $("bUndo").hidden = S.mode === "online"; $("bUndo").disabled = !play || !S.hist.length; $("bDraw").disabled = !mine || S.hist.length < 2; $("bResign").disabled = !mine;
-  document.title = (document.hidden && S.mode === "online" && play && S.me === S.game.turn ? T("● Giliranmu! ") : "") + "It's Just Battle Chess | Trekkr";
+  document.title = (document.hidden && S.mode === "online" && play && S.me === S.game.turn ? T("● Giliranmu! ") : "") + "Just Battle Chess | Trekkr";
 }
 function draw() { drawBoard(); drawBars(); drawClocks(); drawHist(); drawStatus(); }
 
@@ -515,13 +515,13 @@ async function sendMove(ply, uci, end, isBattle) {
 }
 async function act(a) { if (!net) return; try { await net.room.act(a); } catch (e) { toast(e.message); } }
 
-function invText() { const s = net.st, me = s[s.you]; return T`${me} mengajakmu tanding It's Just Battle Chess ⚔️ (${timeName(s.base, s.inc)}). Buka tautan ini untuk langsung main:`; }
+function invText() { const s = net.st, me = s[s.you]; return T`${me} mengajakmu tanding Just Battle Chess ⚔️ (${timeName(s.base, s.inc)}). Buka tautan ini untuk langsung main:`; }
 function showWait() {
   $("wCode").textContent = net.code; $("wWa").href = "https://wa.me/?text=" + encodeURIComponent(invText() + "\n" + share(net.code));
   $("wShare").hidden = !navigator.share; openMenu("wait");
 }
 $("wCopy").onclick = () => copy(share(net.code), T("Tautan disalin. Kirim ke temanmu!"));
-$("wShare").onclick = () => navigator.share({ title: "It's Just Battle Chess", text: invText(), url: share(net.code) }).catch(() => {});
+$("wShare").onclick = () => navigator.share({ title: "Just Battle Chess", text: invText(), url: share(net.code) }).catch(() => {});
 $("wCancel").onclick = async () => { const n = net; $("wCancel").disabled = true; await act("cancel"); $("wCancel").disabled = false; if (net === n && n && n.st.status !== "playing") { forget(); openMenu("home"); } };
 
 /* Boleh meninggalkan partai sekarang? (online = menyerah) */

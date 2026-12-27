@@ -16,7 +16,7 @@ self.addEventListener("activate", e => e.waitUntil(caches.keys()
 // Notifikasi (push.js). Browser mewajibkan setiap pesan ditampilkan.
 self.addEventListener("push", e => {
   let d = {}; try { d = e.data.json(); } catch (x) {}
-  e.waitUntil(self.registration.showNotification(d.title || "Battle Chess", { body: d.body || "", tag: d.tag || "chess", renotify: true, icon: "/icon-192.png", badge: "/badge-96.png", data: d.url || "/" }));
+  e.waitUntil(self.registration.showNotification(d.title || "Just Battle Chess", { body: d.body || "", tag: d.tag || "chess", renotify: true, icon: "/icon-192.png", badge: "/badge-96.png", data: d.url || "/" }));
 });
 self.addEventListener("notificationclick", e => {
   e.notification.close();

@@ -1,4 +1,4 @@
-# It's Just Battle Chess
+# Just Battle Chess
 
 Game catur dengan animasi pertarungan: lawan AI, berdua di satu layar, atau online lewat tautan undangan.
 Alamat resmi: https://banta.web.id (alamat `its-just-battle-chess.vercel.app` dialihkan ke sana).
