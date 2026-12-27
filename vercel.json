@@ -1,12 +1,20 @@
 {
   "git": { "deploymentEnabled": { "claude/*": false } },
   "redirects": [
-    { "source": "/", "has": [{ "type": "host", "value": "its-just-battle-chess.vercel.app" }], "destination": "https://banta.web.id/", "permanent": false },
+    { "source": "/", "has": [{ "type": "host", "value": "its-just-battle-chess.vercel.app" }], "destination": "https://banta.web.id/catur", "permanent": false },
     { "source": "/:path*", "has": [{ "type": "host", "value": "its-just-battle-chess.vercel.app" }], "destination": "https://banta.web.id/:path*", "permanent": false },
-    { "source": "/chess", "destination": "/", "permanent": false },
-    { "source": "/en", "destination": "/?lang=en", "permanent": false },
-    { "source": "/id", "destination": "/?lang=id", "permanent": false },
-    { "source": "/pasang", "destination": "/?pasang=1", "permanent": false }
+    { "source": "/", "has": [{ "type": "query", "key": "room" }], "destination": "/catur", "permanent": false },
+    { "source": "/", "has": [{ "type": "query", "key": "tour" }], "destination": "/catur", "permanent": false },
+    { "source": "/", "has": [{ "type": "query", "key": "tantangan" }], "destination": "/catur", "permanent": false },
+    { "source": "/", "has": [{ "type": "query", "key": "pasang" }], "destination": "/catur", "permanent": false },
+    { "source": "/", "has": [{ "type": "query", "key": "lang" }], "destination": "/catur", "permanent": false },
+    { "source": "/", "has": [{ "type": "query", "key": "hl" }], "destination": "/catur", "permanent": false },
+    { "source": "/", "has": [{ "type": "query", "key": "code" }], "destination": "/catur", "permanent": false },
+    { "source": "/", "has": [{ "type": "query", "key": "error" }], "destination": "/catur", "permanent": false },
+    { "source": "/chess", "destination": "/catur", "permanent": false },
+    { "source": "/en", "destination": "/catur?lang=en", "permanent": false },
+    { "source": "/id", "destination": "/catur?lang=id", "permanent": false },
+    { "source": "/pasang", "destination": "/catur?pasang=1", "permanent": false }
   ],
-  "headers": [{ "source": "/(.*)", "headers": [{ "key": "X-Content-Type-Options", "value": "nosniff" }] }]
+  "headers": [{ "source": "/(.*)", "headers": [{ "key": "X-Content-Type-Options", "value": "nosniff" }]}]
 }

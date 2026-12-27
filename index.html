@@ -1,517 +1,135 @@
 <!DOCTYPE html>
 <html lang="id"><head><meta charset="utf-8">
-<title>Just Battle Chess | Trekkr</title>
-<!-- Google Analytics (GA4) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-6PGLZP7EPD"></script>
+<title>Banta: tiga game gratis, langsung main di browser</title>
 <script>
-window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}
-gtag('js',new Date());
-// Buang parameter sensitif (termasuk kode room) dari URL sebelum dikirim ke GA.
-(function(){var u;try{u=new URL(location.href);}catch(e){gtag('config','G-6PGLZP7EPD');return;}
-['e','email','t','token','code','key','room','access_token','refresh_token'].forEach(function(k){u.searchParams.delete(k);});
-u.hash='';gtag('config','G-6PGLZP7EPD',{page_location:u.toString()});})();
+/* Dulu catur ada di alamat ini. vercel.json sudah meneruskan tautan lama (?room=, ?tour=, …) ke /catur; yang tersisa di sini:
+   aplikasi catur yang dipasang dari alamat lama (dibuka tanpa bilah browser), dan tautan lama kalau pengalihan server terlewat. */
+(function(){var q=new URLSearchParams(location.search),app=navigator.standalone||matchMedia("(display-mode: standalone)").matches;
+if(app||["room","tour","tantangan","pasang","lang","hl","code","error"].some(function(k){return q.has(k)}))location.replace("/catur"+location.search+location.hash);
+else{var s=document.createElement("script");s.async=true;s.src="https://www.googletagmanager.com/gtag/js?id=G-6PGLZP7EPD";document.head.append(s);
+window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag("js",new Date());gtag("config","G-6PGLZP7EPD",{page_location:location.origin+"/"})}})();
 </script>
 <meta name="robots" content="noindex">
-<meta name="description" content="Catur dengan animasi pertarungan. Undang teman lewat tautan dan main online. Daftar gratis dengan Google atau email.">
+<meta name="description" content="Just Battle Chess, Juragan Padel, dan Detektif Sosmed. Tiga game gratis, langsung main di browser.">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Trekkr">
-<meta property="og:title" content="Just Battle Chess: ayo tanding!">
-<meta property="og:description" content="Catur dengan animasi pertarungan. Buka tautannya, daftar sekali, langsung main.">
+<meta property="og:site_name" content="Banta">
+<meta property="og:title" content="Banta: tiga game gratis">
+<meta property="og:description" content="Catur yang bidaknya berantem, bisnis lapangan padel, dan detektif korban PHK. Langsung main di browser.">
 <meta property="og:url" content="https://banta.web.id/">
-<meta property="og:image" content="https://banta.web.id/og.png?v=2">
+<meta property="og:image" content="https://banta.web.id/depan/bagikan.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://banta.web.id/">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='88'>⚔️</text></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%230a0a0b'/><path d='M34 18v62M34 58a16 16 0 1 0 32 0a16 16 0 1 0-32 0' fill='none' stroke='%23fff' stroke-width='15'/></svg>">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#000000">
-<link rel="manifest" href="/manifest.webmanifest">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Battle Chess"><meta name="apple-mobile-web-app-status-bar-style" content="black">
-<link rel="preload" as="script" href="/engine.js"><link rel="preload" as="script" href="/art.js"><link rel="preload" as="script" href="/online.js"><link rel="preload" as="script" href="/rank.js"><link rel="preload" as="script" href="/lang.js"><link rel="preload" as="script" href="/duel.js"><link rel="preload" as="script" href="/tour.js"><link rel="preload" as="script" href="/chat.js"><link rel="preload" as="script" href="/openings.js"><link rel="preload" as="script" href="/learn.js"><link rel="preload" as="script" href="/pwa.js"><link rel="preload" as="script" href="/game.js">
+<meta name="theme-color" content="#0a0a0b">
+<link rel="preload" as="image" href="/depan/catur.webp" fetchpriority="high">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow:wght@500;700&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Fredoka:wght@500;600;700&family=Lexend:wght@500;700&family=Titan+One&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--ink:#432818;--mut:#7d5a44;--line:#f3dfc4;--card:#fffdf9;--light:#F7EAD8;--dark:#D5A888;--ind:#4f46e5;--ind-d:#312e81;--ind-l:#eef2ff;--ind-b:#c7d2fe;--rose:#be123c;--grn:#047857;--r:18px}
-*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-[hidden]{display:none!important}
-html{background:#000}
-body{margin:0;min-height:100dvh;font:500 15px/1.45 Fredoka,system-ui,sans-serif;color:var(--ink);background:#000;padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));touch-action:manipulation}
-h1,h2,h3,p{margin:0}
-button,input,select{font:inherit;color:inherit}
-button{cursor:pointer;border:0;background:none}
-:focus-visible{outline:3px solid var(--ind);outline-offset:2px}
+*{box-sizing:border-box;margin:0;min-width:0}
+html{background:#0a0a0b;color:#fff;-webkit-text-size-adjust:100%}
+body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+header{display:flex;align-items:center;justify-content:space-between;gap:32px;padding:max(16px,env(safe-area-inset-top)) 40px 18px;font-family:"Bricolage Grotesque",system-ui,sans-serif}
+.merek{font-weight:800;font-size:38px;line-height:44px;letter-spacing:-.05em}
+h1{font-weight:500;font-size:24px;line-height:1.25;letter-spacing:-.01em;text-align:right;text-wrap:balance}
 
-/* Tombol */
-.btn{min-height:44px;padding:8px 16px;border-radius:14px;font-weight:600;background:#fff;border:2px solid #f0d3ab;box-shadow:0 4px 0 rgba(67,40,24,.13);transition:transform .15s cubic-bezier(.34,1.56,.64,1),box-shadow .15s;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;color:var(--ink)}
-.btn:hover{transform:translateY(-2px)}.btn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(67,40,24,.13)}
-.btn:disabled{opacity:.5;cursor:default;transform:none}
-.btn.pri{background:linear-gradient(90deg,#4f46e5,#9333ea);border-color:transparent;color:#fff}
-.btn.go{background:#047857;border-color:transparent;color:#fff}
-.btn.wa{background:#0b7a43;border-color:transparent;color:#fff}
-.btn.bad{background:#fff1f2;border-color:#fda4af;color:var(--rose)}
-.btn.badf{background:#be123c;border-color:transparent;color:#fff}
-.btn.wide{width:100%}.btn.sm{min-height:36px;padding:5px 12px;font-size:14px;border-radius:11px}
+/* Tiga panel miring; --m = selisih kemiringan sisi atas dan bawah */
+main{flex:1 1 auto;display:flex;min-height:520px;--m:56px}
+.game{position:relative;color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent;flex:1 1 0;display:flex;align-items:flex-end;transition:flex-grow .45s cubic-bezier(.2,.8,.2,1);clip-path:polygon(var(--m) 0,100% 0,calc(100% - var(--m)) 100%,0 100%)}
+.game+.game{margin-left:-48px}
+.catur{clip-path:polygon(0 0,100% 0,calc(100% - var(--m)) 100%,0 100%);background:#050505}
+.juragan{background:#bcc3a5}
+.detektif{clip-path:polygon(var(--m) 0,100% 0,100% 100%,0 100%);background:#0c1518}
+img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:filter .3s}
+/* Tinggi gambar dibatasi supaya adegannya tetap di atas tulisan, juga di layar laptop yang pendek */
+.catur img{height:84%;object-position:54% 60%}.juragan img{height:calc(100% - 240px);object-position:72% 30%}.detektif img{height:84%;object-position:57% 0}
+.catur::before,.detektif::before{content:"";position:absolute;inset:40% 0 0;z-index:1;background:linear-gradient(transparent,rgba(5,5,5,.86) 55%,#050505)}
+.detektif::before{inset:45% 0 0;background:linear-gradient(transparent,rgba(8,14,16,.88) 52%,#080e10)}
+.isi{z-index:1;width:100%;display:flex;flex-direction:column;align-items:flex-start;gap:20px;padding:0 72px max(44px,env(safe-area-inset-bottom)) 40px}
+.juragan .isi{position:relative;padding:52px 72px max(44px,env(safe-area-inset-bottom)) 56px}
+.detektif .isi{padding-right:40px;padding-left:60px}
+.juragan .isi::before,.juragan .isi::after{content:"";position:absolute;inset:0;z-index:-1;background:#e3222b;clip-path:polygon(0 24px,100% 0,100% 100%,0 100%)}
+.juragan .isi::after{top:9px;background:#fffdf4}
+h2{line-height:.98;margin-bottom:11px}
+/* Lebar kalimat dikunci ke lebar layar, supaya barisnya tidak berubah saat panel melebar */
+p{width:calc(31vw - 96px);max-width:380px;text-wrap:pretty}
+.catur h2{font:700 clamp(38px,4.2vw,72px)/.98 Fredoka,"Arial Rounded MT Bold",sans-serif}
+.catur p{font:500 18px/1.45 Fredoka,system-ui,sans-serif;color:#efe6da}
+.juragan h2{font:400 clamp(40px,4.45vw,76px)/.94 "Titan One","Arial Black",sans-serif;color:#e3222b;-webkit-text-stroke:.14em #ffc91f;paint-order:stroke fill;filter:drop-shadow(0 4px 0 #14213d)}
+.juragan p{font:500 17px/1.45 Lexend,system-ui,sans-serif;color:#14213d}
+.detektif h2{font:400 clamp(46px,5.1vw,88px)/1.02 Anton,Impact,sans-serif}
+.detektif p{font:500 19px/1.4 Barlow,system-ui,sans-serif;color:#e9dfc9}
+.hp{display:none}
+.tb{display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:0 30px;color:#fff;white-space:nowrap}
+.game:focus-visible{outline:0}.game:focus-visible .tb{outline:3px solid #ffd23f;outline-offset:4px}
+.juragan:focus-visible .tb{outline-color:#14213d}
+.catur .tb{border-radius:18px;background:#6b2fd6;font:600 19px/1 Fredoka,system-ui,sans-serif}
+.juragan .tb{border-radius:14px;background:#d81e27;box-shadow:0 5px 0 #9c1018;font:700 18px/1 Lexend,system-ui,sans-serif}
+.detektif .tb{border-radius:4px;background:#c4261d;box-shadow:inset 0 -3px 0 rgba(0,0,0,.28);font:700 19px/1 Barlow,system-ui,sans-serif}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 
-/* Kepala */
-header{max-width:1180px;margin:0 auto 10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.logo{width:42px;height:42px;border-radius:14px;background:linear-gradient(135deg,#f472b6,#6366f1);display:grid;place-items:center;font-size:22px;flex:none}
-h1{font-size:clamp(18px,4.8vw,25px);font-weight:700;line-height:1.1;color:#fff}
-.brand{display:flex;align-items:center;gap:10px;flex:1 1 200px}
-.brand a{font-size:13px;color:#b8b8b8;text-decoration:none}.brand a:hover{text-decoration:underline}
-.tools{display:flex;gap:8px;align-items:center}
-.elo{background:#fff;border:2px solid #f0d3ab;border-radius:14px;padding:5px 12px;font-size:13px;line-height:1.25;font-variant-numeric:tabular-nums;white-space:nowrap}
-.elo i{font-style:normal}.elo b{color:var(--ind);font-size:15px}
-.tools .btn{padding:6px 12px}
-.badge{background:var(--ind-l);color:var(--ind-d);border-radius:99px;font-size:12px;padding:0 7px}
-
-/* Tata letak */
-main{max-width:1180px;margin:auto;display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
-.stage{display:flex;flex-direction:column;align-items:center;gap:8px;--bw:min(100%,560px,max(280px,100dvh - 300px))}
-.stage>*{width:var(--bw)}
-aside{display:flex;flex-direction:column;gap:12px;width:100%;max-width:560px;margin:auto}
-.card{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:14px;box-shadow:0 4px 14px rgba(67,40,24,.07)}
-.card h2{font-size:15px;font-weight:600;margin-bottom:8px}
-@media(min-width:1024px){main{grid-template-columns:250px minmax(0,1fr) 270px;align-items:start}aside{margin:0}.stage{order:0}.left{order:-1}}
-@media(max-width:1023px){.left{order:3}}
-@media(max-width:560px){header{flex-wrap:nowrap;gap:6px;margin-bottom:8px}.brand{flex:1 1 0;gap:8px}.brand a,#wdl,.elo br{display:none}.logo{width:36px;height:36px;border-radius:12px;font-size:18px}h1{font-size:16px}.tools{gap:6px}.tools .btn{padding:6px 9px}.elo{padding:10px}}
-
-/* Bilah pemain */
-.pl{display:flex;align-items:center;gap:10px;background:var(--card);border:2px solid #e9d5ff;border-radius:16px;padding:6px 10px}
-.pl.w{border-color:#bae6fd}
-.pl.on{box-shadow:0 0 0 3px #34d399}
-.ava{width:38px;height:38px;border-radius:12px;background:#d6d3d1;flex:none;padding:3px}.pl.w .ava{background:#292524}
-.ava svg,.pc svg,.pick svg,.hero svg{width:100%;height:100%;overflow:visible;display:block}
-.who{flex:1}.who b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.25}
-.caps{font-size:15px;line-height:18px;min-height:18px;letter-spacing:-1px;color:#5b4636;white-space:nowrap;overflow:hidden}.caps i{font:600 12px Fredoka;letter-spacing:0;margin-left:6px;color:var(--grn)}
-.clk{font-weight:700;font-size:20px;font-variant-numeric:tabular-nums;background:#000;color:#fff;border:2px solid #000;border-radius:12px;padding:4px 12px;min-width:86px;text-align:center}
-.pl.w .clk{background:#fff;color:#000}
-.pl .clk.low{background:#be123c;border-color:#be123c;color:#fff}
-
-/* Papan */
-.frame{position:relative;background:linear-gradient(145deg,#9C6644,#7F4F24);border-radius:22px;--fp:clamp(6px,2%,13px);padding:var(--fp);box-shadow:0 18px 32px -12px rgba(67,40,24,.4),inset 0 2px 4px rgba(255,255,255,.25)}
-.grid{display:grid;grid-template-columns:repeat(8,1fr);border-radius:11px;overflow:hidden;border:2px solid rgba(67,40,24,.4)}
-.sq{position:relative;aspect-ratio:1;padding:0;display:grid;place-items:center;background:var(--light);user-select:none;-webkit-user-select:none}
-.sq.d{background:var(--dark)}
-.sq:focus-visible{outline-offset:-4px;z-index:3}
-.sq.last{background:#c9f2dc}.sq.d.last{background:#93d9b6}
-.sq.chk{background:radial-gradient(circle,#FF4D6D,#C9184A)}
-.sq.pre{background:#fb9b4a}
-.sq.sel{background:#FDE047;box-shadow:inset 0 0 0 3px #EAB308}
-.sq small{position:absolute;font-size:clamp(9px,2.3vw,11px);font-weight:600;line-height:1;color:#6b4430;pointer-events:none;z-index:3}
-.sq .rk{top:3px;left:3px}.sq .fl{bottom:3px;right:3px}
-.pc{width:100%;height:100%;transition:transform .15s cubic-bezier(.34,1.56,.64,1);z-index:2;pointer-events:none}
-@media(hover:hover){.sq:hover .pc{transform:translateY(-3px) scale(1.05)}}
-.sq.sel .pc{transform:translateY(-4px) scale(1.09)}
-.pc.ko{visibility:hidden}
-.dot:after{content:"";position:absolute;width:30%;height:30%;border-radius:50%;background:rgba(59,130,246,.6);z-index:3}
-.cap:after{content:"";position:absolute;inset:6%;border-radius:50%;border:4px solid rgba(244,63,94,.85);animation:ring .9s infinite alternate;z-index:3}
-#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
-#arr{position:absolute;inset:calc(var(--fp) + 2px);width:calc(100% - 2*var(--fp) - 4px);height:calc(100% - 2*var(--fp) - 4px);pointer-events:none;z-index:4}#arr path{stroke:#4f46e5;stroke-width:.17;stroke-linecap:round;opacity:.85}#arr polygon{fill:#4f46e5;opacity:.85}#arr rect{fill:#4f46e5;opacity:.28}
-.shake{animation:shake .45s ease-in-out}
-@keyframes ring{from{transform:scale(.94);opacity:.7}to{transform:scale(1.02)}}
-@keyframes shake{0%,100%{transform:none}15%{transform:translate(-8px,6px) rotate(-1deg)}30%{transform:translate(8px,-6px) rotate(1deg)}45%{transform:translate(-6px,-4px)}60%{transform:translate(6px,4px)}75%{transform:translate(-3px,2px)}}
-@media(prefers-reduced-motion:reduce){.shake,.cap:after{animation:none}.btn,.pc{transition:none}}
-
-.stat{color:#fff;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;min-height:30px;font-weight:600;text-align:center}
-.stat .btn{box-shadow:none}.stat span:not(:last-child){flex-basis:100%}
-.acts{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(max-content,1fr);gap:7px}
-.acts .btn{flex-direction:column;padding:5px 2px;font-size:13px;line-height:1.2;gap:1px;min-height:52px}.acts i{font-style:normal;font-size:17px}
-.hist{max-height:300px;overflow:auto;font-size:14px;font-variant-numeric:tabular-nums}
-.hist ol{margin:0;padding:0;list-style:none}
-.hist li{display:grid;grid-template-columns:34px 1fr 1fr;padding:3px 6px;border-radius:8px}.hist li:nth-child(even){background:#fdf3e3}
-.hist li span:first-child{color:var(--mut)}
-.leg{margin:0;padding:0;list-style:none;font-size:14px}.leg li{display:flex;justify-content:space-between;padding:3px 0}
-.mut{color:var(--mut);font-size:14px}
-
-/* Dialog */
-dialog{border:4px solid var(--ind-b);border-radius:26px;background:var(--card);color:var(--ink);padding:20px;width:min(430px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;box-shadow:0 24px 60px rgba(49,46,129,.35)}
-dialog::backdrop{background:rgba(0,0,0,.72)}
-dialog h2{font-size:22px;font-weight:700;line-height:1.2;color:var(--ind-d)}
-.top{display:flex;align-items:center;gap:8px;margin-bottom:12px}.top h2{flex:1;outline:none}
-.x{width:44px;height:44px;margin:-8px -8px -8px 0;border-radius:50%;font-size:18px;color:var(--mut);flex:none}.x:hover{background:#f6eadb}
-.back{width:44px;height:44px;margin:-8px 0 -8px -10px;font-size:22px;border-radius:50%;flex:none}.back:hover{background:#f6eadb}
-.col{display:flex;flex-direction:column;gap:12px}
-.mode{display:grid;grid-template-columns:54px 1fr;gap:12px;align-items:center;text-align:left;padding:10px 14px;border-radius:18px;border:2px solid #f0d3ab;background:#fff;box-shadow:0 4px 0 rgba(67,40,24,.13);transition:transform .15s}
-.inst{display:grid;grid-template-columns:38px 1fr auto;gap:10px;align-items:center;text-align:left;width:100%;padding:7px 10px;border:2px solid #f9a8d4;border-radius:16px;background:#fdf2f8;color:var(--ink)}.inst[hidden]{display:none}
-.inst b{display:block;font-weight:600;font-size:16px;line-height:1.2}.inst small{font-size:14px;line-height:1.2;color:var(--mut)}.inst i{font-style:normal;font-weight:600;font-size:14px;background:#be185d;color:#fff;border-radius:99px;padding:5px 12px}
-.lang{display:flex;flex:none;margin:-6px 0 -6px auto;border:2px solid var(--line);border-radius:99px;overflow:hidden;background:#fff}.lang button{border:0;background:none;font:600 14px Fredoka,system-ui,sans-serif;color:var(--mut);padding:0 11px;min-height:36px;cursor:pointer}.lang [aria-pressed=true]{background:var(--ind);color:#fff}
-.appx{display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:center}.appx p{margin:0}.steps{margin:0;padding-left:24px;display:grid;gap:8px;line-height:1.45}.steps[hidden]{display:none}.steps svg{vertical-align:-4px}
-.inst[data-push]:not([hidden]){grid-template-columns:1fr auto;padding-left:14px}
-@media(display-mode:standalone){#bApp{display:none}html{overscroll-behavior-y:contain}}
-.mode:hover{transform:translateY(-2px)}.mode .pick{width:54px;height:54px}
-.mode b{display:block;font-weight:600;font-size:17px;line-height:1.25}.mode small{font-size:14px;color:var(--mut)}
-.mode.hot{background:linear-gradient(90deg,#4338ca,#7e22ce);color:#fff;border-color:transparent}.mode.hot small{color:#e0e7ff}
-.hero{display:flex;justify-content:center;height:84px;margin:-4px 0 2px}.hero div{width:84px}
-label.f,fieldset.f{display:block;border:0;padding:0;margin:0}
-.f>span,.f legend{display:block;font-weight:600;font-size:14px;margin-bottom:5px;padding:0}
-input[type=text],input[type=email],input[type=search],select{width:100%;min-height:46px;border:2px solid #e8c79b;border-radius:14px;background:#fff;padding:8px 12px;font-size:16px;font-weight:500}
-input::placeholder{color:#8f705c;opacity:1}
-input[type=range]{width:100%;accent-color:var(--ind);height:30px;margin:0}
-.code{text-transform:uppercase;letter-spacing:.18em;font-weight:600}.code::placeholder{letter-spacing:0;text-transform:none;font-weight:500}
-.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.seg.four{grid-template-columns:3fr 3fr 4fr 3.4fr;gap:6px}.seg.four span{font-size:clamp(13px,3.9vw,15px);white-space:nowrap}.seg.three{grid-template-columns:repeat(3,1fr)}.seg label{position:relative;cursor:pointer}.seg input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer}
-.seg span{display:grid;place-items:center;min-height:46px;border:2px solid #e8c79b;border-radius:14px;background:#fff;font-weight:600}
-.seg input:checked+span{background:var(--ind-l);border-color:var(--ind);color:var(--ind-d)}.seg input:focus-visible+span{outline:3px solid var(--ind);outline-offset:2px}
-.row{display:flex;gap:8px}.row>:first-child{flex:1}
-.or{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:14px}.or:before,.or:after{content:"";flex:1;height:2px;background:var(--line)}
-.big{font-size:38px;font-weight:700;letter-spacing:.14em;text-indent:.14em;text-align:center;color:var(--ind-d);background:var(--ind-l);border:2px dashed #818cf8;border-radius:18px;padding:8px;user-select:all;-webkit-user-select:all}
-.err{color:var(--rose);font-weight:600;font-size:14px}
-.spin{display:inline-block;width:16px;height:16px;border:3px solid var(--ind-b);border-top-color:var(--ind);border-radius:50%;animation:sp 1s linear infinite;vertical-align:-3px;margin-right:6px}@keyframes sp{to{transform:rotate(1turn)}}
-.mid{text-align:center}
-.emo{font-size:52px;line-height:1.1}
-.promo{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.promo button{border:2px solid #f0d3ab;border-radius:16px;background:#fff;padding:6px 0;font-weight:600;font-size:13px}.promo button:hover{background:#fef3c7}
-.box{background:var(--ind-l);border:2px solid var(--ind-b);border-radius:16px;padding:10px 12px}
-.box b{font-size:20px;color:var(--ind-d);font-variant-numeric:tabular-nums}
-.fr{display:flex;align-items:center;gap:8px;border:2px solid var(--ind-b);border-radius:16px;padding:8px 10px;background:#fff}.fr div{flex:1}.fr b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fr small{color:var(--mut)}
-
-#cName,#cMail{overflow-wrap:anywhere}#cCode{font-size:clamp(24px,8vw,34px);letter-spacing:.08em;text-indent:.08em;white-space:nowrap}
-.as{font-size:14px}.as b{font-weight:600}
-.lnk{color:var(--ind);font-weight:600;text-decoration:underline;text-underline-offset:3px;padding:4px 0}.col>.lnk{align-self:center;min-height:36px}
-/* Peringkat & histori */
-.me{display:flex;align-items:center;gap:10px}.me div{flex:1}.me b,.me strong{display:block;font-size:17px;line-height:1.25;font-weight:600;overflow-wrap:anywhere}.me small{font-size:14px;color:var(--mut)}
-.rl{display:flex;flex-direction:column;gap:6px;max-height:min(420px,50dvh);overflow:auto}
-.rr{display:grid;grid-template-columns:30px 1fr auto;align-items:center;gap:8px;border:2px solid var(--line);border-radius:14px;padding:6px 10px;background:#fff}
-.rr .act{display:flex;gap:6px}.dot2{width:12px;height:12px;border-radius:50%;background:#d6c7b2;justify-self:center}.dot2.on{background:#16a34a;box-shadow:0 0 0 3px #bbf7d0}.rr.c4{grid-template-columns:30px 1fr auto auto}#cList{max-height:max(170px,min(420px,100dvh - 330px))}#cBox{flex:none;max-height:min(220px,34dvh)}
-.nb{font-style:normal;display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:99px;background:var(--rose);color:#fff;font-size:13px;vertical-align:2px}.nb[hidden]{display:none}
-.emo2{font-size:26px;line-height:36px;text-align:center}.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}.duo .mode{grid-template-columns:36px 1fr;gap:8px;padding:9px 10px}.duo .mode .pick{width:36px;height:36px}.duo .mode b{font-size:15px;min-width:0}
-@media(max-width:380px){.duo .mode{grid-template-columns:28px 1fr;gap:6px;padding:9px 8px}.duo .mode :is(.pick,.emo2){width:28px;height:28px;font-size:21px;line-height:28px}.duo .mode b{font-size:14px}}
-@media(max-width:350px){.duo .mode{grid-template-columns:1fr;text-align:center}.duo .mode :is(.pick,.emo2){display:none}}
-/* Turnamen */
-.seg.twoc,.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.two .btn{font-size:14px;padding:8px;text-align:center}.tl h3,#tBody h3{font-size:15px;color:var(--ind-d);margin:4px 0 -4px}
-#tName{overflow-wrap:anywhere}.turn strong{font-size:17px;font-weight:600;color:var(--ind-d);overflow-wrap:anywhere}.turn p{margin-top:2px}.okk{color:var(--grn);font-weight:600}.champ b{display:block;font-size:24px;overflow-wrap:anywhere}.pls{gap:6px}
-.tms{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.tm{border:2px solid var(--line);border-radius:14px;background:#fff;padding:6px 10px;min-width:0}.tm.me{display:block;border-color:var(--ind)}.tm.live{border-color:var(--rose)}
-.tm div{display:flex;gap:6px;font-size:15px;line-height:1.5}.tm span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tm i{font-style:normal;font-weight:700;color:var(--grn)}.tm .won{font-weight:600}.tm .lost{color:var(--mut)}.tm small{display:block;font-size:13px;line-height:1.3;color:var(--mut);margin-top:2px}
-.tt{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums;table-layout:fixed}.tt :is(th,td){padding:6px 2px;text-align:center;border-bottom:2px solid var(--line);width:34px}.tt :is(th,td):nth-child(2){width:auto;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tt :is(th,td):last-child{width:48px;font-weight:700}.tt th{font-size:13px;color:var(--mut);font-weight:600}.tt .me{display:table-row;background:var(--ind-l)}
-.rr.me{display:grid;border-color:var(--ind);background:var(--ind-l)}
-.rr .no{text-align:center;font-weight:700;color:var(--mut);font-variant-numeric:tabular-nums}
-.rr b{display:block;font-size:15px;font-weight:600;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rr small{display:block;font-size:13px;line-height:1.3;color:var(--mut)}
-.rr .pt{font-weight:700;font-size:17px;color:var(--ind-d);font-variant-numeric:tabular-nums}.rr .up{color:var(--grn)}.rr .dn{color:var(--rose)}.rr .na{color:var(--mut)}
-
-.caps:empty{display:none}
-
-/* Chat: kartu di samping papan (layar lebar) atau panel dari bawah (HP) */
-.sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
-.pl,.acts .btn{position:relative}.acts .nb{position:absolute;top:-7px;right:-3px;font-weight:600}
-#chat{display:flex;flex-direction:column;gap:8px;padding:12px 14px}#chat .top{margin:0}#chat h2{margin:0;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#hMute{flex:none;font-size:14px;min-height:36px}
-#hList{height:190px;overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:6px;background:#fdf3e3;border-radius:14px;padding:8px}#hList>:first-child{margin-top:auto}
-.msg{position:relative;align-self:flex-start;max-width:85%;background:#fff;border:2px solid var(--line);border-radius:14px 14px 14px 4px;padding:4px 10px;line-height:1.35;overflow-wrap:anywhere}.msg.mine{align-self:flex-end;background:var(--ind-l);border-color:var(--ind-b);border-radius:14px 14px 4px 14px}
-#hQuick{display:flex;gap:6px;overflow-x:auto;padding-bottom:5px;flex:none}#hQuick .btn{flex:none;box-shadow:none;font-weight:500}#hForm{flex:none}#hForm .btn{padding:8px 14px}
-#hBub{position:absolute;z-index:7;inset:3px 100px 3px 42px;text-align:left;background:var(--ind);color:#fff;border-radius:12px;padding:0 12px;font-weight:600;font-size:15px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#dOver .row{flex-wrap:wrap}#dOver .row .btn{flex:1 1 auto!important;padding:8px 10px;gap:5px;white-space:nowrap}
-@media(min-width:1024px){#bChat,#hX,#hBub{display:none}#hQuick{flex-wrap:wrap}#hQuick .btn{min-height:32px;padding:3px 9px;font-size:13px}}
-@media(max-width:1023px){#chat{position:fixed;z-index:20;left:0;right:0;bottom:var(--kb,0px);margin:auto;width:min(100%,560px);height:min(330px,var(--vh,100dvh) - 8px);border-radius:22px 22px 0 0;border-width:3px;border-color:var(--ind-b);border-bottom:0;padding-bottom:max(10px,env(safe-area-inset-bottom));box-shadow:0 -14px 40px rgba(0,0,0,.45)}#hList{flex:1;height:auto;min-height:0}}
-@media(orientation:landscape) and (max-height:500px) and (min-width:480px) and (max-width:1023px){#chat{left:auto;margin:0;width:min(360px,50vw);border-radius:22px 0 0 0}}
-
-/* Belajar opening: panel penjelasan menggantikan bilah pemain, jam, dan tombol */
-.learn :is(.pl,.stat,.acts){display:none}
-@media(max-width:560px) and (orientation:portrait){.learn .frame{width:min(var(--bw),max(250px,100svh - 262px))}}
-#learn,#review{display:flex;flex-direction:column;gap:8px;padding:12px 14px}:is(#learn,#review) .top{margin:0}:is(#learn,#review) h2{font-size:18px;margin:0;color:var(--ind-d)}
-#learn .badge,#review .badge,.op .badge{font-size:13px;padding:2px 9px;white-space:nowrap;font-weight:600}
-.bar{height:6px;border-radius:9px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:#34d399;border-radius:9px;transition:width .3s}
-.say{min-height:94px}.say b{display:block;font-size:17px;font-weight:600;line-height:1.3}.say p{line-height:1.4}.say .mut{margin-bottom:4px}
-#learn .row .btn{flex:1;padding:8px}
-/* Game review: lambang penilaian (.kc), bilah unggul (.ev), ringkasan (.va, .vt) */
-@media(min-width:561px) and (min-height:501px),(max-width:560px) and (orientation:portrait){.rev .frame{width:min(var(--bw),max(240px,100svh - 350px))}}
-@media(max-width:560px) and (orientation:portrait){.rev .frame{width:min(var(--bw),max(240px,100svh - 306px))}}
-@media(max-width:350px){#review .badge{display:inline}#review .nav{gap:5px}#review .nav .btn{padding:8px!important;font-size:12px!important;gap:3px}}
-#review{gap:6px}#review h2{flex:1}#review .say{min-height:88px}#review .say p{font-size:15px;line-height:1.35}#review .nav .btn{flex:none;padding:8px 12px}#review .nav .btn:nth-child(n+2):nth-child(-n+3){flex:1 1 auto;padding:8px 6px;font-size:14px;white-space:nowrap}
-.kc{display:inline-grid;place-items:center;flex:none;width:24px;height:24px;border-radius:50%;font-style:normal;font-weight:700;font-size:12px;line-height:1;color:#fff;background:#64748b}
-.kc.best,#review .badge.best{background:#047857;color:#fff}.kc.good,#review .badge.good{background:#4d7c0f;color:#fff}.kc.book{background:#e7d3b5}.kc.inacc,#review .badge.inacc{background:#a16207;color:#fff}.kc.mist,#review .badge.mist{background:#c2410c;color:#fff}.kc.blun,#review .badge.blun{background:var(--rose);color:#fff}
-.sq .kc{position:absolute;top:-1px;right:-1px;z-index:4;width:clamp(17px,40%,26px);height:auto;aspect-ratio:1;font-size:clamp(10px,2.6vw,13px);box-shadow:0 0 0 2px #fff;pointer-events:none}
-.ev{height:12px;border-radius:9px;background:#26262b;border:2px solid var(--line);overflow:hidden}.ev i{display:block;height:100%;background:#fff;transition:width .25s}.evt{min-height:18px;margin-top:-4px}
-.va{display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:center}.va div{border-radius:16px;padding:8px;background:#26262b;color:#fff;min-width:0}.va .w{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}.va b{display:block;font-size:28px;line-height:1.15;font-variant-numeric:tabular-nums}.va small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.vt{width:100%;border-collapse:collapse;text-align:center}.vt td{width:26%;font-weight:700;font-variant-numeric:tabular-nums;padding:3px}.vt th{text-align:left;font-weight:500;padding:3px}.vt .kc{margin-right:8px;vertical-align:middle}
-#vBody{display:flex;flex-direction:column;gap:9px}#vBody h3{margin:4px 0 0;font-size:16px;color:var(--ind-d)}#vBody .rr{width:100%;text-align:left;cursor:pointer}#vBody .rr:hover{background:var(--ind-l)}.tip h3{margin:0 0 4px!important}.tip p+p{margin-top:6px}
-.vend{position:sticky;bottom:-20px;margin:0 -4px -4px;padding:8px 4px 4px;background:var(--card)}
-.hist li button{justify-self:start;display:flex;align-items:center;gap:4px;min-height:28px;padding:1px 6px;border-radius:7px;font-weight:500}.hist li button:hover{background:var(--ind-l)}.hist .now{background:var(--ind)!important;color:#fff}.hist .kc{width:18px;height:18px;font-size:10px}
-#oList{max-height:max(170px,min(520px,100dvh - 270px))}#oList h3{font-size:15px;color:var(--ind-d);margin:6px 0 0}#oList h3:first-child{margin-top:0}.risk:empty{display:none}.risk{background:#fff7ed;border-radius:12px;padding:8px 10px;font-size:15px;line-height:1.4;color:#7c2d12}.op{width:100%;text-align:left;cursor:pointer}.op:hover{background:var(--ind-l)}
-
-/* HP tegak: semua kontrol dipadatkan supaya papan selebar mungkin dan tombol tetap terlihat.
-   svh = tinggi layar saat bilah browser tampil, jadi ukuran papan tidak berubah ketika digulir. */
-@media(max-width:479px),(max-width:560px) and (orientation:portrait){
-  body{padding-top:max(6px,env(safe-area-inset-top));padding-bottom:max(8px,env(safe-area-inset-bottom))}
-  header{margin-bottom:6px}.elo i{display:none}.elo{padding:8px 10px}h1{font-size:15px}
-  .tools .btn{min-height:40px}.logo{width:34px;height:34px}
-  .stage{gap:6px;--bw:min(100%,max(300px,100svh - 236px))}
-  .pl{padding:2px 6px;border-radius:13px;gap:8px}.ava{width:34px;height:34px;border-radius:10px}
-  .who b{line-height:1.2;font-size:15px}.caps{font-size:14px;line-height:16px;min-height:16px}.clk{font-size:19px;padding:3px 10px;min-width:80px}
-  .frame{border-radius:16px;--fp:6px}
-  .stat{min-height:22px;line-height:1.3}
-  .acts{gap:5px}.acts .btn{min-height:44px;padding:2px 3px;font-size:12px;border-radius:12px}.acts i{font-size:15px;line-height:1.15}
-  dialog{padding:16px;border-width:3px}
+@media (min-width:901px){
+  .catur img,.detektif img{-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}
+  .game:focus-visible{flex-grow:1.28}
+  @media (hover:hover){main:hover .game:hover{flex-grow:1.28}main:hover .game:not(:hover){flex-grow:1}main:hover .game:not(:hover) img{filter:brightness(.5)}}
 }
-@media(max-width:560px) and (max-height:740px){.hero{display:none}}
-@media(max-width:350px){.logo,.badge,#mRank{display:none}}
-@media(max-width:479px) and (max-height:520px){.hero{display:none}.mode{padding:7px 12px}}
-
-/* HP mendatar: papan setinggi layar di kiri, semua kontrol di kanan */
-@media(orientation:landscape) and (max-height:500px) and (min-width:480px) and (max-width:1023px){
-  body{display:grid;grid-template-columns:auto minmax(0,360px);grid-template-rows:auto auto minmax(22px,1fr) auto auto;justify-content:center;gap:5px 14px;padding-top:8px;padding-bottom:8px}
-  main,.stage{display:contents}
-  .stage>*,header{width:auto;grid-column:2;margin:0}
-  header{grid-row:1;flex-wrap:nowrap;gap:6px}#plTop{grid-row:2}.stat{grid-row:3;min-height:22px}#plBot{grid-row:4}.acts{grid-row:5}
-  .frame{grid-column:1;grid-row:1/6;--f:min(100svh - 16px,100vw - 324px);width:var(--f);height:var(--f);--fp:6px;border-radius:14px}
-  #learn,#review{grid-row:2/6;align-self:center;padding:10px 12px}
-  .brand{flex:1 1 0}.tools{flex:none}.brand a,#wdl,.elo br,.elo i{display:none}.logo{width:36px;height:36px;font-size:18px}h1{position:absolute;clip-path:inset(50%)}
-  .tools{gap:6px}.tools .btn{min-height:40px;padding:4px 9px}.elo{padding:7px 10px}
-  .pl{padding:2px 8px;border-radius:13px}.ava{width:34px;height:34px}.caps{line-height:16px;min-height:16px}
-  .acts{gap:5px}.acts .btn{min-height:44px;padding:2px 3px;font-size:12px;border-radius:12px}.acts i{font-size:15px;line-height:1.15}
-  aside{grid-column:1/3;margin:8px auto 0}
-  dialog{width:min(620px,calc(100vw - 24px));padding:14px 18px;max-height:calc(100dvh - 12px);border-width:3px}
-  .col{gap:9px}.top{margin-bottom:0}.hero{display:none}
-  .mode{padding:6px 14px;grid-template-columns:44px 1fr}.mode .pick{width:44px;height:44px}
-  [data-v=setup],[data-v=wait]{display:grid;grid-template-columns:1fr 1fr;align-items:end}
-  [data-v=setup]>:is(.top,.box,.err,#sJoin),[data-v=wait]>:is(.top,p){grid-column:1/3}
-  .emo{font-size:34px}.big{font-size:30px;padding:3px}
-  #wStat{order:1}
+@media (min-width:901px) and (max-height:700px){.catur img{height:74%;object-position:54% 80%}.detektif img{height:66%}}
+/* HP dan tablet tegak: panel ditumpuk, ketiganya muat dalam satu layar */
+@media (max-width:900px){
+  header{gap:16px;padding:max(10px,env(safe-area-inset-top)) 20px 12px}
+  h1{font-size:16px;max-width:200px}
+  main{flex-direction:column;min-height:0;--m:22px}
+  .game{flex:1 0 252px;clip-path:polygon(0 var(--m),100% 0,100% calc(100% - var(--m)),0 100%)}
+  .game+.game{margin:-16px 0 0}
+  .catur{clip-path:polygon(0 0,100% 0,100% calc(100% - var(--m)),0 100%)}
+  .detektif{clip-path:polygon(0 var(--m),100% 0,100% 100%,0 100%)}
+  img,.catur img,.juragan img,.detektif img{height:100%}
+  .catur img{object-position:50% 64%}.juragan img{object-position:80% 58%}
+  .isi,.juragan .isi,.detektif .isi{flex-direction:row;align-items:flex-end;justify-content:space-between;gap:14px;padding:0 20px 34px}
+  .juragan .isi{padding-top:26px}
+  .detektif .isi{padding-bottom:max(34px,env(safe-area-inset-bottom))}
+  h2,.catur h2,.juragan h2,.detektif h2{font-size:32px}
+  .detektif br{display:none}
+  p{width:auto;max-width:none}.pc{display:none}.hp{display:inline}
+  .catur p{font-size:15px;line-height:1.35}.juragan p{font-size:14px;line-height:1.35}.detektif p{font-size:16px;line-height:1.3}
+  .catur .tb,.juragan .tb,.detektif .tb{flex:none;min-height:46px;padding:0 18px;font-size:16px}
 }
-
-/* Pesan singkat: popover supaya selalu di atas dialog */
-#toast{position:fixed;inset:auto;left:50%;top:max(18px,env(safe-area-inset-top));transform:translateX(-50%);margin:0;width:max-content;max-width:calc(100vw - 24px);border:3px solid #f472b6;border-radius:99px;background:#fff;color:#9d174d;font:600 16px/1.3 Fredoka,system-ui,sans-serif;padding:9px 20px;text-align:center;box-shadow:0 10px 30px rgba(67,40,24,.25);pointer-events:none}
-#shout{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:6;pointer-events:none;background:#fff;border:4px solid #f472b6;color:#be185d;border-radius:99px;padding:8px 26px;font-size:28px;font-weight:700;animation:pop .3s cubic-bezier(.34,1.56,.64,1)}
-@keyframes pop{from{transform:translate(-50%,-50%) scale(.3)}}
+@media (min-width:560px) and (max-width:900px){.catur img{object-position:50% 45%}.juragan img{object-position:80% 34%}.detektif img{object-position:50% 30%}}
+@media (max-width:360px){header{padding-left:16px;padding-right:16px}h1{font-size:14px;max-width:170px}.catur img{object-position:50% 100%}h2,.catur h2,.juragan h2,.detektif h2{font-size:28px}.isi,.juragan .isi,.detektif .isi{padding-left:16px;padding-right:16px;gap:10px}.catur .tb,.juragan .tb,.detektif .tb{padding:0 14px}}
+@media (prefers-reduced-motion:reduce){.game,img{transition:none}}
 </style></head>
 <body>
 <header>
-  <div class="brand"><div class="logo" aria-hidden="true">⚔️</div><div><h1>Just Battle Chess</h1><a href="https://trekkr.online/">trekkr.online</a></div></div>
-  <div class="tools">
-    <button class="elo" id="bRank" aria-label="Peringkat dan histori">🏆 <i>ELO catur </i><b id="elo">1200</b><br><span id="wdl"></span></button>
-    <button class="btn" id="bSound" aria-label="Suara" aria-pressed="true">🔊</button>
-    <button class="btn" id="bFriends" aria-label="Daftar teman">👥 <span class="badge" id="nFriends">0</span></button>
-  </div>
+  <span class="merek">banta</span>
+  <h1>Tiga game gratis, langsung main di browser.</h1>
 </header>
-
+<!-- Tiap game dibuka di tab baru. Menambah game: tambah satu <a class="game"> dan gambarnya di /depan. -->
 <main>
-  <section class="stage" aria-label="Papan catur">
-    <div class="pl" id="plTop"><div class="ava"></div><div class="who"><b></b><div class="caps"></div></div><div class="clk"></div></div>
-    <div class="frame" id="frame"><div class="grid" id="grid"></div><svg id="arr" viewBox="0 0 8 8" fill="none" aria-hidden="true"></svg><canvas id="fx"></canvas><div id="shout" hidden></div></div>
-    <div class="pl" id="plBot"><div class="ava"></div><div class="who"><b></b><div class="caps"></div></div><div class="clk"></div></div>
-    <section class="card" id="learn" aria-label="Pelajaran opening" hidden></section>
-    <section class="card" id="review" aria-label="Game review" hidden></section>
-    <div class="stat" id="stat" role="status">Memuat permainan…</div>
-    <div class="acts">
-      <button class="btn pri" id="bMenu"><i aria-hidden="true">✨</i>Menu</button>
-      <button class="btn" id="bFlip"><i aria-hidden="true">🔄</i>Putar</button>
-      <button class="btn" id="bUndo"><i aria-hidden="true">↩️</i>Undo</button>
-      <button class="btn" id="bDraw"><i aria-hidden="true">🤝</i>Remis</button>
-      <button class="btn" id="bChat" aria-controls="chat" hidden><i aria-hidden="true">💬</i>Chat<b class="nb" id="hNum" hidden></b></button>
-      <button class="btn bad" id="bResign"><i aria-hidden="true">🏳️</i>Menyerah</button>
+  <a class="game catur" href="/catur" target="_blank" rel="noopener">
+    <img src="/depan/catur.webp" width="1260" height="1400" alt="Kuda putih menyeruduk ratu hitam di papan catur, percikannya beterbangan" fetchpriority="high">
+    <div class="isi">
+      <div><h2>Just Battle<br>Chess</h2>
+      <p><span class="pc">Catur yang bidaknya beneran berantem. Kirim tautannya, temanmu langsung jadi lawan.</span><span class="hp">Bidaknya beneran berantem.</span></p></div>
+      <span class="tb">Main catur<span class="sr"> (buka tab baru)</span></span>
     </div>
-  </section>
-  <aside class="left"><div class="card"><h2>⚔️ Senjata pertarungan</h2>
-    <ul class="leg"><li>♟ Pion<span>Pedang ⚔️</span></li><li>♞ Kuda<span>Tombak 🔱</span></li><li>♝ Gajah<span>Sniper 🎯</span></li><li>♜ Benteng<span>Panah api 🔥</span></li><li>♛ Ratu<span>Sihir ✨</span></li><li>♚ Raja<span>Petir ⚡</span></li></ul></div></aside>
-  <aside><section class="card" id="chat" aria-label="Chat dengan lawan" hidden>
-    <div class="top"><h2 id="hFoe"></h2><button type="button" class="lnk" id="hMute"></button><button type="button" class="x" id="hX" aria-label="Tutup chat">✕</button></div>
-    <div id="hList" role="log" tabindex="0" aria-label="Pesan"></div>
-    <div id="hQuick" role="group" aria-label="Pesan cepat"></div>
-    <form class="row" id="hForm"><input type="text" id="hText" maxlength="200" placeholder="Tulis pesan…" aria-label="Tulis pesan" autocomplete="off" enterkeyhint="send"><button class="btn pri" id="hSend">Kirim</button></form>
-  </section><button type="button" id="hBub" hidden></button>
-  <div class="card"><h2>📜 Riwayat langkah</h2><div class="hist" id="hist" tabindex="0" aria-label="Riwayat langkah"></div></div></aside>
+  </a>
+  <a class="game juragan" href="https://juragan.trekkr.online/" target="_blank" rel="noopener">
+    <img src="/depan/juragan.webp" width="1260" height="1400" alt="Dua lapangan padel biru di tengah kota, tanah kosong di sebelahnya dijual Rp500 juta">
+    <div class="isi">
+      <div><h2>Juragan<br>Padel</h2>
+      <p><span class="pc">Emang lo pikir gampang ngurusnya? Bangun court, urus dramanya, jaga kasnya jangan sampai habis.</span><span class="hp">Emang lo pikir gampang?</span></p></div>
+      <span class="tb">Siapa takut!<span class="sr"> (buka tab baru)</span></span>
+    </div>
+  </a>
+  <a class="game detektif" href="/detektif" target="_blank" rel="noopener">
+    <img src="/depan/detektif.webp" width="1920" height="1080" alt="Detektif berdasi dan bercelana kolor bekerja di garasi, istri dan anaknya menonton">
+    <div class="isi">
+      <div><h2>Detektif <br>Sosmed</h2>
+      <p><span class="pc">Kena PHK, lalu buka kantor detektif di garasi. Cari klien di medsos, periksa chat dan CCTV, jangan salah tuduh.</span><span class="hp">Buktinya ada di chat orang.</span></p></div>
+      <span class="tb">Ambil kasus<span class="sr"> (buka tab baru)</span></span>
+    </div>
+  </a>
 </main>
-
-<dialog id="dMenu" aria-label="Menu permainan">
-  <div data-v="home" class="col">
-    <div class="top"><h2 tabindex="-1">Mau main apa?</h2><div class="lang" role="group" aria-label="Bahasa / Language"><button type="button" data-lang="id" lang="id" title="Bahasa Indonesia">ID</button><button type="button" data-lang="en" lang="en" title="English">EN</button></div><button class="x" data-close aria-label="Tutup">✕</button></div>
-    <button type="button" class="inst" id="bApp"><img src="/icon-192.png" alt="" width="38" height="38"><span><b>Pasang aplikasi</b><small>Gratis, layar penuh</small></span><i aria-hidden="true">Pasang</i></button>
-    <button type="button" class="inst" data-push="home" hidden><span><b></b><small></small></span><i></i></button>
-    <div class="hero" id="hero" aria-hidden="true"></div>
-    <p class="as" id="hAs"></p>
-    <button class="btn go wide" id="bResume" hidden></button>
-    <button class="btn go wide" id="bResAI" hidden></button>
-    <button class="mode hot" data-go="online"><div class="pick" data-p="wq"></div><div><b>Online bareng teman</b><small>Undang lewat tautan</small></div></button>
-    <div class="duo"><button class="mode" data-go="players"><div class="pick" data-p="wn"></div><b>Tantang pemain <i class="nb" id="cNum" hidden></i></b></button><button class="mode" data-go="tours"><div class="emo2" aria-hidden="true">🏆</div><b>Turnamen <i class="nb" id="tNum" hidden></i></b></button></div>
-    <button class="mode" data-go="ai"><div class="pick" data-p="bk"></div><div><b>Lawan AI</b><small>Level 100 sampai 2800, dapat ELO</small></div></button>
-    <div class="duo"><button class="mode" data-go="local"><div class="pick" data-p="wr"></div><b>Berdua di satu layar</b></button><button class="mode" data-go="openings"><div class="pick" data-p="bb"></div><b>Belajar 44 opening</b></button></div>
-    <button class="btn wide" id="bRank2">🏆 Peringkat <small class="mut" id="mRank"></small></button>
-  </div>
-
-  <div data-v="openings" class="col" hidden>
-    <div class="top"><button type="button" class="back" data-go="home" aria-label="Kembali">←</button><h2 tabindex="-1">Belajar opening</h2><button type="button" class="x" data-close aria-label="Tutup">✕</button></div>
-    <div class="seg three"><label><input type="radio" name="os" value="o"><span>Opening</span></label><label><input type="radio" name="os" value="g"><span>Gambit</span></label><label><input type="radio" name="os" value="d"><span>Defense</span></label></div>
-    <div class="rl" id="oList"></div>
-    <p class="mut" id="oNote"></p>
-  </div>
-  <div data-v="opening" class="col" hidden>
-    <div class="top"><button type="button" class="back" data-go="openings" aria-label="Kembali">←</button><h2 tabindex="-1" id="odName"></h2><button type="button" class="x" data-close aria-label="Tutup">✕</button></div>
-    <p class="mut" id="odFor"></p>
-    <p id="odIdea"></p>
-    <p class="risk" id="odRisk"></p>
-    <button type="button" class="btn pri wide" id="odLearn">📖 Pelajari</button>
-    <button type="button" class="btn wide" id="odQuiz">🎯 Latihan dari ingatan</button>
-  </div>
-
-  <div data-v="players" class="col" hidden>
-    <div class="top"><button type="button" class="back" data-go="home" aria-label="Kembali">←</button><h2 tabindex="-1">Tantang pemain</h2><button type="button" class="x" data-close aria-label="Tutup">✕</button></div>
-    <button type="button" class="inst" data-push="players" hidden><span><b></b><small></small></span><i></i></button>
-    <div class="rl" id="cBox" aria-live="polite" hidden></div>
-    <input type="search" id="cQ" maxlength="20" placeholder="Cari nama pemain" aria-label="Cari nama pemain" autocomplete="off" spellcheck="false">
-    <div class="rl" id="cList"></div>
-    <p class="mut">Tantangan berlaku 24 jam, dan partainya masuk peringkat.</p>
-  </div>
-
-  <div data-v="tours" class="col" hidden>
-    <div class="top"><button type="button" class="back" data-go="home" aria-label="Kembali">←</button><h2 tabindex="-1">Turnamen</h2><button type="button" class="x" data-close aria-label="Tutup">✕</button></div>
-    <button type="button" class="inst" data-push="tours" hidden><span><b></b><small></small></span><i></i></button>
-    <button type="button" class="btn pri wide" data-go="tnew">＋ Buat turnamen</button>
-    <div class="col tl" id="tList"></div>
-  </div>
-  <form data-v="tnew" class="col" id="fTour" hidden>
-    <div class="top"><button type="button" class="back" data-go="tours" aria-label="Kembali">←</button><h2 tabindex="-1">Buat turnamen</h2><button type="button" class="x" data-close aria-label="Tutup">✕</button></div>
-    <label class="f"><span>Nama turnamen</span><input type="text" id="nName" maxlength="30" minlength="3" required placeholder="Misalnya: Piala Kantor" autocomplete="off"></label>
-    <fieldset class="f"><legend>Format</legend><div class="seg twoc"><label><input type="radio" name="kind" value="cup" checked><span>🏆 Sistem gugur</span></label><label><input type="radio" name="kind" value="league"><span>📊 Liga</span></label></div></fieldset>
-    <p class="mut" id="nHelp"></p>
-    <label class="f"><span>Waktu</span><select id="nTime"></select></label>
-    <label class="f"><span>Batas mulai tiap babak</span><select id="nLimit"><option value="900">15 menit (main sekarang bareng)</option><option value="86400">1 hari</option><option value="259200">3 hari</option></select></label>
-    <button class="btn pri wide" id="nGo">Buat turnamen</button>
-    <p class="err" id="nErr" role="alert" hidden></p>
-  </form>
-  <div data-v="tour" class="col" hidden>
-    <div class="top"><button type="button" class="back" data-go="tours" aria-label="Kembali">←</button><h2 tabindex="-1" id="tName">Turnamen</h2><button type="button" class="x" data-close aria-label="Tutup">✕</button></div>
-    <div class="col" id="tBody"></div>
-  </div>
-
-  <form data-v="setup" class="col" hidden>
-    <div class="top"><button type="button" class="back" data-go="home" aria-label="Kembali">←</button><h2 tabindex="-1" id="sTitle"></h2><button type="button" class="x" data-close aria-label="Tutup">✕</button></div>
-    <p class="box" id="sInvite" hidden></p>
-    <p class="as" id="iAs"></p>
-    <label class="f" data-for="ai"><span>Level AI: <output id="oElo">1200</output></span><input type="range" id="iElo" min="100" max="2800" step="50" value="1200"></label>
-    <fieldset class="f" data-for="ai online"><legend>Kamu main sebagai</legend><div class="seg">
-      <label><input type="radio" name="side" value="w" checked><span>♔ Putih</span></label><label><input type="radio" name="side" value="r"><span>🎲 Acak</span></label><label><input type="radio" name="side" value="b"><span>♚ Hitam</span></label></div></fieldset>
-    <label class="f"><span>Waktu</span><select id="iTime">
-      <optgroup label="Bullet"><option value="60|0">Bullet 1+0</option><option value="120|1">Bullet 2+1</option></optgroup>
-      <optgroup label="Blitz"><option value="180|2">Blitz 3+2</option><option value="300|0" selected>Blitz 5+0</option></optgroup>
-      <optgroup label="Rapid"><option value="600|0">Rapid 10+0</option><option value="600|5">Rapid 10+5</option></optgroup>
-      <optgroup label="Santai"><option value="0|0">Tanpa waktu</option></optgroup></select></label>
-    <button class="btn pri wide" id="sGo"></button>
-    <p class="err" id="sErr" role="alert" hidden></p>
-    <div class="col" data-for="online" id="sJoin"><div class="or">atau punya kode dari teman?</div>
-      <div class="row"><input type="text" class="code" id="iCode" maxlength="6" placeholder="Kode 6 huruf" aria-label="Kode room" autocomplete="off" autocapitalize="characters" spellcheck="false"><button type="button" class="btn" id="bCode">Gabung</button></div></div>
-  </form>
-
-  <form data-v="join" class="col" hidden>
-    <div class="top"><h2 tabindex="-1" id="jTitle"></h2><div class="lang" role="group" aria-label="Bahasa / Language"><button type="button" data-lang="id" lang="id" title="Bahasa Indonesia">ID</button><button type="button" data-lang="en" lang="en" title="English">EN</button></div><button type="button" class="x" data-leave aria-label="Tutup">✕</button></div>
-    <p class="box" id="jInfo"></p>
-    <p class="as" id="jAs"></p>
-    <button class="btn pri wide" id="jGo">⚔️ Terima tantangan</button>
-    <p class="err" id="jErr" role="alert" hidden></p>
-  </form>
-
-  <div data-v="wait" class="col" hidden>
-    <div class="top"><h2 tabindex="-1">Undang temanmu</h2></div>
-    <p>Kirim tautan ini. Begitu temanmu membukanya dan menekan terima, permainan langsung mulai.</p>
-    <div class="big" id="wCode"></div>
-    <a class="btn wa wide" id="wWa" target="_blank" rel="noopener">Kirim lewat WhatsApp</a>
-    <div class="row"><button class="btn" id="wCopy" style="flex:1">📋 Salin tautan</button><button class="btn" id="wShare" style="flex:1" hidden>Bagikan…</button></div>
-    <p class="mut mid" id="wStat"><span class="spin"></span>Menunggu lawan bergabung…</p>
-    <button class="btn bad wide" id="wCancel">Batalkan room</button>
-  </div>
-</dialog>
-
-<dialog id="dPromo" aria-label="Promosi pion"><div class="col mid"><h2>Promosi pion! ✨</h2><div class="promo" id="promo"></div></div></dialog>
-<dialog id="dRank" aria-label="Peringkat"><div class="col">
-  <div class="top"><h2 tabindex="-1">🏆 Peringkat</h2><button class="x" data-close aria-label="Tutup">✕</button></div>
-  <div class="box me" id="rMe"></div>
-  <div class="seg four"><label><input type="radio" name="rk" value="all"><span>Total</span></label><label><input type="radio" name="rk" value="online"><span>Online</span></label><label><input type="radio" name="rk" value="ai"><span>Lawan AI</span></label><label><input type="radio" name="rk" value="hist"><span>Histori</span></label></div>
-  <div class="rl" id="rList" aria-live="polite"></div>
-  <p class="mut" id="rNote"></p>
-</div></dialog>
-<dialog id="dReg" aria-label="Akun pemain">
-  <form class="col" id="fReg" data-r="reg">
-    <div class="top"><h2 tabindex="-1">Daftar untuk main</h2><button type="button" class="x" data-close aria-label="Tutup">✕</button></div>
-    <div class="col gbox"></div>
-    <label class="f"><span>Nama di leaderboard</span><input type="text" id="rName" required minlength="2" maxlength="20" autocomplete="nickname"></label>
-    <label class="f"><span>Email</span><input type="email" id="rMail" required maxlength="254" autocomplete="email" placeholder="nama@email.com"></label>
-    <p class="mut">Email dipakai untuk masuk di perangkat lain dan tidak ditampilkan ke pemain lain.</p>
-    <button class="btn pri wide">Daftar</button>
-    <p class="err" role="alert" hidden></p>
-    <button type="button" class="lnk" data-reg="login">Sudah terdaftar? Masuk</button>
-  </form>
-  <form class="col" id="fLogin" data-r="login" hidden>
-    <div class="top"><h2 tabindex="-1">Masuk</h2><button type="button" class="x" data-close aria-label="Tutup">✕</button></div>
-    <div class="col gbox"></div>
-    <label class="f"><span>Email</span><input type="email" id="lMail" required maxlength="254" autocomplete="email"></label>
-    <label class="f"><span>Kode masuk</span><input type="text" class="code" id="lCode" required maxlength="12" placeholder="8 huruf atau angka" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
-    <p class="mut">Kode masuk ada di perangkat tempat kamu mendaftar: buka 🏆 Peringkat, lalu Akun.</p>
-    <button class="btn pri wide">Masuk</button>
-    <p class="err" role="alert" hidden></p>
-    <button type="button" class="lnk" data-reg="reg">Belum terdaftar? Daftar</button>
-  </form>
-  <form class="col" id="fGoogle" data-r="name" hidden>
-    <div class="top"><h2 tabindex="-1">Pilih nama pemain</h2><button type="button" class="x" data-close aria-label="Tutup">✕</button></div>
-    <label class="f"><span>Nama di leaderboard</span><input type="text" id="gName" required minlength="2" maxlength="20" autocomplete="nickname"></label>
-    <p class="mut">Nama ini yang dilihat lawan. Email Google-mu tidak ditampilkan ke pemain lain.</p>
-    <button class="btn pri wide">Mulai main</button>
-    <p class="err" role="alert" hidden></p>
-  </form>
-  <div class="col" data-r="code" hidden>
-    <div class="top"><h2 tabindex="-1" id="cName"></h2><button type="button" class="x" data-close aria-label="Tutup">✕</button></div>
-    <p>Di perangkat ini kamu tetap masuk. Untuk main di perangkat lain, masuk dengan <b id="cMail"></b> dan kode ini. Simpan baik-baik. <span id="cG">Kamu juga bisa masuk dengan Google.</span></p>
-    <div class="big" id="cCode"></div>
-    <button type="button" class="inst" data-push="akun" hidden><span><b></b><small></small></span><i></i></button>
-    <button type="button" class="btn wide" id="bCopyCode">📋 Salin kode masuk</button>
-    <button type="button" class="btn pri wide" data-close>Selesai</button>
-    <button type="button" class="lnk" id="bOut">Keluar dari akun</button>
-  </div>
-</dialog>
-<dialog id="dAsk"><div class="col mid"><h2 id="aT"></h2><p id="aP"></p><div class="seg" style="grid-template-columns:1fr 1fr"><button class="btn" id="aNo">Batal</button><button class="btn badf" id="aYes"></button></div></div></dialog>
-<dialog id="dOver" aria-label="Partai selesai"><div class="col mid"><div class="emo" id="oE" aria-hidden="true"></div><h2 id="oT"></h2><p id="oP"></p><div class="box" id="oElo2" hidden></div>
-  <button class="btn wide" id="oReview" hidden>🎓 Game review</button>
-  <button class="btn go wide" id="oReg" hidden>🏆 Daftar & masuk leaderboard</button>
-  <button class="btn pri wide" id="oAgain"></button><div class="row"><button class="btn" id="oView" style="flex:1">Lihat papan</button><button class="btn" id="oChat" style="flex:1" hidden>💬 Chat <b class="nb" id="oNum" hidden></b></button><button class="btn" id="oMenu" style="flex:1">Menu</button></div></div></dialog>
-<dialog id="dRev" aria-label="Game review"><div class="col">
-  <div class="top"><h2 tabindex="-1">🎓 Game review</h2><button type="button" class="x" data-close aria-label="Tutup">✕</button></div>
-  <div id="vBody"></div>
-  <div class="vend"><button type="button" class="btn pri wide" id="vGo" hidden>▶ Telusuri di papan</button></div>
-</div></dialog>
-<dialog id="dApp" aria-label="Pasang aplikasi"><div class="col">
-  <div class="top"><h2 tabindex="-1">Pasang aplikasi</h2><button type="button" class="x" data-close aria-label="Tutup">✕</button></div>
-  <div class="appx"><img src="/icon-192.png" alt="" width="64" height="64"><p><b>Just Battle Chess</b><br>Gratis, tanpa Play Store atau App Store. Layar penuh dan cepat dibuka.</p></div>
-  <button type="button" class="btn pri wide" id="paNow" hidden>📲 Pasang sekarang</button>
-  <ol class="steps" id="paSteps"></ol>
-  <button type="button" class="lnk" id="paCopy">🔗 Salin tautan pasang</button>
-</div></dialog>
-<dialog id="dFriends" aria-label="Daftar teman"><div class="col">
-  <div class="top"><h2 tabindex="-1">👥 Daftar teman</h2><button class="x" data-close aria-label="Tutup">✕</button></div>
-  <div class="box row" style="align-items:center"><div><small>Player ID kamu</small><br><b id="myId"></b></div><button class="btn sm" id="bCopyId">Salin ID</button></div>
-  <div id="friends" class="col" style="gap:8px"></div>
-  <form class="col" id="fAdd" style="gap:8px"><div class="or">Tambah teman</div>
-    <input type="text" id="fName" maxlength="20" placeholder="Nama teman" aria-label="Nama teman"><div class="row"><input type="text" class="code" style="letter-spacing:.05em" id="fId" maxlength="16" placeholder="ID, contoh CHIBI-A1B2C3" aria-label="Player ID teman" autocomplete="off"><button class="btn go">Tambah</button></div></form>
-  <p class="mut">Ajakan muncul di layar temanmu kalau dia sedang membuka game ini. Kalau tidak, kirim tautan room-nya.</p>
-</div></dialog>
-<div id="toast" popover="manual" role="status"></div>
-
-<script>
-/* Tawaran pasang dari browser bisa datang sebelum pwa.js siap, jadi disimpan dulu. */
-addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); window.installEvent = e; dispatchEvent(new Event("installready")); });
-/* Bahasa: Indonesia kecuali pemain memilih Inggris (?lang=en atau tombol EN). Pilihan diingat di perangkat.
-   hl = bahasa pengirim undangan, hanya dipakai kalau pemain ini belum pernah memilih. */
-var LANG = (function () {
-  var q = new URLSearchParams(location.search), ok = function (v) { return v === "id" || v === "en" ? v : null; }, K = "chibi_chess_lang", pick = ok(q.get("lang")), old = null;
-  try { old = ok(localStorage.getItem(K)); } catch (e) {}
-  pick = pick || old || ok(q.get("hl"));
-  try { if (pick && pick !== old) localStorage.setItem(K, pick); } catch (e) {}
-  if (q.has("lang") || q.has("hl")) { q.delete("lang"); q.delete("hl"); history.replaceState(null, "", location.pathname + (String(q) ? "?" + q : "") + location.hash); }
-  return pick || "id";
-})();
-document.documentElement.lang = LANG;
-/* Muat skrip berurutan. Kalau satu berkas gagal (sinyal putus, dicegat pemeriksaan bot),
-   coba lagi sendiri; kalau tetap gagal tampilkan pesan, jangan halaman mati tanpa kabar. */
-(function load(files, n) {
-  if (!files.length) return;
-  var s = document.createElement("script");
-  s.src = "/" + files[0] + ".js" + (n ? "?r=" + n : "");
-  s.onload = function () { load(files.slice(1), 0); };
-  s.onerror = function () {
-    s.remove();
-    if (n < 4) return setTimeout(load, 500 * Math.pow(2, n), files, n + 1);
-    var el = document.getElementById("stat"), b = document.createElement("button");
-    el.innerHTML = "<span>" + (LANG === "en" ? "The game failed to load. Check your internet connection." : "Game gagal dimuat. Periksa koneksi internetmu.") + "</span>";
-    b.className = "btn"; b.textContent = LANG === "en" ? "Reload" : "Muat ulang"; b.onclick = function () { location.reload(); }; el.appendChild(b);
-  };
-  document.body.appendChild(s);
-})((LANG === "en" ? ["en"] : []).concat(["lang", "engine", "art", "online", "rank", "duel", "tour", "chat", "openings", "coach", "learn", "review", "pwa", "push", "game"]), 0);
-</script>
 </body></html>

@@ -9,7 +9,7 @@ const ios = /iPhone|iPad|iPod/.test(ua) || /Macintosh/.test(ua) && navigator.max
 const inApp = /FBAN|FBAV|Instagram|Line\/|TikTok|musical_ly|; wv\)/.test(ua);   // browser di dalam aplikasi lain tidak bisa memasang
 const inside = navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
 const SHARE = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 6.5 12 3l4 3.5M7 10H5v11h14V10h-2"/></svg>';
-const LINK = location.origin + (LANG === "en" ? "/?pasang=1&lang=en" : "/pasang");
+const LINK = location.origin + (LANG === "en" ? "/catur?pasang=1&lang=en" : "/pasang");
 let had = false; try { had = localStorage.getItem(KEY) === "1"; } catch (e) {}
 const remember = v => { had = v; try { v ? localStorage.setItem(KEY, "1") : localStorage.removeItem(KEY); } catch (e) {} };
 
