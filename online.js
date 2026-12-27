@@ -121,6 +121,7 @@
       return get().catch(e => { if (e.server) throw e; return wait(1200).then(get); });
     },
     // Masuk dengan Google lewat Supabase Auth (PKCE: yang lewat di URL hanya kode sekali pakai).
+    // Kembali ke "/" karena alamat itu yang terdaftar di Supabase; vercel.json meneruskannya ke /catur
     googleUrl: challenge => URL_ + "/auth/v1/authorize?" + new URLSearchParams({ provider: "google", redirect_to: location.origin + "/", code_challenge: challenge, code_challenge_method: "s256", prompt: "select_account" }),
     googleSession: (code, verifier) => call("/auth/v1/token?grant_type=pkce", { auth_code: code, code_verifier: verifier }),
     googleEnd: jwt => call("/auth/v1/logout?scope=local", {}, jwt).catch(() => {}),

@@ -1,10 +1,20 @@
+# banta.web.id
+
+Halaman depan `index.html` (gambar di `depan/`) berisi tiga game, masing-masing dibuka di tab baru:
+
+- **Just Battle Chess** di `/catur` (repo ini, dijelaskan di bawah)
+- **Juragan Padel** di https://juragan.trekkr.online (repo sendiri)
+- **Detektif Sosmed** di `/detektif` (folder `detektif/`)
+
+Dulu catur ada di `/`. Tautan lama (`/?room=`, `/?tour=`, `/?pasang=1`, …), kembali dari login Google (`/?code=`), dan aplikasi yang dipasang dari `/` diteruskan ke `/catur` lewat `vercel.json` dan skrip di awal `index.html`. Jangan hapus pengalihan itu.
+
 # Just Battle Chess
 
 Game catur dengan animasi pertarungan: lawan AI, berdua di satu layar, atau online lewat tautan undangan.
-Alamat resmi: https://banta.web.id (alamat `its-just-battle-chess.vercel.app` dialihkan ke sana).
+Alamat resmi: https://banta.web.id/catur (alamat `its-just-battle-chess.vercel.app` dialihkan ke sana).
 HTML/CSS/JS statis, tanpa proses build. Framework Preset di Vercel: **Other**.
 
-- `index.html` halaman dan gaya · `game.js` alur game · `engine.js` aturan catur · `ai.js` lawan AI
+- `catur/index.html` halaman dan gaya · `game.js` alur game · `engine.js` aturan catur · `ai.js` lawan AI
 - `review.js` game review setelah partai selesai · `coach.js` penilaian dan penjelasan langkah (tanpa DOM) · `stockfish/` mesin catur Stockfish 10 (GPL-3, diunduh saat game review pertama dibuka)
 - `openings.js` isi pelajaran opening · `learn.js` mode belajar dan latihan
 - `pwa.js` pasang sebagai aplikasi (tautan langsung: `/pasang`) · `sw.js` cadangan offline · `manifest.webmanifest`. Berkas baru yang dimuat halaman harus ditambahkan ke `FILES` di `sw.js`

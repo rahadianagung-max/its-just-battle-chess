@@ -144,7 +144,7 @@ async function googleGo() {
 const back = (() => {
   const q = new URLSearchParams(location.search), code = q.get("code"), error = q.get("error"); if (!code && !error) return null;
   let s = null; try { s = JSON.parse(localStorage.getItem(GKEY)); localStorage.removeItem(GKEY); } catch (e) {}
-  s = s || {}; history.replaceState(null, "", "/" + (/^[a-z0-9]{6}$/i.test(s.room || "") ? "?room=" + s.room : /^[a-z0-9]{6}$/i.test(s.tour || "") ? "?tour=" + s.tour : ""));
+  s = s || {}; history.replaceState(null, "", "/catur" + (/^[a-z0-9]{6}$/i.test(s.room || "") ? "?room=" + s.room : /^[a-z0-9]{6}$/i.test(s.tour || "") ? "?tour=" + s.tour : ""));
   return { code, error, v: s.v, next: s.next };
 })();
 async function googleBack() {

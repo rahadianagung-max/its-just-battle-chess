@@ -1,8 +1,9 @@
 /* Service worker: syarat pasang sebagai aplikasi + tetap terbuka saat sinyal putus.
    Selalu ambil dari jaringan dulu, jadi versi baru langsung terpakai; salinan hanya cadangan. */
 "use strict";
-const CACHE = "battle-chess-1";
-const FILES = ["/", "/lang.js", "/en.js", "/duel.js", "/tour.js", "/chat.js", "/engine.js", "/art.js", "/online.js", "/rank.js", "/openings.js", "/coach.js", "/learn.js", "/review.js", "/pwa.js", "/push.js", "/game.js", "/ai.js", "/manifest.webmanifest", "/icon-192.png"];
+const CACHE = "battle-chess-2";
+// "/" (halaman depan) ikut disimpan: aplikasi yang dipasang sebelum catur pindah masih dibuka dari sana, lalu diteruskan ke /catur
+const FILES = ["/", "/catur", "/lang.js", "/en.js", "/duel.js", "/tour.js", "/chat.js", "/engine.js", "/art.js", "/online.js", "/rank.js", "/openings.js", "/coach.js", "/learn.js", "/review.js", "/pwa.js", "/push.js", "/game.js", "/ai.js", "/manifest.webmanifest", "/icon-192.png"];
 const LAZY = ["/stockfish/stockfish.js", "/stockfish/stockfish.wasm"];   // mesin game review: disimpan setelah pertama kali dipakai
 const FONT = /^https:\/\/fonts\.(googleapis|gstatic)\.com\//;
 
@@ -16,21 +17,23 @@ self.addEventListener("activate", e => e.waitUntil(caches.keys()
 // Notifikasi (push.js). Browser mewajibkan setiap pesan ditampilkan.
 self.addEventListener("push", e => {
   let d = {}; try { d = e.data.json(); } catch (x) {}
-  e.waitUntil(self.registration.showNotification(d.title || "Just Battle Chess", { body: d.body || "", tag: d.tag || "chess", renotify: true, icon: "/icon-192.png", badge: "/badge-96.png", data: d.url || "/" }));
+  e.waitUntil(self.registration.showNotification(d.title || "Just Battle Chess", { body: d.body || "", tag: d.tag || "chess", renotify: true, icon: "/icon-192.png", badge: "/badge-96.png", data: d.url || "/catur" }));
 });
 self.addEventListener("notificationclick", e => {
   e.notification.close();
-  const u = new URL(e.notification.data || "/", location.origin), go = u.origin === location.origin ? u.pathname + u.search : "/";
+  // Pesan dari server masih memakai "/?room=…"; caturnya ada di /catur
+  const u = new URL(e.notification.data || "/", location.origin), go = u.origin !== location.origin ? "/catur" : (u.pathname === "/" ? "/catur" : u.pathname) + u.search;
   e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(l => {
+    l = l.filter(x => /^\/catur\/?$/.test(new URL(x.url).pathname));   // bukan tab halaman depan atau game lain
     if (!l.length) return self.clients.openWindow(go);
     const c = l.find(x => x.focused) || l[0]; c.postMessage({ go }); return c.focus();
   }));
 });
 
 self.addEventListener("fetch", e => {
-  const u = new URL(e.request.url), font = FONT.test(u.href);
-  if (e.request.method !== "GET" || !font && (u.origin !== location.origin || !FILES.includes(u.pathname) && !LAZY.includes(u.pathname))) return;
-  const key = font ? u.href : u.pathname;   // tanpa ?room= / ?code=: rahasia tidak ikut tersimpan
+  const u = new URL(e.request.url), font = FONT.test(u.href), path = u.pathname === "/catur/" ? "/catur" : u.pathname;
+  if (e.request.method !== "GET" || !font && (u.origin !== location.origin || !FILES.includes(path) && !LAZY.includes(path))) return;
+  const key = font ? u.href : path;   // tanpa ?room= / ?code=: rahasia tidak ikut tersimpan
   const net = () => fetch(e.request).then(r => {
     if (r.ok) { const copy = r.clone(); e.waitUntil(caches.open(CACHE).then(c => c.put(key, copy))); }
     return r;

@@ -17,7 +17,7 @@ const call = (fn, a) => Net.rpc(fn, Object.assign({ p_player: Rank.token }, a));
 const seen = v => $("dMenu").open && !$("dMenu").querySelector(`[data-v="${v}"]`).hidden;
 const kindName = k => k === "cup" ? T("🏆 Sistem gugur") : T("📊 Liga");
 const span = s => s >= 86400 && s < 129600 ? T("1 hari") : s >= 86400 ? T`${Math.round(s / 86400)} hari` : s >= 3600 ? T`${Math.round(s / 3600)} jam` : T`${Math.max(1, Math.ceil(s / 60))} menit`;
-const link = code => location.origin + "/?tour=" + code + (LANG === "en" ? "&hl=en" : "");
+const link = code => location.origin + "/catur?tour=" + code + (LANG === "en" ? "&hl=en" : "");
 
 const M = w.ChessTour = {
   init(o) { ui = o; },
@@ -28,7 +28,7 @@ const M = w.ChessTour = {
     if (code !== cur) { cur = code; data = null; sig = ""; }
     ready = !!wait && !ui.playing();
     if (!Rank.token && Rank.returning) return;   // dibuka lewat onReady begitu akunnya ada
-    if (!Rank.token) { history.replaceState(null, "", "/?tour=" + code); ui.toast(T("Daftar atau masuk dulu untuk membuka turnamen ini."), 4000); }
+    if (!Rank.token) { history.replaceState(null, "", "/catur?tour=" + code); ui.toast(T("Daftar atau masuk dulu untuk membuka turnamen ini."), 4000); }
     ui.menu("tour");
   },
   account() { data = null; ready = false; sig = ""; },
@@ -90,7 +90,7 @@ $("fTour").onsubmit = async e => {
 
 // ── Halaman turnamen ───────────────────────────────────────────────────────
 function show() {
-  if (/[?&]tour=/.test(location.search)) history.replaceState(null, "", "/");
+  if (/[?&]tour=/.test(location.search)) history.replaceState(null, "", "/catur");
   if (!data) { $("tName").textContent = T("Turnamen"); $("tBody").textContent = ""; $("tBody").append(el("p", "mut mid", T("Memuat…"))); }
   tick();
 }
