@@ -3,21 +3,24 @@
 // Sosok di CCTV jam 19.34 berarti kejadian sebenarnya jam 19.22, saat kultum.
 // Kalau jam CCTV dipercaya mentah-mentah, Gunawan punya alibi (foto 19.33) dan Darmo tidak (lapak tutup 19.30): itu jebakannya.
 // Jam 19.22: Darmo melayani QRIS, Yudi siaran, Takmir berceramah, dan tempat ketiga di saf depan kosong. Itu tempat Gunawan.
+// Urutan: Jumat 20 November kejadian, Sabtu malam penyelidikan, Minggu jam 8 pembagian sandal di posko.
+// Lapak Darmo tutup 19.30 dan buka lagi 19.45 karena korban butuh sandal: itu sebabnya omzetnya naik.
 // Ketiga tersangka terkait posko, jadi petunjuk di posko menjelaskan motif, bukan orangnya.
 {
 const lagi=(f,G)=>[['Tanya lagi',()=>f(G)],['Cukup, terima kasih',null]];
-function sandal(G){G.dialog('Barisan sandal','Sebelas pasang ditinggal di teras, tiga lagi terpaksa dipakai pulang. Semuanya kiri. Seperti rapat yang isinya cuma satu pendapat.',[
+function sandal(G){G.dialog('Barisan sandal','Sebelas pasang ditinggal di teras karena pemiliknya beli baru di depan, tiga lagi terpaksa dipakai pulang. Semuanya kiri. Seperti rapat yang isinya cuma satu pendapat.',[
  ['Bandingkan sandal dalam satu pasang',()=>{G.catat('baru');sandal(G)}],
  ['Balik dan lihat solnya',()=>{G.catat('stiker');G.hud();sandal(G)}],
  ['Cukup',null]])}
 function darmo(G){G.dialog('Pak Darmo, penjual sandal','"Saya tahu Bapak Ibu curiga sama saya. Sandal hilang, tukang sandal di depan. Saya juga bakal curiga."',[
- ['"Bapak untung besar malam ini?"',()=>{G.catat('omzet');G.dialog('Pak Darmo','"Orang pulang cuma punya sandal kiri, ya beli. Masa saya tolak? Saya sampai kehabisan nomor 41."',lagi(darmo,G))}],
+ ['"Bapak tidak melihat pelakunya? Raknya dekat sekali."',()=>G.dialog('Pak Darmo','"Lapak saya menghadap ke jalan, raknya di belakang punggung. Kalau yang datang menawar, saya lihat. Kalau yang datang bawa karung, tidak."',lagi(darmo,G))],
+ ['"Bapak untung besar malam itu?"',()=>{G.catat('omzet');G.dialog('Pak Darmo','"Saya sudah tutup, terus digedor orang-orang yang jalannya miring. Masa saya tolak? Saya sampai kehabisan nomor 41."',lagi(darmo,G))}],
  ['"Di CCTV pelakunya pakai jaket gelap dan sarung."',()=>{G.catat('jaket');G.dialog('Pak Darmo','"Jaket saya gelap, sarung saya ada di tas. Separuh kampung juga begitu. Mau Bapak Ibu periksa satu kampung?"',lagi(darmo,G))}],
  ['Tidak jadi',null]])}
 function takmir(G){G.dialog('Pak Takmir','"Silakan diperiksa. Sudah saya larang jamaah menyentuh apa pun, kecuali sandal masing-masing."',[
  ['"Siapa yang paling Bapak curigai?"',()=>G.dialog('Pak Takmir','"Saya tidak mau berburuk sangka. Tapi daftarnya ada tiga orang, sudah saya ketik dan saya laminating."',lagi(takmir,G))],
  ['"CCTV-nya bisa dipercaya?"',()=>G.dialog('Pak Takmir','"Hibah tahun lalu, yang memasang keponakan saya. Buku panduannya masih disegel plastik."',lagi(takmir,G))],
- ['"Siapa saja yang biasa di saf depan?"',()=>{G.catat('kursi');G.dialog('Pak Takmir','"Itu-itu saja, sudah seperti nomor kursi. Dari kiri: Pak Hasan, Mas Eko, Pak Gunawan, Pak RT. Saya di mimbar, jadi hafal."',lagi(takmir,G))}],
+ ['"Siapa saja yang biasa di saf depan?"',()=>{G.catat('kursi');G.dialog('Pak Takmir','"Itu-itu saja, sudah seperti nomor kursi. Dari kiri: Pak Hasan, Mas Eko, Pak Gunawan, Pak RT. Malam itu lengkap atau tidak, saya tidak tahu. Lampu mimbar pas kena mata."',lagi(takmir,G))}],
  ['Tidak jadi',null]])}
 KASUS[2]={
 judul:'Kasus 2: 14 sandal kiri', ringkas:'14 sandal kiri', honor:2000000,
@@ -29,7 +32,7 @@ temuan:{
  cctvjam:'Rekaman CCTV: azan jam 19.07, iqamah jam 19.17.',
  sosok:'Rekaman CCTV jam 19.34: sosok berpeci dan berjaket gelap memasukkan sandal ke karung.',
  cctvbubar:'Rekaman CCTV jam 19.52: jamaah keluar dan saling pandang.',
- tutup:'Pak Darmo menutup lapaknya jam 19.30.',
+ tutup:'Pak Darmo menutup lapaknya jam 19.30, lalu buka lagi jam 19.45.',
  qris:'Pak Darmo melayani pembayaran QRIS jam 19.20, 19.22, dan 19.25.',
  omzet:'Omzet Pak Darmo malam itu tiga kali lipat.',
  jaket:'Pak Darmo punya jaket gelap dan sarung.',
@@ -39,10 +42,10 @@ temuan:{
  kursi:'Saf depan dari kiri: Pak Hasan, Mas Eko, Pak Gunawan, Pak RT.',
  bolong:'Foto kultum jam 19.25: saf depan kosong satu, ketiga dari kiri.',
  penuh:'Foto kultum jam 19.33: saf depan penuh.',
- acara:'Jam 19.47 Yudi mengumumkan pembagian sandal gratis besok pagi, atas nama panitia.',
+ acara:'Jam 19.47 Yudi mengumumkan pembagian sandal gratis hari Minggu, atas nama panitia.',
  baru:'Tiap jamaah ditinggali dua sandal kiri: satu miliknya, satu lagi baru dan berwarna biru.',
  stiker:'Di sol sandal biru ada bekas stiker "Panitia Peduli RW".',
- kunci:'Pemegang kunci posko: Pak Gunawan (ketua panitia), Pak Darmo (pemasok), Yudi (dokumentasi).',
+ kunci:'Pemegang kunci posko: Pak Gunawan (ketua panitia), Pak Darmo (bongkar muat), Yudi (dokumentasi).',
  nota:'Tanda terima di posko: pesan 50 pasang sandal, Rp15.000.000. Diterima: kiri 100, kanan 0.',
  pasangan:'Di meja posko, tiap pasang sandal kirinya biru baru dan kanannya bekas.',
  sinkron:'Uji suara azan: jam CCTV masjid 12 menit lebih cepat dari jam internet.',
@@ -67,16 +70,16 @@ feed:S=>[
 lucu:{cuan:'Webinarnya rekaman kelas yang kemarin. Kas berkurang Rp250.000.',gratis:'Sandal Kevin ada di kaki kirinya, dua-duanya. Popularitas naik 1.'},
 terima:{n:'Pak Takmir',t:'"Tersangkanya tiga, alibinya tiga, dan semuanya mengaku tidak tahu. Saya kirim rekaman CCTV, catatan alibi, dan isi grup WA masjid. Tolong pelan-pelan, ini soal kehormatan. Dan soal kaki."'},
 dok:{
- takmir:['Cerita takmir',G=>`<p class="ket">Wawancara Pak Takmir. Kejadian Jumat, 13 November 2026. </p>`+G.baris([['"Azan Isya jam 18.55, iqamah jam 19.05. Seperti biasa."','jadwal'],['"Habis salam ada kultum, 19.15 sampai 19.35, saya sendiri yang mengisi. Temanya amanah."','kultum'],['"Jam 19.40 jamaah keluar, sandalnya kiri semua. Empat belas orang pulang jalannya miring."','bubar'],['"CCTV-nya hibah tahun lalu. Ada gambarnya saja saya sudah bersyukur."','Hibah. Yang memberi difoto, yang diberi bersyukur.'],['"Sandal kanannya kami cari sampai ke atap. Tidak ada."','Di atap ada dua layangan, satu bola, dan nol sandal.']])],
- cctv:['Rekaman CCTV',G=>`<p class="ket">Kamera rak sandal, Jumat malam.</p>`+G.foto('img/cctv.jpg','Gambar CCTV: sosok berpeci membungkuk di rak sandal',[['Rak sandal. Sebelum malam itu, isinya masih punya pasangan.','Rak',0,0,100,100],['sosok','Sosok',30,31,24,54]],'<span class="osd">KAMERA 2   13-11-2026   19:34</span>')+G.baris([['19:07  Muazin berdiri, pengeras suara menyala, azan','cctvjam'],['19:17  Iqamah, jamaah merapikan saf','cctvjam'],['19:34  Sosok berkarung di rak sandal, wajah tidak terlihat','sosok'],['19:52  Jamaah keluar, menunduk, lalu saling pandang','cctvbubar']])],
- alibi:['Alibi tersangka',G=>`<p class="ket">Keterangan tiga tersangka, dikumpulkan dan dilaminating Pak Takmir.</p><h3>Pak Darmo, penjual sandal</h3>`+G.baris([['"Saya di lapak terus sampai tutup setengah delapan."','tutup'],['Pembayaran QRIS yang ia layani: 19.20, 19.22, 19.25. Setelah itu kosong.','qris'],['Omzet malam itu tiga kali lipat dari biasanya.','omzet']])+`<h3 style="margin-top:16px">Yudi, kreator konten prank</h3>`+G.baris([['"Aku lagi live di warung mie ayam, 2 km dari sana. Cek aja, penontonnya 14."','Empat belas penonton. Angka 14 mulai mencurigakan, tapi ini kebetulan.'],['Rekaman siaran langsung: 19.10 sampai 19.28, tanpa putus.','live'],['Video bulan lalu: "SOCIAL EXPERIMENT Tukar Sandal Orang (DIA NANGIS)"','konten']])+`<h3 style="margin-top:16px">Pak Gunawan, calon ketua RW</h3>`+G.baris([['"Saya di saf depan dari azan sampai kultum bubar. Tanya semua orang."','klaim'],['Slogan kampanye: "Dari Kaki untuk Rakyat".','Slogan memang jarang dimaksudkan sebagai keterangan.']])],
- wa:['Grup WA masjid',G=>`<p class="ket">Grup "Info Al-Ikhlas (JANGAN JUALAN)".</p>`+G.chat([['<b>Admin</b> [foto kultum] Alhamdulillah ramai. Itu saf depan bolong satu, ketiga dari kiri. Ayo yang belakang maju.<small>19.25</small>',0,'bolong'],['<b>Bu Tuti</b> Saya di saf perempuan, Min. Sekalian, yang mau pesan risol japri ya.<small>19.29</small>',0,'Nama grupnya jelas. Bu Tuti lebih jelas.'],['<b>Admin</b> [foto kultum] Nah, gitu dong, saf depan penuh.<small>19.33</small>',0,'penuh'],['<b>Pak Hasan</b> SANDAL SAYA KIRI SEMUA<small>19.41</small>',0,'Capslock-nya bisa dimengerti.'],['<b>Mas Eko</b> Saya juga. Ini tanda akhir zaman atau tanda diskon?<small>19.42</small>',0,'Dua-duanya biasanya diumumkan mendadak.'],['<b>Yudi</b> Info panitia: besok jam 8 pagi ada pembagian sandal gratis di posko. Ada wartawan, mohon berpakaian rapi.<small>19.47</small>',0,'acara']])]
+ takmir:['Cerita takmir',G=>`<p class="ket">Wawancara Pak Takmir. Kejadian Jumat, 20 November 2026. </p>`+G.baris([['"Azan Isya jam 18.55, iqamah jam 19.05. Seperti biasa."','jadwal'],['"Habis salam ada kultum, 19.15 sampai 19.35, saya sendiri yang mengisi. Temanya amanah."','kultum'],['"Jam 19.40 jamaah keluar, sandalnya kiri semua. Empat belas orang pulang jalannya miring."','bubar'],['"CCTV-nya hibah tahun lalu. Ada gambarnya saja saya sudah bersyukur."','Hibah. Yang memberi difoto, yang diberi bersyukur.'],['"Sandal kanannya kami cari sampai ke atap. Tidak ada."','Di atap ada dua layangan, satu bola, dan nol sandal.']])],
+ cctv:['Rekaman CCTV',G=>`<p class="ket">Kamera rak sandal, Jumat malam.</p>`+G.foto('img/cctv.jpg','Gambar CCTV: sosok berpeci membungkuk di rak sandal',[['Rak sandal. Sebelum malam itu, isinya masih punya pasangan.','Rak',0,0,100,100],['sosok','Sosok',30,31,24,54]],'<span class="osd">KAMERA 2   20-11-2026   19:34</span>')+G.baris([['19:07  Muazin berdiri, pengeras suara menyala, azan','cctvjam'],['19:17  Iqamah, jamaah merapikan saf','cctvjam'],['19:34  Sosok berkarung di rak sandal, wajah tidak terlihat','sosok'],['19:52  Jamaah keluar, menunduk, lalu saling pandang','cctvbubar']])],
+ alibi:['Alibi tersangka',G=>`<p class="ket">Keterangan tiga tersangka, dikumpulkan dan dilaminating Pak Takmir.</p><h3>Pak Darmo, penjual sandal</h3>`+G.baris([['"Saya di lapak terus sampai tutup setengah delapan. Jam 19.45 buka lagi, soalnya digedor orang."','tutup'],['Pembayaran QRIS yang ia layani: 19.20, 19.22, 19.25. Setelah itu kosong sampai 19.46.','qris'],['Omzet malam itu tiga kali lipat dari biasanya.','omzet']])+`<h3 style="margin-top:16px">Yudi, kreator konten prank</h3>`+G.baris([['"Aku lagi live di warung mie ayam, 2 km dari sana. Cek aja, penontonnya 14."','Empat belas penonton. Angka 14 mulai mencurigakan, tapi ini kebetulan.'],['Rekaman siaran langsung: 19.10 sampai 19.28, tanpa putus.','live'],['Video bulan lalu: "SOCIAL EXPERIMENT Tukar Sandal Orang (DIA NANGIS)"','konten']])+`<h3 style="margin-top:16px">Pak Gunawan, calon ketua RW</h3>`+G.baris([['"Saya di saf depan dari azan sampai kultum bubar. Tanya semua orang."','klaim'],['Slogan kampanye: "Dari Kaki untuk Rakyat".','Slogan memang jarang dimaksudkan sebagai keterangan.']])],
+ wa:['Grup WA masjid',G=>`<p class="ket">Grup "Info Al-Ikhlas (JANGAN JUALAN)".</p>`+G.chat([['<b>Admin</b> [foto kultum] Alhamdulillah ramai. Itu saf depan bolong satu, ketiga dari kiri. Ayo yang belakang maju.<small>19.25</small>',0,'bolong'],['<b>Bu Tuti</b> Saya di saf perempuan, Min. Sekalian, yang mau pesan risol japri ya.<small>19.29</small>',0,'Nama grupnya jelas. Bu Tuti lebih jelas.'],['<b>Admin</b> [foto kultum] Nah, gitu dong, saf depan penuh.<small>19.33</small>',0,'penuh'],['<b>Pak Hasan</b> SANDAL SAYA KIRI SEMUA<small>19.41</small>',0,'Capslock-nya bisa dimengerti.'],['<b>Mas Eko</b> Saya juga. Ini tanda akhir zaman atau tanda diskon?<small>19.42</small>',0,'Dua-duanya biasanya diumumkan mendadak.'],['<b>Yudi</b> Info panitia: Minggu jam 8 pagi ada pembagian sandal gratis di posko. Ada wartawan, mohon berpakaian rapi.<small>19.47</small>',0,'acara']])]
 },
 lokasi:{
  masjid:{nama:'Teras Masjid Al-Ikhlas',ket:'Tempat kejadian. Sandal kirinya masih di sana',img:'img/masjid.jpg',alt:'Teras masjid kampung pada malam hari dengan sebaris sandal',tugas:'Periksa tempat kejadian dan orang-orangnya. Senter UV bisa membantu.',
   uv:[['sidik',40,79,'Sidik jari di tali sandal biru. Kamu mengangkatnya pakai selotip bening. Uji di lab.',{sampel:'sandal'}],['tapak',52,91,'Jejak kucing masjid. Alibinya kuat, ia tidak memakai sandal.'],['noda',11,46,'Cuma debu di rak. Berpendar karena sudah lama tidak ada yang mengelap.']],
  zona:[['sandal','Barisan sandal di teras',8.6,73.5,70,12.5],['rak','Rak sandal',3.4,22,14.3,48],['kamera','Kamera CCTV',10.8,0,5,9],['takmir','Pak Takmir',51,12.5,8.8,47],['darmo','Pak Darmo dan lapaknya',75,31,24.5,40]]},
- posko:{buka:S=>S.temuan.includes('stiker'),nama:'Posko Peduli RW',ket:'Tempat asal stiker di sol sandal',img:'img/posko.jpg',alt:'Posko RW berisi meja penuh sandal bantuan',tugas:'Posko sedang kosong. Lihat-lihat sebelum ada yang datang.',
+ posko:{buka:S=>S.temuan.includes('stiker'),nama:'Posko Peduli RW',ket:'Tempat asal stiker di sol sandal. Pak RT mau membukakan pintunya',img:'img/posko.jpg',alt:'Posko RW berisi meja penuh sandal bantuan',tugas:'Pak RT membukakan pintu, lalu menunggu di luar. Lihat-lihat sebelum panitia datang.',
   uv:[['sidik',89.5,62,'Sidik jari di kalkulator. Tombol nol paling sering ditekan.'],['noda',20,75,'Tepung beras di karung. Karung ini punya dua pekerjaan.']],
  zona:[['meja','Meja sandal bantuan',19.8,43,53,17],['nota','Kertas di papan jepit',77.5,51,14,8.5],['hitung','Kalkulator',85.5,59.5,8,5.5],['kardus','Kardus',0,50,14,49],['karung','Karung putih',14.2,62,13,32],['bendera','Bendera',25,10,27.5,24],['kunci','Papan tulis',56,14,17.5,20]]}
 },
@@ -91,12 +94,13 @@ aksi:{
  karung:G=>G.kabar('Atasnya beras, bawahnya empat sandal bekas lagi, menunggu giliran ditata.'),
  hitung:G=>G.kabar('Angka terakhir di kalkulator: 300.000. Kalau itu harga per pasang, mungkin solnya bisa internet.'),
  bendera:G=>G.kabar('Bendera merah putih. Satu-satunya yang lurus di ruangan ini.'),
- kunci:G=>{G.catat('kunci');G.dialog('Papan tulis','Papannya bersih, seperti program kerjanya. Di pinggirnya tertempel daftar kecil pemegang kunci: Pak Gunawan (ketua panitia), Pak Darmo (pemasok), Yudi (dokumentasi).',[['Kembali',null]])}
+ kunci:G=>{G.catat('kunci');G.dialog('Papan tulis','Papannya bersih, seperti program kerjanya. Di pinggirnya tertempel daftar kecil pemegang kunci: Pak Gunawan (ketua panitia), Pak Darmo (bongkar muat), Yudi (dokumentasi).',[['Kembali',null]])}
 },
 tuju:()=>'bebas',
 tugas:{},
 petunjuk:(S,f)=>!f('jadwal')||!f('cctvjam')?'Azannya jam berapa kata takmir, dan jam berapa di CCTV? Jam dinding kita saja beda sama jam di HP.':!S.masjid?'Orang kehilangan sandal di masjid, kamu malah duduk di garasi. Sana, lihat sandalnya dan ajak bicara orangnya.':!f('stiker')?'Kalau mau tahu sandal itu punya siapa, lihat bawahnya. Aku selalu begitu kalau kamu beli sepatu, cari harganya.':!S.posko?'Panitia Peduli RW itu ada poskonya. Mereka peduli terus tiap mau pemilihan.':!f('kursi')||!f('bolong')?'Di masjid itu orang duduknya selalu di tempat yang sama. Tanya takmirnya, terus cocokkan sama foto di grup WA.':'Hitung dulu selisih jam CCTV. Kurangi. Baru cari siapa yang tidak ada di tempatnya pada jam itu, bukan pada jam di layar.',
-benar:'Jam CCTV itu kecepatan 12 menit. Saat sandal diambil, kultum masih berjalan dan tempat ketiga di saf depan kosong. Pak Gunawan memesan 50 pasang sandal bantuan dari keponakannya sendiri. Yang datang 100 sandal kiri. Supaya acara besok tetap jalan, ia menukar 14 sandal kanan jamaah dengan sandal kiri baru. Sekarang ia menarikmu ke pojok. "Kita ini sama-sama melayani masyarakat. Bisa dibicarakan."',
+benar:'Jam CCTV itu kecepatan 12 menit. Saat sandal diambil, kultum masih berjalan dan tempat ketiga di saf depan kosong. Pak Gunawan memesan 50 pasang sandal bantuan dari keponakannya sendiri. Yang datang 100 sandal kiri. Supaya acara hari Minggu tetap jalan, ia menukar 14 sandal kanan jamaah dengan sandal kiri baru. Sekarang ia menarikmu ke pojok posko. "Kita ini sama-sama melayani masyarakat. Bisa dibicarakan."',
+adegan:'img/posko.jpg',
 pilihan:G=>[
  ['umum','Bongkar di acara pembagian sandal, di depan wartawan',`Honor ${G.rp(G.honor())}. Popularitasmu bakal melonjak.`],
  ['damai','Serahkan ke takmir untuk musyawarah',`Honor ${G.rp(G.honor())}. Tidak viral, tapi semua orang bisa pulang bersandal.`],
@@ -105,7 +109,7 @@ akhir:{
  umum:{j:'Simulasi kehilangan',c:'Kain penutup dibuka, dan 14 jamaah mengenali sandal kanannya sendiri. Pak Gunawan menyebutnya "simulasi kehilangan demi kewaspadaan warga". Klipnya ditonton dua juta kali. Slogannya diganti jadi "Melangkah Bersama, Satu Kaki Dulu".',b:G=>G.honor(),p:20,i:8,k:[['@pak.hasan','Sandal saya kembali. Kepercayaan saya belum.'],['@timses.gunawan','Beliau hanya ingin menguji CCTV. Hasilnya: kurang.'],['@netizen.jeli','14 sandal saja ketahuan. Yang triliunan kapan?']]},
  damai:{j:'Dijaga ketat',c:'Pak Gunawan mengembalikan 14 sandal kanan satu per satu sambil minta maaf. Hukumannya menjaga rak sandal selama sebulan. Rak itu belum pernah seaman ini, dan ia baru tahu nama-nama tetangganya.',b:G=>G.honor(),p:7,i:16,k:[['@takmir.alikhlas','Selesai baik-baik. Spanduknya kami pakai buat alas sandal.'],['@mas.eko','Dia hafal nomor sepatu saya sekarang. Agak terharu.'],['@netizen.kecewa','Lagi-lagi nggak ada ribut. Kota ini kenapa sih.']]},
  suap:{j:'Pelakunya angin kencang',c:'Siaran persmu menyebut pelakunya "angin kencang dari arah kanan". Pak Gunawan menang telak. Sisa 72 sandal kiri dianggarkan ulang tahun depan, sebagai pengadaan sandal kanan.',b:G=>G.S.arsip[1]?.akhir==='suap'?7500000:5000000,p:3,i:-35,k:[['@bmkg.kw','Kami tidak mencatat angin apa pun malam itu.'],['@takmir.alikhlas','Baik, terima kasih. Mulai besok sandal dibawa masuk saja.'],['@anonim_0812','Rapi. Ada proyek yang lebih besar, bisa ketemu?']]},
- gagal:{j:'Risiko ditanggung masing-masing',c:'Takmir memasang papan "Titip sandal, risiko ditanggung masing-masing". Besoknya Pak Gunawan membagikan 14 pasang sandal gratis, dan para korban heran kenapa sandal kanannya terasa akrab.',b:()=>0,p:-4,i:0,k:[['@pak.darmo.sandal','Saya dituduh, tapi omzet naik. Bingung harus marah atau bersyukur.'],['@pak.hasan','Sandal bantuannya enak. Kanannya sudah empuk.'],['@ibumu','Nak, lowongan di minimarket itu masih ada.']]}
+ gagal:{j:'Risiko ditanggung masing-masing',c:'Takmir memasang papan "Titip sandal, risiko ditanggung masing-masing". Hari Minggu Pak Gunawan membagikan 14 pasang sandal gratis, dan para korban heran kenapa sandal kanannya terasa akrab.',b:()=>0,p:-4,i:0,k:[['@pak.darmo.sandal','Saya dituduh, tapi omzet naik. Bingung harus marah atau bersyukur.'],['@pak.hasan','Sandal bantuannya enak. Kanannya sudah empuk.'],['@ibumu','Nak, lowongan di minimarket itu masih ada.']]}
 },
 terus:'Netizen sedang patungan untuk kasus ketiga. Tersangkanya tikus.'
 };
