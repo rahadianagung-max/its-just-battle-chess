@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://banta.web.id/sitemap.xml

@@ -8,6 +8,8 @@ Halaman depan `index.html` (gambar di `depan/`) berisi tiga game, masing-masing 
 
 Dulu catur ada di `/`. Tautan lama (`/?room=`, `/?tour=`, `/?pasang=1`, …), kembali dari login Google (`/?code=`), dan aplikasi yang dipasang dari `/` diteruskan ke `/catur` lewat `vercel.json` dan skrip di awal `index.html`. Jangan hapus pengalihan itu.
 
+Pencarian: hanya halaman depan yang dibuka untuk Google (`index,follow`, data terstruktur di `index.html`, `robots.txt`, `sitemap.xml`). `/catur`, `/detektif`, dan `/cinema` masih `noindex`; kalau salah satunya dibuka, ubah meta robots-nya dan tambahkan alamatnya ke `sitemap.xml`.
+
 # Just Battle Chess
 
 Game catur dengan animasi pertarungan: lawan AI, berdua di satu layar, atau online lewat tautan undangan.
