@@ -8,7 +8,7 @@ Halaman depan `index.html` (gambar di `depan/`) berisi tiga game, masing-masing 
 
 Dulu catur ada di `/`. Tautan lama (`/?room=`, `/?tour=`, `/?pasang=1`, …), kembali dari login Google (`/?code=`), dan aplikasi yang dipasang dari `/` diteruskan ke `/catur` lewat `vercel.json` dan skrip di awal `index.html`. Jangan hapus pengalihan itu.
 
-Pencarian: hanya halaman depan yang dibuka untuk Google (`index,follow`, data terstruktur di `index.html`, `robots.txt`, `sitemap.xml`). `/catur`, `/detektif`, dan `/cinema` masih `noindex`; kalau salah satunya dibuka, ubah meta robots-nya dan tambahkan alamatnya ke `sitemap.xml`.
+Pencarian: halaman depan, `/catur`, dan `/detektif` dibuka untuk Google (`index,follow`, data terstruktur di tiap halaman, `robots.txt`, `sitemap.xml`). `/cinema` masih `noindex`; kalau dibuka, ubah meta robots-nya dan tambahkan alamatnya ke `sitemap.xml`.
 
 # Just Battle Chess
 

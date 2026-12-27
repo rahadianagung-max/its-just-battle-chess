@@ -183,7 +183,7 @@ function drawStatus() {
   }
   const play = S.started && !S.over, mine = play && (S.mode !== "online" || S.me);
   $("bUndo").hidden = S.mode === "online"; $("bUndo").disabled = !play || !S.hist.length; $("bDraw").disabled = !mine || S.hist.length < 2; $("bResign").disabled = !mine;
-  document.title = (document.hidden && S.mode === "online" && play && S.me === S.game.turn ? T("● Giliranmu! ") : "") + "Just Battle Chess | Trekkr";
+  document.title = (document.hidden && S.mode === "online" && play && S.me === S.game.turn ? T("● Giliranmu! ") : "") + (play ? "Just Battle Chess" : T("Just Battle Chess: Main Catur Online Gratis Lawan Teman"));
 }
 function draw() { drawBoard(); drawBars(); drawClocks(); drawHist(); drawStatus(); }
 
