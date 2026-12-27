@@ -1,4 +1,4 @@
-// Lab forensik: empat alat yang dioperasikan pemain sendiri. Isi tiap uji ada di kasus/N.js (bagian `uji`).
+// Lab forensik: lima alat yang dioperasikan pemain sendiri. Isi tiap uji ada di kasus/N.js (bagian `uji`).
 {
 const acak=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const lengket=(f,w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);return c};
@@ -61,9 +61,27 @@ const ALAT={
   el.querySelectorAll('[data-calon]').forEach(b=>b.onclick=()=>{k=+b.dataset.calon;el.querySelectorAll('[data-calon]').forEach(q=>q.setAttribute('aria-pressed',q===b));ulang()});
   el.querySelector('input').oninput=e=>{x=e.target.value/100;ulang()};
   return{gambar(c){const p=Math.round(W*x);c.drawImage(sampel,0,0,p,H,0,0,p,H);c.drawImage(P[k],p,0,W-p,H,p,0,W-p,H);c.fillStyle='#ff5a4a';c.fillRect(p-1,0,2,H);c.font='600 14px Barlow,sans-serif';c.fillStyle='#5affbe';c.fillText('Sampel',10,20);c.fillStyle='#ebeee1';c.textAlign='right';c.fillText(u.calon[k][0],W-10,20);c.textAlign='left'},
-   cek:()=>k===u.jawab,salah:()=>`Garisnya patah di tengah. Sampel ini bukan milik ${u.calon[k][0]}.`}}
+   cek:()=>k===u.jawab,salah:()=>`Garisnya patah di tengah. Sampel ini bukan milik ${u.calon[k][0]}.`}},
+ arsir(u,el,ulang){
+  // grafit menempel di permukaan kertas, bekas tekanan pulpen tetap pucat
+  let pilih=-1;const z=acak(17),kv=document.querySelector('.meja canvas'),grafit=lengket(()=>{},W,H),g=grafit.getContext('2d'),tekan=lengket(c=>{
+    c.font='italic 600 66px Barlow,sans-serif';c.fillStyle='rgba(0,0,0,.86)';
+    u.teks.forEach((t,i)=>{let x=92;for(const h of t){c.save();c.translate(x,98+i*100+(z()-.5)*7);c.rotate((z()-.5)*.13);c.fillText(h,0,0);c.restore();x+=c.measureText(h).width+3}});
+    c.fillStyle='rgba(0,0,0,.4)';for(let i=0;i<9000;i++)c.fillRect(z()*W,z()*H,1.6,1.6)},W,H);
+  const gosok=(x,y)=>{g.strokeStyle='rgba(58,60,68,.5)';g.lineWidth=3;for(let i=-5;i<6;i++){g.beginPath();g.moveTo(x-26+i*4,y+24);g.lineTo(x+18+i*4,y-24);g.stroke()}};
+  kv.style.touchAction='none';kv.style.cursor='crosshair';
+  let L=null;const titik=e=>[e.offsetX/kv.clientWidth*W,e.offsetY/kv.clientHeight*H];
+  kv.onpointerdown=e=>{L=titik(e);gosok(...L);ulang()};kv.onpointerup=kv.onpointercancel=()=>L=null;
+  kv.onpointermove=e=>{if(!L)return;const q=titik(e),n=Math.max(1,Math.round(Math.hypot(q[0]-L[0],q[1]-L[1])/12));for(let i=1;i<=n;i++)gosok(L[0]+(q[0]-L[0])*i/n,L[1]+(q[1]-L[1])*i/n);L=q;ulang()};
+  el.innerHTML=`<div class="zat satu"><button data-arsir>Arsir seluruh kertas</button></div><div class="zat satu">${u.opsi.map((o,i)=>`<button data-baca="${i}" aria-pressed="false">${o}</button>`).join('')}</div>`;
+  el.querySelector('[data-arsir]').onclick=()=>{g.lineWidth=4;for(let x=-H;x<W+20;x+=3.2){g.strokeStyle=`rgba(58,60,68,${.45+z()*.4})`;g.beginPath();g.moveTo(x+z()*6,H+4);g.lineTo(x+H*.9+z()*6,-4);g.stroke()}ulang()};
+  el.querySelectorAll('[data-baca]').forEach(b=>b.onclick=()=>{pilih=+b.dataset.baca;el.querySelectorAll('[data-baca]').forEach(q=>q.setAttribute('aria-pressed',q===b))});
+  const lapis=lengket(()=>{},W,H),l=lapis.getContext('2d');
+  return{gambar(c){c.fillStyle='#e6e0cf';c.fillRect(0,0,W,H);c.fillStyle='rgba(70,110,170,.22)';for(let y=60;y<H;y+=50)c.fillRect(0,y,W,1.5);
+    l.globalCompositeOperation='source-over';l.clearRect(0,0,W,H);l.drawImage(grafit,0,0);l.globalCompositeOperation='destination-out';l.drawImage(tekan,0,0);c.drawImage(lapis,0,0)},
+   cek:()=>pilih===u.jawab,salah:()=>pilih<0?'Belum ada bacaan yang dipilih.':'Bacaan itu tidak cocok dengan bekas di kertasnya.'}}
 };
-const pasang={bayangan:'bayangan',spektrum:'spektrum',gelombang:'gelombang',sidik:'banding',tulisan:'banding'};
+const pasang={bayangan:'bayangan',spektrum:'spektrum',gelombang:'gelombang',sidik:'banding',tulisan:'banding',arsir:'arsir'};
 
 function laporan(u,G){
  G.panel(`${G.kepala('Laporan lab')}<div class="isi lapor"><p class="ket">Lab Forensik ${G.esc(G.S.nama)}, meja setrika. Teknik: ${u.teknik}.</p><p class="cap">${u.cap||'Teridentifikasi'}</p><h3>Hasil</h3><p>${G.T(u.hasil)}</p><h3>Artinya</h3><p>${u.arti}</p><h3>Batasnya</h3><p>${u.batas}</p><p><button class="btn" data-a="tutup">Kembali ke lab</button></p></div>`);

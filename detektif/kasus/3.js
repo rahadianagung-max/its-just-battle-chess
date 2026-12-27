@@ -119,6 +119,6 @@ akhir:{
  suap:{j:'Komitmen 40 ekor',c:'Laporan akhirmu menyimpulkan tikusnya "terorganisir dan kemungkinan bisa menyetir". Anggaran Satgas naik jadi Rp400 juta. Ujang dipindahkan ke pos parkir. Kamu dapat seragam bordir tikus, ukurannya pas sekali.',b:G=>G.S.arsip[2]?.akhir==='suap'?12000000:8000000,p:4,i:-35,k:[['@tikus.official','Kami bahkan tidak punya SIM.'],['@patungan.rejosantai','1.204 orang mau uangnya kembali. Terutama yang Rp500, pesannya sekarang empat layar.'],['@anonim_0812','Seragamnya cocok. Bulan depan ada yang lebih besar.']]},
  gagal:{j:'Tikus divonis bersalah',c:'Sidangnya selesai dalam sepuluh menit karena terdakwa tidak membantah. Satgas Tikus jadi lembaga permanen. Di Jalan Pasar, Beras Sultan habis terjual, dibeli warga yang jatah bantuannya hilang.',b:()=>0,p:-5,i:0,k:[['@tikus.official','Kami akan banding.'],['@bu.endah.rt05','Lain kali saya patungan beli kalkulator saja.'],['@ibumu','Nak, minimarketnya buka cabang. Dekat rumah.']]}
 },
-terus:'Kasus keempat sedang disiapkan. Sementara itu, timbang berasmu.'
+terus:'Kasus berikutnya: orang-orang yang lolos kerja tanpa pernah melamar.'
 };
 }
