@@ -46,7 +46,7 @@ temuan:{
  baru:'Tiap jamaah ditinggali dua sandal kiri: satu miliknya, satu lagi baru dan berwarna biru.',
  stiker:'Di sol sandal biru ada bekas stiker "Panitia Peduli RW".',
  kunci:'Pemegang kunci posko: Pak Gunawan (ketua panitia), Pak Darmo (bongkar muat), Yudi (dokumentasi).',
- nota:'Tanda terima di posko: pesan 50 pasang sandal, Rp15.000.000. Diterima: kiri 100, kanan 0.',
+ nota:'Tanda terima di posko: pesan 50 pasang, Rp15.000.000. Diterima: 100 buah, semuanya kode L.',
  pasangan:'Di meja posko, tiap pasang sandal kirinya biru baru dan kanannya bekas.',
  sinkron:'Uji suara azan: jam CCTV masjid 12 menit lebih cepat dari jam internet.',
  sidik:'Uji sidik jari di sandal biru: cocok dengan Pak Darmo.'
@@ -90,7 +90,7 @@ aksi:{
  rak:G=>G.kabar('Raknya hampir kosong. Yang tersisa cuma debu dan rasa percaya.'),
  kamera:G=>G.kabar('Kameranya menyala. Stiker "lepas sebelum dipakai" masih menempel.'),
  meja:G=>G.catat('pasangan'),nota:G=>G.catat('nota'),
- kardus:G=>G.kabar('Sandal baru satu kardus. Kiri. Kiri. Kiri. Yang ini... kiri.'),
+ kardus:G=>G.kabar('Sandal baru satu kardus, dicap "L" besar-besar. Ukuran besar, atau bahasa Inggris?'),
  karung:G=>G.kabar('Atasnya beras, bawahnya empat sandal bekas lagi, menunggu giliran ditata.'),
  hitung:G=>G.kabar('Angka terakhir di kalkulator: 300.000. Kalau itu harga per pasang, mungkin solnya bisa internet.'),
  bendera:G=>G.kabar('Bendera merah putih. Satu-satunya yang lurus di ruangan ini.'),

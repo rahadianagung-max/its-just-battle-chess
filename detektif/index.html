@@ -263,7 +263,7 @@ input[type=text]{width:100%;min-height:44px;font-size:16px;padding:8px 12px;bord
 const $=s=>document.querySelector(s), app=$('#app');
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rp=n=>(n<0?'−':'')+'Rp'+Math.abs(n).toLocaleString('id-ID');
-const BARU=()=>({v:1,layar:'mulai',g:'pria',nama:'Mata Elang Investigasi',uang:12000000,pop:3,int:50,temuan:[],kasus:0,tipu:0,gratis:0,papan:[{},{},{}],coba:3,warkop:0,tanya:0,bersih:0,bantu:0,sampel:[],akurat:1,akhir:'',no:1,arsip:{},awal:{uang:12000000,pop:3,int:50}});
+const BARU=()=>({v:1,layar:'mulai',g:'pria',nama:'Mata Elang Investigasi',uang:12000000,pop:3,int:50,temuan:[],kasus:0,tipu:0,gratis:0,papan:[{},{},{}],coba:3,warkop:0,tanya:0,bersih:0,bantu:0,sampel:[],akurat:1,akhir:'',no:1,arsip:{},awal:{uang:12000000,pop:3,int:50},rev:2});
 // menu: 'judul' layar judul, 'buat' membuat kantor baru, '' sedang bermain. calon: tokoh yang sedang dipilih di 'buat'
 let S=BARU(), dokumen='', bacaan=0, uv=0, jam, menu='judul', calon='pria', kasTadi;
 const IKON={laptop:'<path d="M5 5h14v10H5zM2 19h20"/>',berkas:'<path d="M3 6h6l2 2.5h10V19H3z"/>',papan:'<path d="M3 4h18v15H3zM8 9l8-1-4 6z"/>',lab:'<path d="M9 3h6M10 3v6L4.5 20h15L14 9V3M7.5 15h9"/>',motor:'<circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M9 17h5l3-9h-3M3 11h7l1.5 4"/>',pasangan:'<path d="M4 4h16v11h-9l-5 5v-5H4zM8 9.5h8"/>',pulang:'<path d="M3 11l9-7 9 7M5.5 9.5V20h13V9.5M9.5 20v-6h5v6"/>',uv:'<path d="M3 9.5h9L16 6v12l-4-3.5H3zM19.5 8l2-1.5M20 12h2M19.5 16l2 1.5"/>',menu:'<path d="M5 7h14M5 12h14M5 17h14"/>',kas:'<path d="M2 6h20v12H2z"/><circle cx="12" cy="12" r="3"/>',pop:'<path d="M4 10v4h3l9 4.5v-13L7 10zM19 9.5v5"/>',int:'<path d="M12 4v16M8 20h8M5 7h14M5 7l-3 6.5h6zM19 7l-3 6.5h6z"/>',main:'<path d="M7 4.5v15l12-7.5z"/>',ulang:'<path d="M5 12a7 7 0 1 0 2.5-5.300M5 4v4.5h4.5"/>',baru:'<path d="M12 5v14M5 12h14"/>',gunting:'<path d="M7 7l10 10M17 7L7 17"/>',penuh:'<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>'};
@@ -427,7 +427,7 @@ function tata(){
 const potret=f=>{if(!f)return'';const [src,x,y,z,r=.5625]=f,p=(c,s)=>(s>1?Math.max(0,Math.min(1,(c*s-.5)/(s-1))):.5)*100;return `background:#222 url(${src}) ${p(x,z).toFixed(1)}% ${p(y,z*r*.7).toFixed(1)}%/${z*100}% auto`};
 function isiHipo(){
  const P=K().pola;
- $('#hipo').innerHTML=P.map((p,i)=>{const q=S.papan[i],n=!!q.b+!!q.c;return `<button class="hip" data-hipo="${i}"><span class="ft" style="${potret(p.foto)}"></span><span class="is"><small>Hipotesis ${i+1}, benang ${n}/2</small><b>${p.t}</b><em class="${q.a==null?'belum':''}">${q.a==null?'Ketuk untuk menduga':nilai(p,q.a)}</em><span class="ptn">${p.cara}</span></span>${q.cap?`<span class="cap ${{Gugur:'gugur','Kurang bukti':'kurang'}[q.cap]||''}">${q.cap}</span>`:''}</button>`}).join('');
+ $('#hipo').innerHTML=P.map((p,i)=>{const q=S.papan[i],n=!!q.b+!!q.c;return `<button class="hip" data-hipo="${i}"><span class="ft" style="${potret(p.foto)}"></span><span class="is"><small>Hipotesis ${i+1}, benang ${n}/2</small><b>${p.t}</b><em class="${q.a==null?'belum':''}">${q.a==null?'Ketuk untuk menduga':nilai(p,q.a)}</em><span class="ptn">${S.coba<3?p.cara:''}</span></span>${q.cap?`<span class="cap ${{Gugur:'gugur','Kurang bukti':'kurang'}[q.cap]||''}">${q.cap}</span>`:''}</button>`}).join('');
  benang();arahkan();
 }
 // petunjuk di kepala papan
@@ -456,7 +456,7 @@ function benang(){
 }
 function hipotesis(i){
  const p=K().pola[i],q=S.papan[i];
- buka(`<div class="kepala"><h2>${p.t}</h2><button class="tutup" data-a="papan">Ke papan</button></div><div class="isi"><p class="cara" style="margin:0 0 12px">${p.cara}</p>${RENTANG(p)?`<div class="jam"><b>${nilai(p,q.a)}</b>${[[-10,'−10'],[-1,'−1'],[1,'+1'],[10,'+10']].map(g=>`<button data-geser="${g[0]}" data-k="${i}" aria-label="${g[1]} ${p.satuan||'menit'}">${g[1]}</button>`).join('')}</div><p style="margin-top:12px"><button class="btn" data-a="papan">Pasang di papan</button></p>`
+ buka(`<div class="kepala"><h2>${p.t}</h2><button class="tutup" data-a="papan">Ke papan</button></div><div class="isi"><p class="cara" style="margin:0 0 12px">${S.coba<3?p.cara:'Duga jawabannya, lalu sambungkan dua bukti yang saling menguatkan. Belum yakin? Cari teori lain yang juga cocok, dan coba patahkan.'}</p>${RENTANG(p)?`<div class="jam"><b>${nilai(p,q.a)}</b>${[[-10,'−10'],[-1,'−1'],[1,'+1'],[10,'+10']].map(g=>`<button data-geser="${g[0]}" data-k="${i}" aria-label="${g[1]} ${p.satuan||'menit'}">${g[1]}</button>`).join('')}</div><p style="margin-top:12px"><button class="btn" data-a="papan">Pasang di papan</button></p>`
   :p.o.map((o,j)=>`<button class="ops" data-k="${i}" data-j="${j}" aria-pressed="${q.a===j}">${o}</button>`).join('')}${q.b||q.c?`<ul class="pasangan-bukti">${['b','c'].filter(s=>q[s]).map(s=>`<li><span><b>${nomor(q[s])}.</b> ${T(q[s])}</span><button data-gunting="${i}" data-s="${s}">Lepas</button></li>`).join('')}</ul>`:''}</div>`);
 }
 const tepat=(p,k)=>k.jam?Math.abs(p.a-k.j)<2:p.a===k.j;
@@ -562,7 +562,7 @@ function mulai(d){
  let x=d&&d.v===1?d:null;if(!x)try{x=JSON.parse(localStorage.getItem('detektif-pesangon'))}catch(e){}
  if(x&&x.v===1)S=Object.assign(BARU(),x);
  if(!KASUS[S.no])S=BARU();
- S.temuan=S.temuan.filter(T);if(x&&!x.akurat)S.papan=BARU().papan;   // simpanan sebelum papan butuh dua bukti
+ S.temuan=S.temuan.filter(T);if(x&&(!x.akurat||x.rev!==2)&&!S.akhir)S.papan=BARU().papan;S.rev=2;   // simpanan dari naskah lama: catatannya tetap, papannya disusun ulang
  if(!['mulai','lab'].includes(S.layar)&&!K().lokasi[S.layar])S.layar='garasi';
  $('#nama').value=S.nama;$(S.g==='pria'?'#g-p':'#g-w').checked=true;menu=d&&S.layar!=='mulai'?'':'judul';gambar();if(S.akhir&&!menu)hasil();
  for(const g of ['pria','wanita'])new Image().src=`img/garasi-${g}.jpg`;muat();
