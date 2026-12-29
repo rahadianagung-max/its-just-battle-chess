@@ -3,8 +3,9 @@
 "use strict";
 const CACHE = "battle-chess-2";
 // "/" (halaman depan) ikut disimpan: aplikasi yang dipasang sebelum catur pindah masih dibuka dari sana, lalu diteruskan ke /catur
-const FILES = ["/", "/catur", "/lang.js", "/en.js", "/duel.js", "/tour.js", "/chat.js", "/engine.js", "/art.js", "/online.js", "/rank.js", "/openings.js", "/coach.js", "/learn.js", "/review.js", "/pwa.js", "/push.js", "/game.js", "/ai.js", "/manifest.webmanifest", "/icon-192.png"];
-const LAZY = ["/stockfish/stockfish.js", "/stockfish/stockfish.wasm"];   // mesin game review: disimpan setelah pertama kali dipakai
+const FILES = ["/", "/catur", "/lang.js", "/en.js", "/duel.js", "/tour.js", "/chat.js", "/engine.js", "/art.js", "/tema.js", "/tema/pilihan.webp", "/online.js", "/rank.js", "/openings.js", "/coach.js", "/learn.js", "/review.js", "/pwa.js", "/push.js", "/game.js", "/ai.js", "/manifest.webmanifest", "/icon-192.png"];
+const LAZY = ["/stockfish/stockfish.js", "/stockfish/stockfish.wasm",   // mesin game review dan gambar tema: disimpan setelah pertama kali dipakai
+  "/tema/hero.webp", "/tema/hero-papan.webp", "/tema/wayang.webp", "/tema/wayang-papan.webp", "/tema/marmer.webp", "/tema/marmer-papan.webp"];
 const FONT = /^https:\/\/fonts\.(googleapis|gstatic)\.com\//;
 
 self.addEventListener("install", e => {

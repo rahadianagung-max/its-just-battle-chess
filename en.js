@@ -4,6 +4,12 @@
    ========================================================================== */
 window.EN = {
 "Putih": "White",
+"Tema papan": "Board theme",
+"Klasik": "Classic",
+"Marmer": "Marble",
+"Bidak Marmer:": "Marble pieces:",
+", diubah jadi gambar 2D.": ", rendered as 2D images.",
+"Tema gagal diunduh. Periksa koneksi internetmu.": "The theme failed to download. Check your internet connection.",
 "Hitam": "Black",
 "pion": "pawn",
 "kuda": "knight",
