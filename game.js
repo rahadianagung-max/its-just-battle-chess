@@ -720,7 +720,7 @@ setInterval(checkInvites, 15000);
 
 // ── Mulai ──────────────────────────────────────────────────────────────────
 document.querySelectorAll(".pick").forEach(x => { x.innerHTML = pieceSVG(x.dataset.p[0], x.dataset.p[1]); });
-$("hero").innerHTML = ["wn", "wk", "bq", "bb"].map(p => `<div>${pieceSVG(p[0], p[1])}</div>`).join("");
+addEventListener("temagagal", () => toast(T("Tema gagal diunduh. Periksa koneksi internetmu."), 4000));
 drawFriends(); buildGrid(); draw();
 /* Mundur n langkah di papan yang sama */
 function rewind(n) { gen++; while (n-- > 0 && S.hist.length) { S.game.undo(); S.hist.pop(); } deselect(); draw(); }

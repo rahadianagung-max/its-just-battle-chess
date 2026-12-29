@@ -25,10 +25,11 @@ HTML/CSS/JS statis, tanpa proses build. Framework Preset di Vercel: **Other**.
 - `duel.js` tantangan antar pemain terdaftar (daftar pemain, terima/tolak, kabar)
 - `tour.js` turnamen: daftar, buat, bagan/klasemen (bagan dihitung server, migration 27)
 - `chat.js` chat antar dua pemain di room online (pesan terhapus bersama room-nya, migration 28)
+- `tema.js` + `tema/` tema papan (Klasik, Superhero, Wayang, Marmer). Gambarnya disimpan browser seminggu: kalau diganti, beri nama berkas baru (di `tema.js`, CSS `catur/index.html`, dan `sw.js`)
 - `online.js` room online · `rank.js` akun, leaderboard, histori · `art.js` bidak, suara, animasi
 - Bermain wajib punya akun: Google (Supabase Auth) atau nama + email. Alamat situs harus ada di Supabase → Authentication → URL Configuration → Redirect URLs.
 - `supabase/migrations/` tabel dan fungsi database (sudah terpasang di Supabase)
 
 Uji: `node tests/chess-engine.test.js` , `node tests/openings.test.js`, `node tests/coach.test.js`, `node tests/lang.test.js`, dan `node tests/push.test.mjs`
 
-Bidak: set Cburnett karya Colin M.L. Burnett (lisensi di `art.js`).
+Bidak Klasik: set Cburnett karya Colin M.L. Burnett (lisensi di `art.js`). Bidak dan papan Marmer: render dari model 3D [A Beautiful Game](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/ABeautifulGame) © ASWF / MaterialX Project, karya Moeen Sayed & Mujtaba Sayed, konversi glTF oleh Ed Mackey, CC BY 4.0; keterangannya wajib tetap tampil di menu. Superhero dan Wayang: karakter asli buatan AI (Canva), bukan tokoh berlisensi.

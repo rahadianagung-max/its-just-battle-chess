@@ -141,7 +141,9 @@ const PIECES = {
   bq: '<g fill="#000" fill-rule="evenodd" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><g fill="#000" stroke="none"><circle cx="6" cy="12" r="2.75"/><circle cx="14" cy="9" r="2.75"/><circle cx="22.5" cy="8" r="2.75"/><circle cx="31" cy="9" r="2.75"/><circle cx="39" cy="12" r="2.75"/></g><path d="M9 26c8.5-1.5 21-1.5 27 0l2.5-12.5L31 25l-.3-14.1-5.2 13.6-3-14.5-3 14.5-5.2-13.6L14 25 6.5 13.5 9 26zM9 26c0 2 1.5 2 2.5 4 1 1.5 1 1 .5 3.5-1.5 1-1.5 2.5-1.5 2.5-1.5 1.5.5 2.5.5 2.5 6.5 1 16.5 1 23 0 0 0 1.5-1 0-2.5 0 0 .5-1.5-1-2.5-.5-2.5-.5-2 .5-3.5 1-2 2.5-2 2.5-4-8.5-1.5-18.5-1.5-27 0z" stroke-linecap="butt"/><path d="M11 38.5a35 35 1 0 0 23 0" fill="none" stroke-linecap="butt"/><path d="M11 29a35 35 1 0 1 23 0M12.5 31.5h20M11.5 34.5a35 35 1 0 0 22 0M10.5 37.5a35 35 1 0 0 24 0" fill="none" stroke="#fff"/></g>',
   bk: '<g fill="none" fill-rule="evenodd" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22.5 11.63V6" stroke-linejoin="miter"/><path d="M22.5 25s4.5-7.5 3-10.5c0 0-1-2.5-3-2.5s-3 2.5-3 2.5c-1.5 3 3 10.5 3 10.5" fill="#000" stroke-linecap="butt" stroke-linejoin="miter"/><path d="M11.5 37c5.5 3.5 15.5 3.5 21 0v-7s9-4.5 6-10.5c-4-6.5-13.5-3.5-16 4V27v-3.5c-3.5-7.5-13-10.5-16-4-3 6 5 10 5 10V37z" fill="#000"/><path d="M20 8h5" stroke-linejoin="miter"/><path d="M32 29.5s8.5-4 6.03-9.65C34.15 14 25 18 22.5 24.5l.01 2.1-.01-2.1C20 18 9.906 14 6.997 19.85c-2.497 5.65 4.853 9 4.853 9M11.5 30c5.5-3 15.5-3 21 0m-21 3.5c5.5-3 15.5-3 21 0m-21 3.5c5.5-3 15.5-3 21 0" stroke="#fff"/></g>',
 };
-const pieceSVG = (color, type) => `<svg viewBox="0 0 45 45" aria-hidden="true">${PIECES[color + type]}</svg>`;
+// --x/--y = letak bidak ini di gambar tema (tema.js); tema Klasik memakai gambar SVG-nya sendiri
+const COL = "kqrbnp";
+const pieceSVG = (color, type) => `<svg viewBox="0 0 45 45" aria-hidden="true" style="--x:${COL.indexOf(type) * 20}%;--y:${color === "w" ? 0 : 100}%">${PIECES[color + type]}</svg>`;
 
 const LABEL = { b: T("🎯 HEADSHOT!"), q: T("✨ LENYAP!"), p: T("⚔️ SLASH!"), n: T("💥 SMASH!"), r: T("🔥 KO!"), k: T("⚡ THUNDER!") };
 const SPARK = {
@@ -156,19 +158,29 @@ for (const k in PIECES) {
   IMG[k].src = "data:image/svg+xml," + encodeURIComponent(pieceSVG(k[0], k[1]).replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" '));
 }
 function layer(wd, ht, draw) { const c = document.createElement("canvas"); c.width = Math.max(1, Math.ceil(wd)); c.height = Math.max(1, Math.ceil(ht)); draw(c.getContext("2d")); return c; }
-const sprite = (key, px) => layer(px, px, g => { const i = IMG[key]; if (i && i.complete && i.naturalWidth) g.drawImage(i, 0, 0, px, px); });
-const tint = (src, color) => layer(src.width, src.height, g => { g.drawImage(src, 0, 0); g.globalCompositeOperation = "source-atop"; g.fillStyle = color; g.fillRect(0, 0, src.width, src.height); });
+/* Bidak tema lebih tinggi dari petaknya: gambarnya k kali ukuran petak, alasnya tetap di dasar petak (k = 1 untuk Klasik). */
+let SKIN = null;
+const skin = sheet => { SKIN = sheet; };
+const CW = 360, CH = 408, UNIT = 300;   // satu bidak di gambar tema, dan ukuran petak di skala yang sama
+function sprite(key, px) {
+  const k = SKIN ? CH / UNIT : 1, i = IMG[key], c = layer(px * k, px * k, g => {
+    if (SKIN) g.drawImage(SKIN, COL.indexOf(key[1]) * CW, key[0] === "w" ? 0 : CH, CW, CH, px * (k - CW / UNIT) / 2, 0, px * CW / UNIT, px * k);
+    else if (i && i.complete && i.naturalWidth) g.drawImage(i, 0, 0, px, px);
+  });
+  c.k = k; return c;
+}
+const tint = (src, color) => { const c = layer(src.width, src.height, g => { g.drawImage(src, 0, 0); g.globalCompositeOperation = "source-atop"; g.fillStyle = color; g.fillRect(0, 0, src.width, src.height); }); c.k = src.k; return c; };
 
-/* Potong gambar menurut poligon (koordinat 0..1). */
+/* Potong gambar menurut poligon (koordinat 0..1). Hasilnya dalam satuan petak, dihitung dari tengah petak. */
 function cut(src, polys) {
-  const P = src.width;
+  const P = src.width, k = src.k;
   return polys.map(p => {
     const xs = p.map(q => q[0]), ys = p.map(q => q[1]), x = Math.min(...xs), y = Math.min(...ys), wd = Math.max(...xs) - x, ht = Math.max(...ys) - y;
     const c = layer(wd * P, ht * P, g => {
       g.beginPath(); p.forEach((q, i) => g[i ? "lineTo" : "moveTo"]((q[0] - x) * P, (q[1] - y) * P)); g.closePath(); g.clip();
       g.drawImage(src, -x * P, -y * P);
     });
-    return { c, w: wd, h: ht, cx: x + wd / 2 - 0.5, cy: y + ht / 2 - 0.5 };
+    return { c, w: wd * k, h: ht * k, cx: (x + wd / 2 - 0.5) * k, cy: (y + ht / 2 - 1) * k + 0.5, up: y + ht / 2 < 0.5 };
   });
 }
 function shatter(n) {   // jaring n x n dengan titik digeser acak
@@ -212,7 +224,7 @@ function battle(canvas, o) {
     const s = p.s == null ? 1 : p.s, q = p.q || 0, a = p.a == null ? 1 : p.a;
     if (a <= 0 || s <= 0) return;
     ctx.save(); ctx.globalAlpha = clamp(a); ctx.translate(p.x, p.y + Z * s * q / 2); ctx.rotate(p.r || 0); ctx.scale(s * (1 + q * 0.6), s * (1 - q));
-    ctx.drawImage(img, -Z / 2, -Z / 2, Z, Z); ctx.restore();
+    ctx.drawImage(img, -Z * img.k / 2, Z * (0.5 - img.k), Z * img.k, Z * img.k); ctx.restore();
   };
   const shade = (x, y, s, a) => { ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = "#000"; ctx.beginPath(); ctx.ellipse(x, y + Z * 0.4, Z * 0.32 * s, Z * 0.1 * s, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore(); };
   const burst = (x, y, colors, n, power = 1, up = 0) => {
@@ -342,7 +354,7 @@ function battle(canvas, o) {
     burst(to.x, to.y, SPARK[type], type === "r" ? 46 : 34, type === "n" || type === "r" ? 1.35 : 1.1);
     ring(SPARK[type][0], 1.5, 9);
     if (type === "p") {   // terbelah dua mengikuti tebasan
-      const h = 0.125; smash(foe, [[[0, h], [1, 1 - h], [1, 0], [0, 0]], [[0, h], [1, 1 - h], [1, 1], [0, 1]]], s => s.cy < 0 ? { vx: 2 * u, vy: -2.6 * u, vr: 0.045 } : { vx: -1.8 * u, vy: 0.2 * u, vr: -0.03 }, 0.021, 0.1);
+      const h = 0.125; smash(foe, [[[0, h], [1, 1 - h], [1, 0], [0, 0]], [[0, h], [1, 1 - h], [1, 1], [0, 1]]], s => s.up ? { vx: 2 * u, vy: -2.6 * u, vr: 0.045 } : { vx: -1.8 * u, vy: 0.2 * u, vr: -0.03 }, 0.021, 0.1);
     } else if (type === "n") {
       smash(foe, shatter(5), s => ({ vx: (s.cx * 16 + rnd(1.5)) * u, vy: (-2.5 + s.cy * 5 + rnd(2)) * u, vr: rnd(0.35) }));
       ring("#D6A06A", 2.3, 13, true); ring("#fff", 1.7, 5, true);
@@ -422,5 +434,5 @@ function battle(canvas, o) {
   return () => { stop = true; ctx.clearRect(0, 0, W, H); };
 }
 
-w.ChessArt = { pieceSVG, SoundFX, battle };
+w.ChessArt = { pieceSVG, skin, SoundFX, battle };
 })(window);
